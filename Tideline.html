@@ -1,0 +1,868 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#091428">
+<title>Tideline · Word Dive</title>
+<meta name="description" content="Find a pair of answers in each ocean zone. A pixel-art trivia dive for a quiet moment.">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj4KPHBhdGggZmlsbD0iIzEwMWQzMyIgZD0iTTAgMGgxNnYxNkgweiIvPgo8cGF0aCBmaWxsPSIjZmY5MDYyIiBkPSJNMSA2aDJWNWgyVjRoNXYyaDJ2MWgxVjZoMnY1aC0ydi0xaC0ydjFIOXYxSDR2LTFIMnYtMUgxeiIvPgo8cGF0aCBmaWxsPSIjZmZmYmRmIiBkPSJNNSA0aDJ2OEg1ek05IDVoMXY2SDl6Ii8+PHBhdGggZmlsbD0iIzA5MTMyNSIgZD0iTTIgN2gydjJIMnoiLz4KPC9zdmc+">
+<style>
+html,body{background:#071427;color:#e7f3ff;margin:0;padding:0}
+body{min-width:300px}
+
+#tideline-atlas {position:relative; isolation:isolate; display:block; width:100%; overflow:hidden; background:#071427; color:#e7f3ff; font:16px/1.5 'Courier New',monospace; touch-action:manipulation; container-type:inline-size}
+#tideline-atlas * {box-sizing:border-box}
+#tideline-atlas .ocean{display:block;width:100%;height:auto;image-rendering:pixelated}
+#tideline-atlas button{color:inherit;background:none;border:0;padding:0;margin:0;font:inherit;cursor:pointer;touch-action:manipulation;letter-spacing:inherit;-webkit-tap-highlight-color:transparent}
+#tideline-atlas .hot{position:absolute;color:transparent;font-size:0;line-height:0;z-index:1}
+#tideline-atlas .hot:focus-visible{outline:2px solid #ff729d;outline-offset:2px}
+#tideline-atlas .lines{position:absolute;inset:0;z-index:5;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,#020d2117 2px 3px);box-shadow:inset 0 0 94px #0611292a}
+#tideline-atlas [hidden]{display:none!important}
+#tideline-atlas .veil{position:absolute;inset:0;z-index:3;display:grid;place-items:center;background:rgba(1,6,16,.83);padding:16px}
+#tideline-atlas .panel{background:#121e35;box-shadow:inset 0 0 0 3px #081122,0 0 0 2px #293e59,7px 8px #030916;width:min(438px,100%);position:relative;padding:22px;max-height:100%;overflow:auto;scrollbar-color:#445e81 #0d162a}
+#tideline-atlas .close{position:absolute;top:17px;right:17px;width:36px;height:34px;background:#0e192c;box-shadow:0 0 0 2px #040915,0 0 0 4px #24364e;color:#b1c8e5;font-size:22px}
+#tideline-atlas .panel h2{color:#eef6ff;font:700 28px/1.1 'Courier New',monospace;letter-spacing:1px;text-transform:uppercase;text-shadow:2px -1px #47d2ea,-2px 2px #f35483;margin:5px 32px 22px 0}
+#tideline-atlas .panel p{font:15px/1.55 'Courier New',monospace;color:#c1d9f3;margin:10px 0;letter-spacing:-.3px}
+#tideline-atlas .eyebrow{font:12px/1.5 monospace;letter-spacing:3px;color:#90dff9;text-transform:uppercase}
+#tideline-atlas .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#tideline-atlas .tiles button,#tideline-atlas .row{background:#0d182e;outline:2px solid #23354e;box-shadow:inset 0 0 0 2px #070d1d;color:#b7cde8;display:flex;align-items:center;text-transform:uppercase;font:14px/1.25 'Courier New',monospace;letter-spacing:1px;transition:color .14s, outline-color .14s}
+#tideline-atlas .tiles button{flex-direction:column;gap:8px;justify-content:center;min-height:74px;padding:8px 3px}
+#tideline-atlas .row{min-height:50px;justify-content:space-between;text-align:left;width:100%;padding:12px;gap:10px;margin-top:12px}
+#tideline-atlas .panel button:is(:hover,:focus-visible,[aria-pressed=true]){color:#ff799f;outline:2px solid currentColor}
+#tideline-atlas .row b{font-weight:normal;color:#85e7ff;white-space:nowrap}
+#tideline-atlas .row em{display:block;background:#263957;color:#c4d6ff;min-width:52px;font-style:normal;text-align:center;padding:6px;box-shadow:0 0 0 3px #070e20}
+#tideline-atlas .row[aria-pressed=true] em{background:#7ee7ff;color:#071427}
+#tideline-atlas .tiles span{font:24px/1 monospace;color:#85e7ff}
+#tideline-atlas .panel canvas{image-rendering:pixelated;display:block;width:50px;height:32px;object-fit:contain}
+#tideline-atlas .panel .big{width:min(185px,75%);height:124px;margin:18px auto 28px;filter:drop-shadow(0 0 18px #65e8ff38)}
+#tideline-atlas .swatch{width:26px;height:15px;display:inline-block}
+@container(max-width:400px){#tideline-atlas .panel{padding:18px}#tideline-atlas .tiles button{font-size:12px}#tideline-atlas .panel h2{font-size:23px}}
+
+#tideline-atlas .quiz{position:absolute;z-index:2;bottom:clamp(19px,6%,74px);width:min(540px,calc(100% - 34px));left:50%;transform:translateX(-50%);background:#101d33;box-shadow:0 0 0 3px #020711,0 0 0 6px #80e5ff,0 9px 0 5px #14223a,0 4px 38px #03102c8c;padding:22px 24px;font-family:'Courier New',monospace}
+#tideline-atlas .readout{display:flex;justify-content:space-between;font-size:13px;color:#8ce9ff;letter-spacing:1.6px}
+#tideline-atlas .readout strong{color:#ff81a2}
+#tideline-atlas .quiz h1{font:700 clamp(19px,3vw,26px)/1.2 'Courier New',monospace;margin:14px 0;color:#f1f6ff;letter-spacing:-.7px}
+#tideline-atlas #pair{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+#tideline-atlas #pair span{min-width:32px;min-height:25px;padding:3px 8px;color:#b5edfd;background:#192d49;border:1px solid #335478;font-size:13px;overflow-wrap:anywhere}
+#tideline-atlas #guessForm{display:flex;gap:8px}
+#tideline-atlas #guess{border:2px solid #435877;background:#070e20;color:#fff;padding:11px 12px;font:17px/1.3 'Courier New',monospace;min-width:0;flex:1;outline:none;border-radius:0}
+#tideline-atlas #guess:focus{border-color:#80e5ff}
+#tideline-atlas #guess::placeholder{color:#95aac7}
+#tideline-atlas .quiz button{font-weight:bold;min-height:40px;padding:6px;color:#a8e7fd;font-size:15px}
+#tideline-atlas .quiz .send,#tideline-atlas .quiz .ready{background:#80e5ff;color:#071425;padding:10px 18px;box-shadow:inset 0 -4px #51afcc}
+#tideline-atlas .quiz .send:hover,#tideline-atlas .quiz .ready:hover{background:#ff89ad;box-shadow:inset 0 -4px #db5a8b;color:#061227}
+#tideline-atlas #message{margin:12px 0 6px;color:#d0def0;font-size:14px;min-height:22px}
+#tideline-atlas #message[data-result=accepted]{color:#87f3c7}
+#tideline-atlas #suggest{text-decoration:underline;color:#ff8cae;padding:0;text-align:left}
+#tideline-atlas .quiz-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#tideline-atlas .quiz-actions button:last-child{margin-left:auto}
+#tideline-atlas .quiz button:hover{color:#ff90b4}
+#tideline-atlas .quiz button:disabled{opacity:.55;cursor:default}
+#tideline-atlas .panel .recap{border-bottom:1px solid #354560;padding:10px 0;color:#c9dff9;font-size:14px}
+#tideline-atlas .recap strong{display:block;color:#81e7ff;margin-bottom:3px}
+#tideline-atlas .recap small{display:block;font-size:13px;color:#a7bdd6}
+@container(max-width:565px){
+ #tideline-atlas .quiz{padding:16px;bottom:25px}
+ #tideline-atlas .quiz .send{padding:7px 12px}
+ #tideline-atlas .readout{font-size:12px;letter-spacing:.6px}
+ #tideline-atlas .quiz h1{margin:12px 0;font-size:20px}
+}
+
+</style>
+
+</head>
+<body>
+<main id="tideline-atlas" aria-label="Tideline">
+<canvas class="ocean" role="img" aria-label="Tideline. A research boat on the ocean."></canvas>
+<div class="controls"></div>
+<section class="quiz" aria-label="Word dive" hidden>
+ <div class="readout"><span id="round"></span><strong id="score"></strong></div>
+ <h1 id="question"></h1>
+ <div id="pair"></div>
+ <form id="guessForm" autocomplete="off">
+  <input id="guess" type="text" maxlength="90" aria-labelledby="question" placeholder="Type an answer…" autocapitalize="words" spellcheck="false" required>
+  <button class="send" type="submit">CHECK</button>
+ </form>
+ <div id="message" aria-live="polite"></div>
+ <button type="button" id="suggest" hidden></button>
+ <div class="quiz-actions"><button type="button" id="hint">Hint</button><button type="button" id="advance">Skip zone</button></div>
+</section>
+<div class="veil" hidden><section role="dialog" class="panel" aria-modal="true" aria-label="Ocean atlas"></section></div>
+<div class="lines" aria-hidden="true"></div>
+<noscript>Tideline requires JavaScript to play.</noscript>
+</main>
+<script>
+(()=>{
+'use strict';
+
+const glyph={
+A:[14,17,17,31,17,17,17],B:[30,17,17,30,17,17,30],C:[15,16,16,16,16,16,15],D:[30,17,17,17,17,17,30],E:[31,16,16,30,16,16,31],F:[31,16,16,30,16,16,16],G:[14,17,16,23,17,17,15],H:[17,17,17,31,17,17,17],I:[31,4,4,4,4,4,31],J:[7,2,2,2,2,18,12],K:[17,18,20,24,20,18,17],L:[16,16,16,16,16,16,31],M:[17,27,21,21,17,17,17],N:[17,25,25,21,19,19,17],O:[14,17,17,17,17,17,14],P:[30,17,17,30,16,16,16],Q:[14,17,17,17,21,18,13],R:[30,17,17,30,20,18,17],S:[15,16,16,14,1,1,30],T:[31,4,4,4,4,4,4],U:[17,17,17,17,17,17,14],V:[17,17,17,17,17,10,4],W:[17,17,17,21,21,27,17],X:[17,17,10,4,10,17,17],Y:[17,17,10,4,4,4,4],Z:[31,1,2,4,8,16,31],
+a:[0,0,14,1,15,17,15],b:[16,16,22,25,17,17,30],c:[0,0,15,16,16,16,15],d:[1,1,13,19,17,17,15],e:[0,0,14,17,31,16,15],f:[6,9,8,30,8,8,8],g:[0,0,15,17,17,15,1,14],h:[16,16,22,25,17,17,17],i:[4,0,12,4,4,4,14],j:[2,0,6,2,2,2,18,12],k:[16,16,18,20,24,20,18],l:[12,4,4,4,4,4,14],m:[0,0,26,21,21,17,17],n:[0,0,22,25,17,17,17],o:[0,0,14,17,17,17,14],p:[0,0,30,17,17,30,16,16],q:[0,0,15,17,17,15,1,1],r:[0,0,22,25,16,16,16],s:[0,0,15,16,14,1,30],t:[0,8,30,8,8,9,6],u:[0,0,17,17,17,19,13],v:[0,0,17,17,17,10,4],w:[0,0,17,17,21,21,10],x:[0,0,17,10,4,10,17],y:[0,0,17,17,17,15,1,14],z:[0,0,31,2,4,8,31],
+0:[14,17,19,21,25,17,14],1:[4,12,4,4,4,4,14],2:[14,17,1,2,4,8,31],3:[30,1,1,14,1,1,30],4:[2,6,10,18,31,2,2],5:[31,16,16,30,1,1,30],6:[14,16,16,30,17,17,14],7:[31,1,2,4,8,8,8],8:[14,17,17,14,17,17,14],9:[14,17,17,15,1,1,14],
+'·':[0,0,0,4,0,0,0],'.':[0,0,0,0,0,0,4],',':[0,0,0,0,0,0,4,8],':':[0,4,4,0,4,4,0],'#':[10,10,31,10,31,10,10],'-':[0,0,0,31],'+':[0,4,4,31,4,4],'?':[14,17,1,2,4,0,4],'∞':[0,0,10,21,21,10],'/':[1,1,2,4,8,16,16],'⟲':[0,14,17,16,21,9,6],'!':[4,4,4,4,4,0,4],'▸':[0,8,12,14,12,8]
+};
+const {round:r,floor,ceil,sin,cos,min,max,sqrt,abs,pow}=Math;
+const clip=(v,l,h)=>max(l,min(h,v));
+const colors=['#ff618c','#fabc4e','#59e2bc','#b49dff'];
+const palettes=[
+ ['#86c6eb','#eaf7fd','#fff1ab','#fcfdff','#dce9f3','#458eb8','#123654','#080f21'],
+ ['#544489','#ffd495','#ffdc7f','#ffddaa','#e19495','#b36a92','#372d5c','#0c1123'],
+ ['#09162e','#3d6990','#dcf6ff','#7292b4','#456786','#427896','#1d395a','#070c1e']
+];
+let seed=197;
+const random=()=>{seed=seed*16807%2147483647;return seed/2147483647};
+const dust=Array.from({length:135},()=>[random(),random(),random(),random()]);
+const hexCache={};
+function mix(a,b,x){
+ let A=hexCache[a]??(hexCache[a]=parseInt(a.slice(1),16)),B=hexCache[b]??(hexCache[b]=parseInt(b.slice(1),16));
+ let f=n=>r((A>>n&255)*(1-x)+(B>>n&255)*x);
+ return '#'+(0x1000000+f(16)*65536+f(8)*256+f(0)).toString(16).slice(1)
+}
+const icons={
+ menu:[0,0,254,0,0,254,0,0,254],
+ audio:[0,16,49,117,501,117,49,16,0],
+ mute:[0,16,48,117,498,117,48,16,0],
+ tune:[16,186,254,238,199,238,254,186,16],
+ style:[0,108,254,511,511,124,124,124,124]
+};
+const white='#eaf3ff',ice='#80e5ff',pink='#ff648f',dark='#070e1c',panel='#111e34',slate='#a4b9d7';
+function layout(W,H){
+ const mob=W<565,short=H<660;
+ const width=min(600,W-36),x=(W-width)/2;
+ const ht=short?47:mob?58:66,bottom=mob?H-39:H-min(88,H*.091),bar=mob?58:32;
+ const primary=bottom-bar-ht-12,secondary=primary-ht-26;
+ const horizon=r(min(H*.55,secondary-(short?60:mob?76:88)));
+ const pad=clip((W-1080)/2,10,180), guide=min(340,width-(W<370?4:20));
+ return {mob,short,width,x,ht,bottom,bar,primary,secondary,horizon,pad,guide}
+}
+
+const biomes=[
+ ['Sunlight',28,'Sunlight reaches the reef. Pick a creature to read its field note.'],
+ ['Twilight',550,'The last blue light fades as glowing animals rise through the water.'],
+ ['Midnight',2100,'In total darkness, a single point of light can be a lure.'],
+ ['Abyss',4700,'Fine specks of marine snow drift down to the abyssal plain.'],
+ ['Trenches',7700,'The ocean floor drops away into a deep, narrow trench.']
+];
+const animals=[
+ ['Clownfish','The waving tentacles of an anemone shelter this bright little fish.','#ff9045','#c7483a','#fff6d0',[
+ '       bbbbbb','      baaawaab','    bbawaawaawbb    bbb','  bbaaawaawaaawbwo bbaa',' baawaawaawaaawbwwbaaaa','baokawwaaaawaawaawwaabb','baakawaabbawaawaaawaabb','baaaawabbbawaawbaabaaaa',' baawaawaawaaawbbb bbaa','  bowwwwaawaawb     bbb','    bbbwwawbb','       bbabb','         bb']],
+ ['Green turtle','Its front flippers act like wings, propelling it through the water.','#8fd6aa','#308080','#d9e991',[
+ '         aaaa','         aabba','        bbbbbbb','       bawbawbabb','  aaa bwwabbawawbb',' aakaabbabwaabababb',' aaaaaawbbabbbbabbbb','  wwwwaaawwwwwwawwaaa','      aabbbwwwbb  baaa','      baaab   ba   bb','       baaab','        baab','         bb']],
+ ['Lanternfish','Rows of tiny lights under its belly blend into the glow from above.','#55c4e7','#216298','#d6fffc',[
+ '         bb','        baab','    abbbbbbbbb         a','  aaaabbaaabbbbbb    baa',' abwwaabbbbbbabbbbbbbaa',' abkwaabaaabbbbaabbbbb','aabbbaabbbbabbbabbbbbaa',' aaawaawwbawwbawbb   baa','   waawawawbbaabb      a','        ab  baab','              bb']],
+ ['Moon jelly','Its translucent bell contracts in pulses, pushing water behind it.','#d69afd','#7e61ce','#ffdafa',[
+ '      aaaaaa','    aawwwwaaaa','   awwaabaabbaa','  awabaawwaabaab',' aabawaabbaawwaba',' aaaaabwwwwbaaaaa','bbaaaabbaabbaaaabb',' babbababbababbab','  b  a abba a  b','  a  b  aa   b a','   a b a  a  b','   a  a   a b','    b a  a   a','      b   a','          b']],
+ ['Anglerfish','The end of its fishing rod glows thanks to light-producing bacteria.','#987bd9','#4f418e','#8affff',[
+ '     bbbbb','    b     b','   b      b','  www    aaabb','  www  aaaaabbb   b','   w aaaaaaaaaabbab   b','   aaaaawkaaaabbbb  bab','  aaabbakkaabbbabbbaabb',' bbbbbbbbbbbbbbbbbaaabb','  w w  wbbbabbbbbb baab','        bbbaabbb    bab',' w w w wbbbbbbb       b','aaaaaaaaaaabbb','  bbbbbbbbbb']],
+ ['Dumbo octopus','This small octopus steers with two fins that look like flapping ears.','#ff927e','#cd577d','#ffdfc5',[
+ '  aa    aaaaaa    aa',' aaa  aawwwaaaaa  aaa',' aaaaawwaaaaaaaabaaaa','  baaawaaaaaaaaaabbb','    aaaaaaaaaaaabb','    aawkaaaaakwaab','    aakkaaaaakkaab','    baaabbaabbaabb','    bbbaaaabaabbbb','  aabbbaabbaabbbaaaa',' babbaaabbaabbaabbaba','  b aabb aa babbaa b','   abb  abba  bbaa','     b   bb   b']],
+ ['Tripod fish','Long fin rays lift this fish above the seabed and into the current.','#89daee','#4286b7','#ffe3ad',[
+ '         aaaa','       bbbaabbb','   abbbababbbabbb    ba',' aawkaaaabbbbbbbbbbbbaaa','aaaaaaaabaaaaabbbbbba',' bbbwwwbbabbbbb   ba baa','      b  b        b','     a   a         a','     a    a         a','    b     b         b','    b      b         b','   a       a          b','   a        b          a','  w         w          w']],
+ ['Sea cucumber','It sifts through soft sediment for tiny scraps of food.','#f1a3b6','#b96191','#ffdacc',[
+ '         a     a','      a  ab   ab  a','     aabaaabaaabaabb','   baaawwwaaaaaaaaabb','abbaaawawaaaaaaabaabbb',' aabaaabaaaaabaaabbbbb',' aabbaabbabbbbabbbbbb','ab bbbbbbbbbbbbbb b','   bb  b  ab  bb','          b']],
+ ['Snailfish','A soft, jelly-like body gives this fish its pale, translucent look.','#ffbdc3','#dc8694','#fff4d8',[
+ '     aaaaa','   aawwwwwaa','  awwaaaaaaabaa',' aaokaaaaaaaaaabaa','aawkaaaabbbaaaaaaaba   a','aaaaaaaabbabaaaaaaabaaba',' baaawwaabaaabbbbaaaaabb','  bwwwwaabbab    bbbbaaa','    bbbaaabbb          a','        bb']],
+ ['Amphipod','These little crustaceans gather around food that sinks into trenches.','#ffae79','#c86360','#ffe5b6',[
+ 'a',' a   aaaaaaaa','  a awabbaabaaa','   awoaabawbaaba','aaakawabaawbaabba',' abaaawabbbbaabbab','b   babbbbbbb aaab','    bb a a b  aabb','   b  b b  a  aabb','     a   a  aabab','           aawabb','        aaawabb','      aabbabb','      b  aa']]
+];
+function paint(el){
+ const [name,note,a,b,w,rows]=animals[Number(el.dataset.art)];
+ el.width=Math.max(...rows.map(l=>l.length));el.height=rows.length;
+ const g=el.getContext('2d'),colors={a,b,w,o:'#fffce6',k:'#101b33'};
+ rows.forEach((s,y)=>Array.from(s).forEach((ch,x)=>{if(ch===' ')return;g.fillStyle=colors[ch];g.fillRect(x,y,1,1)}))
+}
+
+function scene(W,H,time,s,fill){
+ const {mob,short,width,x,ht,bottom,bar,primary,secondary,horizon,pad,guide}=layout(W,H);
+ const {theme,hover,zone,depth,flag,sound}=s, t=s.still?0:time, p=palettes[theme], hits=[];
+ const unit=mob?1.6:clip(W/470,1.9,3.8);
+ const y0=r(horizon-depth*H*.81);
+ function box(x,y,w,h,c){fill(r(x),r(y),r(x+w)-r(x),r(y+h)-r(y),c)}
+ function hit(key,label,x,y,w,h){hits.push({key,label,x:r(x),y:r(y),w:r(w),h:r(h)})}
+ function text(str,cx,cy,size,step,c,align='center',phase=0){
+   const u=size/7,v=min(u,step/(phase?7.25:6.4));
+   const length=(str.length-1)*step+5*v;
+   const ox=cx-(align==='left'?0:align==='right'?length:length/2);
+   for(let j=0;j<str.length;j++){
+    const rows=glyph[str[j]];
+    if(!rows)continue;
+    const px=ox+j*step,py=cy-size/2+phase*sin(t*1.72+j*.51);
+    for(let i=0;i<rows.length;i++){
+     let start=-1;
+     for(let k=0;k<=5;k++){
+       if(k<5&&(rows[i]&(16>>k))){if(start<0)start=k}
+       else if(start>=0){box(px+v*start,py+u*i,v*(k-start),u,c);start=-1}
+     }
+    }
+   }
+ }
+ function ball(cx,cy,rad,c){
+   for(let i=-rad;i<=rad;i++){let dx=r(sqrt(rad*rad-i*i));box(cx-dx*unit,cy+i*unit,unit*(2*dx+1),unit,c)}
+ }
+ function cloud(cx,cy,k,variant){
+   const chunks=[
+    [[0,2,7],[5,4,8],[11,7,9],[17,11,7],[23,14,9],[30,12,6],[36,9,5],[40,6,6],[45,3,7],[49,4,5],[54,2,7]],
+    [[0,1,7],[5,4,7],[12,7,8],[19,5,4],[22,9,7],[27,11,7],[33,9,5],[38,6,5],[43,4,8],[50,1,7]],
+    [[0,2,12],[8,5,5],[12,7,6],[18,4,6],[23,3,5],[27,6,8],[32,9,9],[40,7,6],[45,5,5],[50,2,7]]
+   ][variant];
+   const a=cx-k*30;
+   for(const [u,h,w] of chunks)box(a+u*k,cy-k*h,k*(w+1),k*h,p[4]);
+   for(const [u,h,w] of chunks)box(a+(u+1)*k,cy-k*h,k*(w+1),k*max(0,h-(u%3)*.65-1.6),p[3]);
+   box(a+7*k,cy,20*k,k,p[4]);box(a+32*k,cy,16*k,k,p[4])
+ }
+ function seaBird(x,y,n){
+   const f=sin(t*3+n)>.3;
+   const c=theme?'#ffe6ce':'#5c7d9a';
+   box(x,y,unit,unit,c);
+   for(let i of [-1,1]){
+    box(x+(i>0?1:-2)*unit,y-(f?1:0)*unit,unit*2,unit,c);
+    box(x+(i>0?3:-4)*unit,y-(f?2:-1)*unit,unit*2,unit,c)
+   }
+ }
+ function vessel(cx,cy,k){
+   const dark='#102138',accent=colors[flag];
+   const b=(a,z,w,h,col=dark)=>box(cx+a*k,cy+z*k,max(1,k*w),max(1,k*h),col);
+   b(-7,-16,1,16);b(-7,-16,1,.6,'#f8ffff');
+   for(let j=0;j<5;j++)b(-8-j,-15+sin(t*4+j*.78)*.35+j*.21,1,3.9-j*.42,accent);
+   b(-4,-12,1,5);b(-4,-12,1,1,accent);b(1,-10,2,2);
+   b(-6,-9,10,1);b(-5,-8,8,4);b(-4,-8,2,2,'#90ccdd');b(0,-8,2,2,'#b4dce4');
+   b(-12,-7,4,1);b(-12,-6,1,2);b(-9,-6,1,2);b(6,-6,1,2);b(10,-6,1,2);
+   b(6,-6,8,1);b(12,-5,2,1);b(-14,-5,3,1);b(-14,-4,27,2);b(-13,-2,24,1);b(-11,-1,20,1);b(-10,0,17,1);
+   b(-10,-2.8,17,.42,'#294258');b(5,-3,1,.62,accent);
+   for(let i=0;i<5;i++)b(-12-i*2-(t*2+i)%4,-1+sin(t+i)*.3,1.6,.5,'#c1e6fd')
+ }
+ function wave(v){return (sin(v*.013+t*.64)*2.5+sin(v*.023-t*.86)*1.6+cos(v*.007+t*.5))*(mob?.52:1)}
+ if(y0>-4){
+  for(let y=0;y<y0+10;y+=2)box(0,y,W,2,mix(p[0],p[1],clip(.15+.87*(y+horizon-y0)/horizon,0,1)));
+  if(theme===2)for(let [a,b,c] of dust)if(c>.25)box(W*a,y0-horizon*b,2,2,'#d7f0ff');
+  let sx=r(W*.843),sy=r(y0-horizon*(mob?.244:.97)),rad=clip(r(W*.042/unit),11,23);
+  for(let h=rad*2;h>=rad;h--)ball(sx,sy,h,p[2]+'0b');
+  ball(sx,sy,rad,p[2]);
+  if(theme===2)ball(sx-rad*unit*.41,sy-rad*unit*.31,rad-1,'#11223d');
+  else for(let j=1;j<=4;j++)box(sx-rad*unit*.87,sy+rad*unit*(.26+j*.14),rad*unit*1.76,1,'#ffffff8c');
+  const clouds=mob?[[.18,.88,2.1,2],[.86,.94,1.36,0],[.09,.21,2.12,1],[.49,.14,1.4,0],[.98,.1,1.86,2],[.57,.26,1.12,1]]:[[.22,.91,.00575,0],[.625,.97,.0036,2],[.458,.764,.00313,1],[-.015,.66,.0035,2],[.96,.671,.00368,1],[.919,.15,.0016,1],[.08,.56,.00127,0]];
+  clouds.forEach(([a,b,k,type],i)=>{const u=(W*a+t*(i%2?1.15:1.55)+W*.2)%(W*1.4)-W*.2;cloud(u,y0-b*horizon,mob?k:k*W,type)});
+  for(let j=0;j<3;j++)seaBird(W*(mob?.31:.69)+(mob?23:W*.028)*j+sin(t*.19)*13,y0-((mob?.16:.185)-j*.027)*horizon+[3,-10,0][j]+sin(t*.72+j)*3,j);
+  const a=W*(mob?.26:W<820?.204:.27);
+  vessel(a,y0+wave(a)*.5+sin(t*1.65)*.75+1.5,mob?W*.0047:clip(W*.00377,3.2,6.5));
+ }
+ const L=max(0,y0);
+ const deep=clip(depth/4,0,1),inside=clip(depth,0,1);
+ const surface=mix(p[5],mix('#307bab','#031636',deep),inside),mid=mix(p[6],mix('#134974','#050d28',deep),inside),base=mix(p[7],'#040a18',deep);
+ for(let y=max(y0-7,0);y<H;y+=2){
+    let u=clip((y-L)/max(1,H-L),0,1);
+    let col=u<.3?mix(surface,mid,u/.3):mix(mid,base,min(1,(u-.3)/.52));
+    if(y>=L+6||y0<0)box(0,y,W,2,col);
+    else for(let a=0;a<W;a+=2){if(y>=r(y0+wave(a)/2) && y<y0+wave(a)/2+2)box(a,y,2,2,'#86bece');else if(y>=y0+wave(a)/2)box(a,y,2,2,col)}
+ }
+ if(y0>0){
+   for(let i=0;i<50;i++){
+    const [a,b,c]=dust[i],u=W*(.843+(b-.5)*a*.36);
+    box(u,y0+5+a*H*.12+sin(t+i)*2,unit*(1+6*c),unit*.6,'#fffdb448')
+   }
+ }
+ for(let i=0;i<7;i++){
+    let x=W*(.05+i*.148)+sin(i*4.4+t*.16)*22;
+    for(let a=0;a<43;a++){
+     const l=H*.475/43;
+     box(x-W*a*.0021,L+6+a*l,W*(.023+a*.0011),l,'#a8e8ff'+r((1-deep)*(1-a/43)*10).toString(16).padStart(2,'0'))
+    }
+ }
+ if(depth<1)for(let i=L+5;i<H;i+=2){
+    let f=clip((i-L)/90,0,1);
+    box(0,i,W,2,'#070f20'+r((.14+f*.79)*(1-inside)*255).toString(16).padStart(2,'0'))
+ }
+ for(let i=0;i<33;i++){
+    const [a,b,c,e]=dust[i],dir=i%3===0?1:-1;
+    const xx=((a*W+(6*c+3)*dir*t+W*3)%(W+40)+W+40)%(W+40)-20;
+    const yy=L+(H-L)*(.14+b*.86)+sin(t+i)*3;
+    const k=unit*(.5+e*.55),col='#01091c77';
+    box(xx-k*2,yy,4*k,k*2,col);box(xx-k,yy-k,2*k,k,col);
+    box(xx+(dir<0?2:-3)*k,yy,k,k,col);box(xx+(dir<0?3:-4)*k,yy-k,1.5*k,k*3,col)
+ }
+ dust.forEach(([a,b,c,e],i)=>{
+    const top=L+5,range=H-top;
+    const xx=W*a+sin(t*.5+23*b)*4,yy=top+((b*range-t*(2+3.1*e)-depth*275*c)%range+range)%range;
+    if(i<14&&c>.25){let col='#bde7ff3a';box(xx-2,yy-3,4,1,col);box(xx-2,yy+3,4,1,col);box(xx-3,yy-2,1,5,col);box(xx+2,yy-2,1,5,col)}
+    else box(xx,yy,1.6,1.6,i%3===0?'#b8e4ff30':'#b8e4ff15')
+ });
+ for(let i=0;i<W;i+=unit*3){
+   const n=.5+abs(i/W-.5);
+   const h=max(0,r((sin(i*.086)*6+cos(i*.18)*3+sin(i*.023)*8+16)*n*n));
+   box(i,H-h,unit*3,h,'#030918');
+   if(r(i)%3===0&&n>.81)for(let j=0;j<9+(i%11);j++)box(i+sin(j*.32+t*.72+i)*unit*1.5,H-h-j*unit,unit*2,unit*2,'#030918')
+ }
+ const ruler=W-pad-10;
+ box(ruler,L+5,1,H-L,'#8dc0ed26');
+ for(let v=0;v<H-L;v+=18)box(ruler-(v%90?5:12),L+5+v,v%90?5:12,1,'#a3d3ff2b');
+
+ function image(i,cx,cy,k,flip=false){
+   const [name,note,a,b,w,rows]=animals[i],pal={a,b,w,o:'#fffce6',k:dark};
+   const width=max(...rows.map(l=>l.length));
+   rows.forEach((s,y)=>Array.from(s).forEach((ch,x)=>{
+    if(ch===' ')return;
+    box(cx+((flip?width-1-x:x)-width/2)*k,cy+(y-rows.length/2)*k,k,k,pal[ch])
+   }))
+ }
+ function tool(key,name,u,v,on=key){
+   let active=hover===key;
+   box(u-2,v-2,38,30,active?ice:'#0b172b');
+   box(u,v,34,26,active?'#101e35':'#394d63');
+   let icon=icons[on];
+   icon.forEach((row,i)=>{for(let j=0;j<9;j++)if(row&(256>>j))box(u+8+j*2,v+4+2*i,2,2,active?ice:'#b0c7e1')});
+   hit(key,name,u-5,v-8,44,42)
+ }
+ function big(key,name,x,y,w,h,top=false){
+   const active=hover===key;
+   if(!top)for(let a=1;a<6;a++)box(x-a*3,y-a*3,w+a*6,h+a*6,'#80e5ff04');
+   box(x-6,y-2,w+12,h+15,'#14223a');
+   box(x-6,y-6,w+12,h+12,active?pink:ice);
+   box(x-3,y-3,w+6,h+6,dark);box(x,y,w,h,active?'#162b47':panel);
+   box(x,y,w,2,'#ffffff0d');box(x,y+h-2,w,2,'#0000001c');
+   hit(key,name,x-6,y-6,w+12,h+12)
+ }
+ function tab(key,title,u,v,w){
+   box(u,v,w,32,hover===key?ice:'#263954');box(u+1,v+1,w-2,30,'#0b172b');
+   text(title,u+w/2,v+16,9.5,min(7.5,(w-9)/title.length),hover===key?ice:slate);
+   hit(key,title,u,v-3,w,38)
+ }
+ function arrow(x,y,dir,c){
+   for(let j=0;j<8;j++)box(x-8+j,y+(j*2-7)*dir,16-j*2,2,c)
+ }
+ tool('menu','Open menu',pad+1,17);
+ const toolY=mob?70:84;
+ tool('audio',sound?'Mute sound':'Enable sound',W-pad-35,toolY,sound?'audio':'mute');
+ tool('tune','Open settings',W-pad-35,toolY+42);
+ tool('style','Customize the ocean',W-pad-35,toolY+84);
+ if(zone<0){
+   const mid=W/2,sz=min(71,W*.098,H*.097),titleY=mob?horizon*.356:max(78,horizon*.406);
+   const adv=sz*.783;
+   const title=(dx,dy,col)=>text('TIDELINE',mid+dx,titleY+dy,sz,adv,col,'center',sz*.059);
+   title(mob?-3:-4,3,'#ff6090');title(mob?3:4,-3,'#4de3ff');title(0,0,'#f1f7ff');
+   let sub=titleY+sz*.76+(mob?24:30),caption=sub+(mob?38:44);
+   const subSize=clip(W*.032,12,16),subStep=min(19.2,W*.045);
+   text('THE WORD DIVE',mid,sub+2,subSize,subStep,theme?'#213a65':'#4782a0');
+   text('THE WORD DIVE',mid,sub,subSize,subStep,theme?ice:'#58d5ec');
+   const bodyCol=theme===2?'#f8efff':theme===1?'#402854':'#455e84';
+   const copy=mob?['5 zones · 2 answers each','find a pair for a bonus']:['5 zones · 2 answers each · find a pair for a bonus'];
+   copy.forEach((line,i)=>text(line,mid,caption+i*22,mob?11:12,mob?8.3:min(10.2,(W-60)/line.length),bodyCol));
+   const howY=secondary-(short?39:mob?62:68),privacyY=secondary-(short?39:34);
+   const left=short?x+132:x;
+   text('▸ HOW TO PLAY',x,howY,10,7.6,hover==='help'?ice:'#c0d5ed','left');
+   hit('help','How to play',x-4,howY-14,130,28);
+   text('Privacy',left,privacyY,10,6.6,hover==='privacy'?ice:'#b7cde4','left');
+   box(left,privacyY+7,44,1,'#b7cde4');hit('privacy','Privacy',left-3,privacyY-12,54,24);
+   text('Display settings',left+66,privacyY,10,6.6,hover==='tune2'?ice:'#b7cde4','left');
+   hit('tune2','Display settings',left+61,privacyY-12,114,24);
+   big('guide','View marine field guide',x,secondary,guide,ht,true);
+   const ct=secondary+ht/2;
+   image(0,x+27,ct+sin(t*1.7)*1.8,1.45);
+   text('REEF GUIDE',x+53,ct,mob?14:16,min(15.1,(guide-153)/10),hover==='guide'?ice:white,'left');
+   box(x+guide-87,ct-2,5,5,ice);
+   text('10 species',x+guide-9,ct,9,6.7,'#b2c7df','right');
+   box(x+10,secondary-17,149,21,dark);box(x+13,secondary-14,143,15,ice);
+   text('ATLAS · FIELD NOTES',x+84,secondary-6.5,8,7,'#0c2940');
+   big('start','Start diving',x,primary,width,ht);
+   const yy=primary+ht/2,step=clip((width-104)/12,10,15),col=hover==='start'?ice:white;
+   text('START DIVING',mid,yy,mob?14:16,step,col);
+   arrow(mid-step*6-26,yy,1,col);arrow(mid+step*6+26,yy,1,col);
+   let sizes=mob?[.30,.35,.35].map(n=>floor((width-16)*n)):[99,117,112],u=mob?x:x+width-348;
+   text('DIVE #'+String(s.count+1).padStart(3,'0'),x,bottom-(mob?49:16),9,7.4,slate,'left');
+   ['LOGBOOK ⟲','OCEAN ZONES','FREE DIVE ∞'].forEach((a,i)=>{tab(['log','zones','float'][i],a,u,bottom-32,sizes[i]);u+=sizes[i]+(mob?8:10)});
+ }else{
+   const [name,d]=biomes[zone];
+   tab('surface','SURFACE',W/2-51,18,102);
+   text('DEPTH',pad+3,90,10,9,ice,'left');
+   let m=0,steps=[0,...biomes.map(q=>q[1])],idx=clip(floor(depth),0,4);
+   m=r(steps[idx]+(steps[idx+1]-steps[idx])*(depth-idx));
+   text(m+' m',pad+3,122,mob?18:24,mob?15:19,white,'left');
+   for(let i=0;i<5;i++){
+     const a=zone===i,cy=H*.33+H*.077*i;
+     box(ruler-4,cy-4,9,9,a?pink:'#6486a8');
+     text(String(i+1),ruler-15,cy,9,7.5,a?white:'#84a6c4','right');
+     if(!s.playing)hit('go'+i,'Visit '+biomes[i][0],ruler-33,cy-20,44,40)
+   }
+   for(let i=0;i<2;i++){
+    const n=zone*2+i,xx=W*(i?.65:.314)+sin(t*.46+i*3)*W*.026, yy=H*(s.playing?(i?.37:.265):(i?.502:.312))+cos(t*.84+i)*10;
+    const k=clip(W/105,3.1,min(7.35,H/(s.playing?137:107)))*(hover==='fish'+n?1.09:1);
+    image(n,xx,yy,k,!i);
+    text(animals[n][0],xx,yy+9*k+12,10.5,7.4,hover==='fish'+n?pink:white);
+    hit('fish'+n,animals[n][0],xx-k*12.7,yy-k*8,k*25.4,k*18+24)
+   }
+   if(s.playing)return hits;
+   const cy=H*.74;
+   text('ZONE 0'+(zone+1)+' / 05',W/2,cy-32,10,8,ice);
+   text(name.toUpperCase(),W/2,cy,mob?23:30,mob?21:26,white);
+   text('Select a creature for field notes',W/2,cy+35,10.5,min(8,(W-24)/33),slate);
+   let bw=min(260,width-120),by=H-86;
+   big('next',zone===4?'Return to surface':'Go deeper',(W-bw)/2,by,bw,48);
+   text(zone===4?'SURFACE':'GO DEEPER',W/2,by+24,14,12,white);
+   tab('prev',zone===0?'TOP':'UP',(W-bw)/2-56,by+8,40);
+   tab('auto',s.auto?'STOP':'AUTO',(W+bw)/2+16,by+8,45)
+ }
+ return hits
+}
+
+const root=document.getElementById('tideline-atlas');
+const $=q=>root.querySelector(q);
+const screen=$('.ocean'),ctx=screen.getContext('2d',{alpha:false}),controls=$('.controls'),veil=$('.veil'),sheet=$('.panel');
+const S={zone:-1,depth:0,flag:0,theme:0,hover:'',sound:true,still:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false,scan:true,auto:false,count:0,logs:[],book:[]};
+let timer=0,w=0,h=0,focusTarget='',last=0,begin=0,oldDepth=0,travelTime=0,nextChange=0,menu='',returnKey='',audioContext,frameId=0,clock=0,active=true;
+function blip(low=false){
+ if(!S.sound)return;
+ try{
+  const c=audioContext??(audioContext=new (window.AudioContext||window.webkitAudioContext)());
+  if(c.state==='suspended')c.resume().catch(()=>{});
+  const o=c.createOscillator(),v=c.createGain(),now=c.currentTime;
+  o.type='triangle';o.frequency.setValueAtTime(low?460:580,now);o.frequency.exponentialRampToValueAtTime(low?120:880,now+.094);
+  v.gain.setValueAtTime(.034,now);v.gain.exponentialRampToValueAtTime(.0001,now+.135);
+  o.connect(v);v.connect(c.destination);o.start(now);o.stop(now+.14)
+ }catch{}
+}
+const moveLabel=key=>({start:'Start diving',float:'Free dive',guide:'Reef guide',zones:'Ocean zones',log:'Logbook',style:'Colors',tune:'Settings',help:'How to play',surface:'Surface',privacy:'Privacy',menu:'Menu'})[key]||key;
+const quiz=$('.quiz'),field=$('#guess'),form=$('#guessForm'),advance=$('#advance'),hint=$('#hint'),suggest=$('#suggest'),message=$('#message');
+let run=null, busy=false, gameEpoch=0, nextTopic='architects', recent=null;
+function leaveQuiz(){
+  quiz.removeAttribute('aria-busy');
+  gameEpoch++;
+  S.playing=false;quiz.hidden=true;quiz.inert=false;
+  busy=false;run=null;field.value='';
+}
+function note(value,status=''){
+  message.textContent=value;
+  message.dataset.result=status;
+}
+function paintQuiz(data){
+  const pair=data.answers, complete=pair.length===2;
+  $('#round').textContent=biomes[data.round-1][0].toUpperCase()+' · '+data.round+' / '+data.total;
+  $('#score').textContent=data.score+' PTS';
+  $('#question').textContent=data.question;
+  $('#pair').replaceChildren(...[0,1].map(i=>{
+    const token=document.createElement('span');
+    token.textContent=pair[i]?pair[i].name+' +'+pair[i].points:'0'+(i+1)+' · ?';
+    return token;
+  }));
+  form.hidden=complete;
+  hint.hidden=!!data.hint || complete;
+  advance.classList.toggle('ready',complete);
+  advance.textContent=data.round===data.total?'Finish dive':complete?'Go deeper':pair.length?'Keep one':'Skip zone';
+  suggest.hidden=data.status!=='suggest';
+  if(!suggest.hidden)suggest.textContent='Try '+data.suggestion+'?';
+  if(data.status==='accepted'){
+    field.value='';
+    note(complete?(data.bonus?'Pair complete! +10 bonus included.':'Pair complete!'):'Nice. Find a different answer.','accepted');
+    blip(complete);
+  }else if(data.status==='unknown')note('Not in this list. Try another spelling or answer.');
+  else if(data.status==='suggest')note('Possible typo. Confirm the suggestion or try again.');
+  else if(data.status==='duplicate')note('Already found. Try a different answer.');
+  else if(data.status==='sync')note('Dive refreshed. Your last action was already processed.');
+  else if(data.hint)note(data.hint);
+  else note('Find two answers. No hint earns a +10 pair bonus.');
+  if(complete)advance.focus({preventScroll:true});
+  else if(!menu){field.focus({preventScroll:true});if(['suggest','unknown','duplicate'].includes(data.status))field.select()}
+}
+function beginGame(){
+  leaveQuiz();closeSheet(false);
+  S.playing=true;S.auto=false;quiz.hidden=false;
+  if(S.zone>=0)move(-1);
+  move(0);
+  $('#round').textContent='WORD DIVE';
+  $('#score').textContent='0 PTS';
+  $('#question').textContent='Preparing your dive…';
+  $('#pair').replaceChildren();note('');
+  form.hidden=advance.hidden=hint.hidden=suggest.hidden=true;
+  send('start');
+}
+const offline=true;
+const requestMove=(()=>{
+  let game, serial=0;
+  const randomInt=n=>Math.floor(Math.random()*n),randomUUID=()=>String(++serial);
+// Each line is a hand-set scoring tier (10, 15, 25). A slash introduces an alias.
+// Keep entries concise, in English or Czech. Case, punctuation and accents are ignored.
+const bank = [
+  ['architects','Name a famous architect.', 'Think of the Sagrada Família in Barcelona.',
+  `Leonardo da Vinci/da Vinci/Leonardo di ser Piero da Vinci|Antoni Gaudí/Gaudi/Antonio Gaudi/Antoni Gaudí i Cornet|Zaha Hadid/Hadid|Frank Lloyd Wright/Wright/Frank L Wright|Le Corbusier/Charles Edouard Jeanneret|Frank Gehry/Gehry|Norman Foster/Foster/Lord Foster|Michelangelo/Michelangelo Buonarroti|Christopher Wren/Wren/Sir Christopher Wren|Renzo Piano/Piano|Gustave Eiffel/Eiffel|Jan Kaplický/Kaplický|Josef Gočár/Gočár
+  Ludwig Mies van der Rohe/Mies van der Rohe/Mies|Walter Gropius/Gropius|I. M. Pei/Pei/Ieoh Ming Pei|Rem Koolhaas/Koolhaas|Oscar Niemeyer/Niemeyer|Bjarke Ingels/Ingels|Alvar Aalto/Aalto|Santiago Calatrava/Calatrava|Tadao Ando/Ando|Louis Kahn/Kahn|Filippo Brunelleschi/Brunelleschi|Andrea Palladio/Palladio|Daniel Libeskind/Libeskind|Jože Plečnik/Plečnik/Josip Plecnik|Josef Chochol/Chochol|Adolf Loos/Loos|Jan Blažej Santini-Aichel/Santini/Santini Aichel/Jan Santini|Josef Zítek/Zítek|Vlado Milunić/Milunic|Karel Prager/Prager|Karel Hubáček/Hubáček|Jean Nouvel/Nouvel|Louis Sullivan/Sullivan|Vitruvius/Marcus Vitruvius Pollio|Bramante/Donato Bramante|Richard Rogers/Rogers|Gian Lorenzo Bernini/Bernini|Kengo Kuma/Kuma
+  Carlo Scarpa/Scarpa|Lina Bo Bardi/Bo Bardi|Eileen Gray|Kazuyo Sejima/Sejima|Jørn Utzon/Utzon|Álvaro Siza/Alvaro Siza Vieira/Siza|Peter Zumthor/Zumthor|Shigeru Ban|Denise Scott Brown/Scott Brown|Maya Lin|Marcel Breuer/Breuer|Josef Fanta/Fanta|Pavel Janák/Janák|Jan Kotěra/Kotěra|Eva Jiřičná/Jiřičná|Josef Pleskot/Pleskot|Dušan Jurkovič/Jurkovič|Josef Schulz|Josef Hoffmann|Peter Behrens/Behrens|Louis Le Vau/Le Vau|Mimar Sinan/Sinan|Imhotep|Moshe Safdie/Safdie|Richard Meier/Meier|Philip Johnson|Alison Smithson|Robert Venturi/Venturi|Arata Isozaki/Isozaki|David Chipperfield/Chipperfield|Paulo Mendes da Rocha|Friedensreich Hundertwasser/Hundertwasser|Otto Wagner|Antonín Balšánek/Balšánek|Jan Letzel/Letzel`],
+  ['planets','Name a planet in our solar system.', 'The red planet is one of them.',
+  `Earth/Země|Mars|Jupiter|Saturn
+  Venus/Venuše|Mercury/Merkur
+  Neptune/Neptun|Uranus/Uran`],
+  ['mammals','Name a marine mammal.', 'Which animals come up for air?',
+  `Whale/Velryba|Dolphin/Delfín|Seal/Tuleň|Walrus/Mrož|Orca/Killer whale/Kosatka/Kosatka dravá|Blue whale/Plejtvák obrovský
+  Sea lion/Lachtan|Sea otter/Vydra mořská|Sperm whale/Vorvaň/Vorvaň obrovský|Humpback whale/Humpback/Keporkak|Narwhal/Narval|Beluga/Beluga whale/Běluha|Porpoise/Sviňucha|Manatee/Kapustňák|Polar bear/Lední medvěd/Medvěd lední|Bottlenose dolphin/Delfín skákavý
+  Dugong|Fin whale/Plejtvák myšok|Gray whale/Grey whale/Plejtvákovec šedý|Bowhead whale/Velryba grónská|Elephant seal/Rypouš|Leopard seal/Tuleň leopardí|Harp seal/Tuleň grónský|Minke whale|Right whale|Beaked whale|Vaquita|Pilot whale/Kulohlavec|Harbor seal/Harbour seal/Tuleň obecný`],
+  ['capitals','Name a European capital city.', 'Start with the capital of Czechia.',
+  `Prague/Praha|Berlin/Berlín|Paris/Paříž|London/Londýn|Rome/Řím/Roma|Madrid|Vienna/Wien/Vídeň|Warsaw/Warszawa/Varšava|Bratislava|Kyiv/Kiev/Kyjev/Київ|Amsterdam|Moscow/Moskva|Athens/Athény|Budapest/Budapešť
+  Lisbon/Lisboa/Lisabon|Brussels/Brusel/Bruxelles|Dublin|Oslo|Stockholm|Copenhagen/Kodaň|Helsinki/Helsinky|Bern|Zagreb/Záhřeb|Bucharest/Bukurešť|Belgrade/Bělehrad|Sofia/Sofie|Minsk|Riga|Vilnius|Reykjavík
+  Tallinn/Tallin|Ljubljana/Lublaň|Sarajevo|Podgorica|Skopje|Tirana|Pristina/Priština|Chișinău/Kišiněv|Luxembourg/Lucemburk|Andorra la Vella|Vaduz|Vatican City/Vatican/Vatikán|Monaco/Monako|San Marino|Valletta|Nicosia/Nikósie|Tbilisi|Yerevan/Jerevan|Baku|Ankara`],
+  ['oceans','Name one of the five oceans.', 'Look south of India.',
+  `Pacific/Pacific Ocean/Tichý oceán/Pacifik|Atlantic/Atlantic Ocean/Atlantský oceán/Atlantik
+  Indian/Indian Ocean/Indický oceán
+  Southern/Southern Ocean/Antarctic/Antarctic Ocean/Jižní oceán/Jižní ledový oceán|Arctic/Arctic Ocean/Severní ledový oceán`],
+  ['painters','Name a famous painter.', 'Who painted Starry Night?',
+  `Leonardo da Vinci/Da Vinci|Pablo Picasso/Picasso|Vincent van Gogh/Van Gogh/Vincent Willem van Gogh|Claude Monet/Monet|Frida Kahlo/Kahlo|Salvador Dalí/Dali|Michelangelo/Michelangelo Buonarroti|Rembrandt/Rembrandt van Rijn|Johannes Vermeer/Vermeer|Andy Warhol/Warhol|Edvard Munch/Munch|Alfons Mucha/Alphonse Mucha/Mucha|Banksy|Bob Ross
+  Gustav Klimt/Klimt|Raphael/Raffaello/Rafael|Sandro Botticelli/Botticelli|Édouard Manet/Manet|Paul Cézanne/Cézanne|Henri Matisse/Matisse|Jackson Pollock/Pollock|Caravaggio|Pierre Auguste Renoir/Renoir|Paul Gauguin/Gauguin|Edgar Degas/Degas|Francisco Goya/Goya|Diego Velázquez/Velazquez|Diego Rivera/Rivera|Wassily Kandinsky/Vasilij Kandinskij/Kandinsky/Kandinskij|J. M. W. Turner/Turner|Jan van Eyck/Van Eyck|Josef Lada/Lada
+  Toyen|František Kupka/Kupka|Josef Čapek|Josef Mánes/Mánes|Mikoláš Aleš/Aleš|Václav Brožík/Brožík|Karel Škréta/Škréta|Jindřich Štyrský/Štyrský|Jan Zrzavý/Zrzavý|Bohumil Kubišta/Kubišta|Artemisia Gentileschi/Gentileschi|Georgia O'Keeffe/O'Keeffe|Tamara de Lempicka/Lempicka|Mary Cassatt/Cassatt|Hieronymus Bosch/Bosch|Peter Paul Rubens/Rubens|Kazimir Malevich/Malevich/Malevič|Piet Mondrian/Mondrian|Hokusai/Katsushika Hokusai|René Magritte/Magritte|Edward Hopper/Hopper|Jean-Michel Basquiat/Basquiat|Caspar David Friedrich|Paul Klee/Klee|Egon Schiele/Schiele`],
+  ['rivers','Name a river that flows through Czechia.', 'One runs through Prague.',
+  `Vltava/Moldau|Labe/Elbe|Morava/March|Odra/Oder|Sázava|Berounka|Ohře/Eger
+  Dyje/Thaya|Otava|Lužnice|Jizera|Svratka|Svitava|Orlice|Bečva|Radbuza|Úhlava|Mže|Úslava|Malše|Opava|Ostravice|Lužická Nisa/Nisa/Neisse
+  Bílina|Chrudimka|Cidlina|Metuje|Jihlava|Oslava|Ploučnice|Blanice|Želivka|Litavka|Kamenice|Desná|Úpa|Bystřice|Punkva|Moravice|Olše/Olza|Vydra|Křemelná|Divoká Orlice|Tichá Orlice|Střela|Svitávka|Botič|Smutná|Mrlina|Bělá|Vsetínská Bečva|Rožnovská Bečva`],
+  ['zodiac','Name a Western zodiac sign.', 'One of them is a lion.',
+  `Leo/Lev|Aries/Beran|Scorpio/Štír|Gemini/Blíženci
+  Pisces/Ryby|Taurus/Býk|Cancer/Rak|Libra/Váhy
+  Virgo/Panna|Capricorn/Kozoroh|Aquarius/Vodnář|Sagittarius/Střelec`],
+  ['music','Name a musical instrument.', 'Think of a jazz band.',
+  `Guitar/Kytara|Piano/Klavír/Piano forte|Violin/Housle|Drums/Bicí/Drum/Buben|Flute/Flétna|Trumpet/Trubka|Saxophone/Saxofon|Bass/Bass guitar/Baskytara|Cello/Violoncello|Harp/Harfa
+  Trombone/Pozoun/Trombón|Tuba|Clarinet/Klarinet|Viola|Oboe/Hoboj|Accordion/Akordeon/Harmonika|Harmonica/Foukací harmonika|Banjo|Mandolin/Mandolína|Ukulele|Keyboard/Klávesy|Synthesizer/Syntezátor|Recorder/Zobcová flétna|Electric guitar/Elektrická kytara|Double bass/Kontrabas|Organ/Varhany|French horn/Lesní roh|Xylophone/Xylofon|Triangle/Triangl|Bagpipes/Dudy
+  Bassoon/Fagot|Piccolo/Pikola|Theremin/Těremin|Tambourine/Tamburína|Djembe|Didgeridoo|Gong|Marimba|Vibraphone/Vibrafon|Sitar/Sitár|Lute/Loutna|Cimbalom/Cimbál|Harpsichord/Cembalo|Ocarina/Okarína|Balalaika/Balalajka|Shamisen|Koto|Pan flute/Panova flétna|English horn/Anglický roh|Timpani/Tympány|Cajon|Kalimba|Viola da gamba|Hurdy gurdy/Niněra|Bongos/Bonga|Bouzouki|Cymbals/Činely|Glockenspiel/Zvonkohra`],
+  ['gases','Name a noble gas.', 'One fills floating party balloons.',
+  `Helium/He|Neon/Ne
+  Argon/Ar|Xenon/Xe
+  Radon/Rn|Krypton/Kr|Oganesson/Og`]
+];
+
+
+
+
+const normalize = value => value.normalize('NFKD').toLowerCase()
+  .replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/ß/g, 'ss')
+  .replace(/[^\p{L}\p{N}]/gu, '');
+
+function compile([id, question, hint, rows]) {
+  const aliases = new Map(), answers = [];
+  const tiers = rows.split('\n');
+  if (tiers.length !== 3) throw new Error('Expected three tiers in '+id);
+  tiers.forEach((row, i) => {
+    for (const entry of row.trim().split('|')) {
+      const names = entry.split('/').map(name => name.trim());
+      const item = { name: names[0], points: [10, 15, 25][i] };
+      answers.push(item);
+      for (const name of names) {
+        const key = normalize(name);
+        if (!key || (aliases.has(key) && aliases.get(key) !== item)) {
+          throw new Error('Ambiguous answer: '+id+' / '+name);
+        }
+        aliases.set(key, item);
+      }
+    }
+  });
+  return {id, question, hint, answers, aliases};
+}
+const catalog = bank.map(compile);
+
+// A single edit or a swapped pair yields a suggestion only, never automatic credit.
+function near(a, b) {
+  if (Math.abs(a.length - b.length) > 1 || Math.min(a.length,b.length) < 5) return false;
+  if (a.length < b.length) return near(b, a);
+  let i = 0;
+  while (i < b.length && a[i] === b[i]) i++;
+  if (a.length !== b.length) return a.slice(i+1) === b.slice(i);
+  return a.slice(i+1) === b.slice(i+1) ||
+    (a[i] === b[i+1] && a[i+1] === b[i] && a.slice(i+2) === b.slice(i+2));
+}
+
+// Optional extension: an async reviewer can suggest a canonical, existing entry.
+// It gets no session identifier. Never trust a reviewer with scoring or writes.
+async function resolveAnswer(topic, raw, reviewer = null) {
+  const key = normalize(raw);
+  if (!key) return {status:'unknown'};
+  const answer = topic.aliases.get(key);
+  if (answer) return {status:'accepted', answer};
+  const matches = new Set();
+  for (const [alias, item] of topic.aliases) if (near(key, alias)) matches.add(item.name);
+  if (matches.size === 1) return {status:'suggest', suggestion:[...matches][0]};
+  if (reviewer) {
+    const controller = new AbortController();
+    let timeout;
+    try {
+      const guess = await Promise.race([
+        Promise.resolve().then(() => reviewer({category:topic.id, text:raw, signal:controller.signal})),
+        new Promise(resolve => {timeout=setTimeout(()=>{controller.abort(); resolve(null)},1500)})
+      ]);
+      if (typeof guess === 'string') {
+        const suggestion = topic.aliases.get(normalize(guess));
+        if (suggestion) return {status:'suggest', suggestion:suggestion.name};
+      }
+    } catch { /* Offline play must keep working. */ }
+    finally {clearTimeout(timeout)}
+  }
+  return {status:'unknown'};
+}
+
+class GameError extends Error {
+  constructor(code, message) { super(message); this.code = code; }
+}
+function requireValue(test, code, message) {
+  if (!test) throw new GameError(code, message);
+}
+function pickTopics(first) {
+  const pool = catalog.filter(x => x.id !== first);
+  for (let i=pool.length-1;i>0;i--) {
+    const j=randomInt(i+1);
+    [pool[i],pool[j]]=[pool[j],pool[i]];
+  }
+  if (first) pool.unshift(catalog.find(x=>x.id===first));
+  return pool.slice(0,5);
+}
+function snapshot(s) {
+  const current = s.rounds[s.index];
+  return {id:s.id, revision:s.revision, score:s.score, round:s.index+1, total:s.rounds.length,
+    question:current?.question, answers:s.answers, hint:s.hint?current?.hint:null,
+    finished:!current, history:s.history, streak:s.streak};
+}
+const lifetime = 30*60*1000;
+function createGameStore({reviewer=null, clock=Date.now, limit=2000}={}) {
+  const games = new Map();
+  function sweep() {
+    const now=clock();
+    for(const [id,g] of games) if(g.expires<=now) games.delete(id);
+  }
+  function start(first) {
+    requireValue(!first || catalog.some(t=>t.id===first),400,'Unknown topic.');
+    if (games.size>=limit) sweep();
+    requireValue(games.size<limit,503,'All dive slots are occupied. Try again shortly.');
+    const game={id:randomUUID(),revision:0,rounds:pickTopics(first),index:0,answers:[],
+      history:[],score:0,streak:0,hint:false,expires:clock()+lifetime};
+    games.set(game.id,game);
+    return snapshot(game);
+  }
+  async function play({id,revision,action,text}) {
+    const s=games.get(id);
+    requireValue(s && s.expires>clock(),410,'This dive expired. Start a new one.');
+    if (s.revision!==revision) return {...snapshot(s),status:'sync'};
+    const topic=s.rounds[s.index];
+    requireValue(topic,409,'This dive already ended.');
+    let result={status:action};
+    if (action==='answer') {
+      requireValue(typeof text==='string' && text.length<=90 && normalize(text),400,'Enter a name or word.');
+      requireValue(s.answers.length<2,409,'This pair is complete.');
+      const check=await resolveAnswer(topic,text,reviewer);
+      if (s.revision!==revision) return {...snapshot(s),status:'sync'};
+      if (check.status!=='accepted') return {...snapshot(s),...check};
+      const {name,points}=check.answer;
+      if(s.answers.some(entry=>entry.name===name)) return {...snapshot(s),status:'duplicate'};
+      const bonus=s.answers.length && !s.hint?10:0;
+      const earned=points+bonus;
+      s.score+=earned;
+      s.answers.push({name,points:earned});
+      result={status:'accepted',earned,bonus};
+    } else if (action==='hint') {
+      requireValue(s.answers.length<2,409,'This pair is complete.');
+      s.hint=true;
+    } else if (action==='next') {
+      const example=topic.answers.find(a=>!s.answers.some(b=>a.name===b.name)).name;
+      s.history.push({question:topic.question,answers:s.answers,example,hint:s.hint});
+      s.streak=s.answers.length===2?s.streak+1:0;
+      s.index++;s.hint=false;s.answers=[];
+    } else throw new GameError(400,'Unknown action.');
+    s.expires=clock()+lifetime;
+    s.revision++;
+    return {...snapshot(s),...result};
+  }
+  return {start,play,sweep};
+}
+
+  return async (action,payload)=>{
+    if(action==='start'){game=createGameStore();return game.start(payload.first)}
+    try{return await game.play(payload)}
+    catch(err){err.status=err.code;throw err}
+  };
+})();
+async function send(action){
+  if(busy||!S.playing)return;
+  busy=true;
+  const epoch=gameEpoch;
+  const payload=action==='start'?{first:nextTopic}:{id:run.id,revision:run.revision,action,text:action==='answer'?field.value:undefined};
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);
+  quiz.setAttribute('aria-busy','true');
+  try{
+    const data=await requestMove(action,payload,controller.signal);
+    if(epoch!==gameEpoch)return;
+    run=data;nextTopic=undefined;
+    advance.hidden=false;
+    if(data.finished){
+      recent=data;S.logs[0].score=data.score;
+      leaveQuiz();move(-1);show('results');return;
+    }
+    if(action==='next'||data.status==='sync'){field.value='';if(S.zone!==data.round-1)move(data.round-1)}
+    paintQuiz(data);
+  }catch(err){
+    if(epoch!==gameEpoch)return;
+    if(err.status===410)run=null;
+    if(!run){
+      $('#question').textContent='Dive unavailable';
+      advance.hidden=false;advance.textContent='Start again';
+      form.hidden=hint.hidden=suggest.hidden=true;
+    }
+    note(err instanceof TypeError || controller.signal.aborted?'Connection lost. Please try again.':err.message);
+  }finally{
+    clearTimeout(timeout);
+    if(epoch===gameEpoch){busy=false;quiz.removeAttribute('aria-busy')}
+  }
+}
+form.addEventListener('submit',e=>{e.preventDefault();if(field.value.trim()&&run)send('answer')});
+hint.addEventListener('click',()=>send('hint'));
+suggest.addEventListener('click',()=>{if(run?.suggestion){field.value=run.suggestion;send('answer')}});
+advance.addEventListener('click',()=>{if(!run)beginGame();else send('next')});
+function exitTo(z,auto=false){leaveQuiz();move(z,auto)}
+
+const triggers=new Map();
+function reposition(list){
+ const keep=new Set();
+ for(const a of list){
+  keep.add(a.key);
+  let el=triggers.get(a.key);
+  if(!el){
+    el=document.createElement('button');el.className='hot';el.dataset.action=a.key;el.type='button';
+    const setOver=()=>{S.hover=a.key;requestDraw()};
+    const endOver=()=>{if(S.hover===a.key){S.hover='';requestDraw()}};
+    el.addEventListener('pointerenter',setOver);el.addEventListener('focus',setOver);
+    el.addEventListener('pointerleave',endOver);el.addEventListener('blur',endOver);
+    controls.appendChild(el);triggers.set(a.key,el)
+  }
+  if(el.getAttribute('aria-label')!==a.label){el.setAttribute('aria-label',a.label);el.title=a.label;el.textContent=a.label}
+  const pos=[a.x,a.y,a.w,a.h].join(',');
+  if(el.dataset.pos!==pos){
+   el.dataset.pos=pos;
+   Object.assign(el.style,{left:a.x/w*100+'%',top:a.y/h*100+'%',width:a.w/w*100+'%',height:a.h/h*100+'%'})
+  }
+ }
+ for(const [key,el] of triggers){if(!keep.has(key)){el.remove();triggers.delete(key)}}
+}
+function move(z,auto=false){
+ closeSheet(false);
+ const prev=S.zone;S.hover='';
+ focusTarget=S.playing?'':z<0?'start':'next';
+ S.auto=auto&&z>=0;oldDepth=S.depth;
+ begin=performance.now();travelTime=S.still?0:prev<0||z<0?1050:840;
+ nextChange=begin+8400;
+ if(prev<0&&z>=0){S.count++;S.logs.unshift({id:S.count,deep:z});S.logs.length=min(S.logs.length,6)}
+ if(z>=0){S.logs[0].deep=max(S.logs[0].deep,z);if(!S.book.includes(z))S.book.push(z)}
+ S.zone=z;
+ screen.setAttribute('aria-label',z===-1?'Tideline. A research boat on the ocean.':biomes[z][0]+' zone. '+biomes[z][2]);
+ requestDraw()
+}
+function closeSheet(restore=true){
+ if(!menu)return;
+ menu='';veil.hidden=true;quiz.inert=false;controls.inert=false;S.hover='';
+ nextChange=performance.now()+8200;last=0;
+ if(restore)triggers.get(returnKey)?.focus({preventScroll:true});
+ requestDraw()
+}
+function show(key,focus=''){
+ if(!menu)returnKey=document.activeElement?.dataset.action||key;
+ menu=key;controls.inert=true;quiz.inert=true;veil.hidden=false;
+ let title=moveLabel(key),body='';
+ const row=(action,label,detail='',active=null)=>'<button class="row" data-action="'+action+'"'+(active===null?'':' aria-pressed="'+active+'"')+'>'+label+(detail?'<b>'+detail+'</b>':'')+'</button>';
+ const tile=(key,text,symbol)=>'<button data-action="'+key+'">'+symbol+text+'</button>';
+ const art=(i,big=false)=>'<canvas aria-hidden="true" class="'+(big?'big':'')+'" data-art="'+i+'"></canvas>';
+ const grid=els=>'<div class="tiles">'+els.join('')+'</div>';
+ if(key==='results'){
+   title=recent.score+' points';
+   body=recent.history.map((item,i)=>'<div class="recap"><strong>0'+(i+1)+' · '+item.question+'</strong>'+(item.answers.map(v=>v.name+' +'+v.points).join(' · ')||'Skipped')+(item.answers.length<2?'<small>Another answer · '+item.example+'</small>':'')+'</div>').join('');
+   body+=row('start','Play again')+row('close','Back to surface')
+ }else if(key==='menu'){
+   let labels=[S.zone===-1?'start':'surface','float','guide','zones','log','style','tune','help'];
+   body=grid(labels.map((a,i)=>tile(a,moveLabel(a),i===2?art(0):'<span aria-hidden="true">'+['↕','∞','','⠿','⟲','◒','⚙','?'][i]+'</span>')));
+   body+=row('privacy','Privacy')
+ }else if(key==='tune'){
+   for(const [k,text] of [['sound','Sound'],['still','Reduce motion'],['scan','CRT scanlines']]){
+    body+=row('switch-'+k,text,'<em>'+(S[k]?'ON':'OFF')+'</em>',S[k])
+   }
+   body+=row('style','Sky and flag colors')
+ }else if(key==='style'){
+   title='Appearance';
+   body='<p>Sky</p>'+['Daylight','Sunset','Moonlight'].map((a,i)=>row('sky'+i,a,'<i class="swatch" style="background:'+palettes[i][0]+'"></i>',S.theme===i)).join('');
+   body+='<p>Research boat flag</p>'+grid(colors.map((c,i)=>'<button data-action="flag'+i+'" aria-pressed="'+(i===S.flag)+'"><i class="swatch" style="background:'+c+'"></i>'+['Coral','Gold','Mint','Lilac'][i]+'</button>'))
+ }else if(key==='help'){
+   body='<p>Find two different answers in each of five ocean zones. Type a name or word and press Enter. There is no timer.</p><p>Answers earn 10, 15 or 25 points. Find a pair without a hint for 10 extra points. Keep one answer or skip whenever you like.</p><p>Spelling suggestions need your confirmation. Free Dive is a separate, unscored tour.</p>'+row(S.playing?'close':'start',S.playing?'Resume':'Start diving')
+ }else if(key==='privacy'){
+   body=offline?'<p>This copy runs entirely in your browser. Your answers stay on this device. Closing or reloading the tab clears your game.</p>'+row('tune','Display settings'):'<p>Your browser keeps your log and settings while the page is open. Answers go to this game server for a local list check.</p><p>Accepted entries and scores stay in server memory for up to 31 minutes after your last move. No AI or analytics service receives guesses.</p>'+row('tune','Display settings')
+ }else if(key==='zones'){
+   body=biomes.map(([n,d],i)=>row('go'+i,'0'+(i+1)+' · '+n,d.toLocaleString('en-US')+' m',S.zone===i)).join('')
+ }else if(key==='guide'){
+   title='Field guide';
+   body=grid(animals.map(([n],i)=>tile('fish'+i,n,art(i))))
+ }else if(key==='log'){
+   body=S.logs.length?'<p>'+S.book.length+' of 5 zones explored</p>'+S.logs.map(a=>row('go'+a.deep,'Dive #'+String(a.id).padStart(3,'0'),a.score===undefined?biomes[a.deep][1].toLocaleString('en-US')+' m':a.score+' pts')).join(''):'<p>Your logbook is empty. Start a dive to record the deepest zone you reach.</p>';
+   body+=row('start','New dive')
+ }else if(key.startsWith('fish')){
+   const i=Number(key.slice(4)),z=floor(i/2);
+   title=animals[i][0];body=art(i,true)+'<div class="eyebrow">'+biomes[z][0]+'</div><p>'+animals[i][1]+'</p>';
+   body+=row(S.playing?'close':'go'+z,S.zone===z||S.playing?'Back to the dive':'Visit this zone')+row('guide','All species')
+ }
+ sheet.innerHTML='<button class="close" data-action="close" aria-label="Close dialog">×</button><div class="eyebrow">Tideline</div><h2>'+title+'</h2>'+body;
+ sheet.setAttribute('aria-label',title);
+ sheet.querySelectorAll('[data-art]').forEach(paint);
+ sheet.scrollTop=0;(sheet.querySelector('[data-action="'+focus+'"]')||sheet.querySelector('button')).focus({preventScroll:true});
+ requestDraw()
+}
+function act(key){
+ if(!key)return;
+ if(key==='audio'){S.sound=!S.sound;blip();requestDraw();return}
+ if(key.startsWith('switch-')){
+   let k=key.slice(7);S[k]=!S[k];$('.lines').hidden=!S.scan;blip();show('tune',key);return
+ }
+ blip(['next','start','float'].includes(key));
+ if(key==='close')closeSheet();
+ else if(key==='surface')exitTo(-1);
+ else if(key==='start')beginGame();
+ else if(key==='float')exitTo(0,true);
+ else if(key==='auto'){S.auto=!S.auto;nextChange=performance.now()+8000;requestDraw()}
+ else if(key==='next')move(S.zone===4?-1:S.zone+1);
+ else if(key==='prev')move(max(-1,S.zone-1));
+ else if(/^go[0-4]$/.test(key))exitTo(+key[2]);
+ else if(/^sky[0-2]$/.test(key)){S.theme=+key[3];show('style',key)}
+ else if(/^flag[0-3]$/.test(key)){S.flag=+key[4];show('style',key)}
+ else show(key==='tune2'?'tune':key)
+}
+root.addEventListener('click',e=>{
+ if(e.target===veil){closeSheet();return}
+ const btn=e.target.closest('button');
+ if(btn)act(btn.dataset.action)
+});
+root.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){e.preventDefault();if(menu)closeSheet();else if(S.zone>=0)exitTo(-1);return}
+ if(menu&&e.key==='Tab'){
+   const b=sheet.querySelectorAll('button'),first=b[0],end=b[b.length-1];
+   if(e.shiftKey&&document.activeElement===first){e.preventDefault();end.focus()}
+   else if(!e.shiftKey&&document.activeElement===end){e.preventDefault();first.focus()}
+ }
+ if(!menu&&!S.playing&&S.zone>=0&&['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();act(e.key==='ArrowDown'?'next':'prev')}
+});
+function requestDraw(){if(active&&!frameId)frameId=requestAnimationFrame(update)}
+function update(now){
+ frameId=0;
+ if(!active||!w||!h)return;
+ if(!menu&&!S.still&&now-last<32&&last!==0){requestDraw();return}
+ if(!S.still&&last)clock+=min(.1,(now-last)/1000);
+ last=now;
+ if(!menu&&S.auto&&now>=nextChange)move(S.zone>=4?-1:S.zone+1,true);
+ const f=S.still||!travelTime?1:clip((now-begin)/travelTime,0,1);
+ S.depth=oldDepth+(S.zone+1-oldDepth)*(f<.5?4*f*f*f:1-pow(-2*f+2,3)/2);
+ const current=scene(w,h,clock,S,(x,y,width,height,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,width,height)});
+ reposition(current);
+ if(focusTarget){triggers.get(focusTarget)?.focus({preventScroll:true});focusTarget='';S.hover=''}
+ if(!menu&&(!S.still||f<1))requestDraw();
+ else if(!menu&&S.auto&&S.still){clearTimeout(timer);timer=setTimeout(requestDraw,max(50,nextChange-now+10))}
+}
+function resize(){
+ let width=r(root.getBoundingClientRect().width);
+ const height=max(width<565?720:675,window.innerHeight);
+ if(!width||(width===w&&height===h))return;
+ w=width;h=height;
+ triggers.forEach(el=>{el.dataset.pos=''});
+ screen.width=w;screen.height=h;ctx.imageSmoothingEnabled=false;
+ requestDraw()
+}
+resize();
+if(window.ResizeObserver)new ResizeObserver(resize).observe(root);
+window.addEventListener('resize',resize);
+if(window.IntersectionObserver)new IntersectionObserver(items=>{active=items[0].isIntersecting;if(active)requestDraw()}).observe(root);
+})();
+</script>
+</body>
+</html>

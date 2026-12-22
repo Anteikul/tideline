@@ -379,6 +379,17 @@ function beginGame(){
   form.hidden=advance.hidden=hint.hidden=suggest.hidden=true;
   send('start');
 }
+// BEGIN HOSTED TRANSPORT
+const offline=false;
+async function requestMove(action,payload,signal){
+  const res=await fetch(action==='start'?'/api/start':'/api/play',{
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal
+  });
+  const data=await res.json();
+  if(!res.ok)throw Object.assign(new Error(data.error||'Try again.'),{status:res.status});
+  return data;
+}
+// END HOSTED TRANSPORT
 async function send(action){
   if(busy||!S.playing)return;
   busy=true;
@@ -387,15 +398,8 @@ async function send(action){
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);
   quiz.setAttribute('aria-busy','true');
   try{
-    const response=await fetch(action==='start'?'/api/start':'/api/play',{
-      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal
-    });
-    const data=await response.json();
+    const data=await requestMove(action,payload,controller.signal);
     if(epoch!==gameEpoch)return;
-    if(!response.ok){
-      if(response.status===410)run=null;
-      throw new Error(data.error||'Try again.');
-    }
     run=data;nextTopic=undefined;
     advance.hidden=false;
     if(data.finished){
@@ -406,6 +410,7 @@ async function send(action){
     paintQuiz(data);
   }catch(err){
     if(epoch!==gameEpoch)return;
+    if(err.status===410)run=null;
     if(!run){
       $('#question').textContent='Dive unavailable';
       advance.hidden=false;advance.textContent='Start again';
@@ -494,7 +499,7 @@ function show(key,focus=''){
  }else if(key==='help'){
    body='<p>Find two different answers in each of five ocean zones. Type a name or word and press Enter. There is no timer.</p><p>Answers earn 10, 15 or 25 points. Find a pair without a hint for 10 extra points. Keep one answer or skip whenever you like.</p><p>Spelling suggestions need your confirmation. Free Dive is a separate, unscored tour.</p>'+row(S.playing?'close':'start',S.playing?'Resume':'Start diving')
  }else if(key==='privacy'){
-   body='<p>Your browser keeps your log and settings while the page is open. Answers go to this game server for a local list check.</p><p>Accepted entries and scores stay in server memory for up to 31 minutes after your last move. No AI or analytics service receives guesses.</p>'+row('tune','Display settings')
+   body=offline?'<p>This copy runs entirely in your browser. Your answers stay on this device. Closing or reloading the tab clears your game.</p>'+row('tune','Display settings'):'<p>Your browser keeps your log and settings while the page is open. Answers go to this game server for a local list check.</p><p>Accepted entries and scores stay in server memory for up to 31 minutes after your last move. No AI or analytics service receives guesses.</p>'+row('tune','Display settings')
  }else if(key==='zones'){
    body=biomes.map(([n,d],i)=>row('go'+i,'0'+(i+1)+' · '+n,d.toLocaleString('en-US')+' m',S.zone===i)).join('')
  }else if(key==='guide'){

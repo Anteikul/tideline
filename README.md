@@ -1,14 +1,22 @@
 # Tideline
 
-A self-hosted word game in a pixel-art ocean. Find two different answers in each of five zones. Discover a pair without using a hint to earn an extra 10 points. **Free Dive** lets you explore the sea creatures without answering questions.
+A word game in a pixel-art ocean. Find two different answers in each of five zones. Discover a pair without using a hint to earn an extra 10 points. **Free Dive** lets you explore the sea creatures without answering questions.
 
-The game runs on one Node.js process. It needs no database server, API key, AI model or third-party JavaScript. The canvas artwork and lettering are drawn locally. The interface is in English and the answer bank includes many Czech variants.
+[Český návod](README.cs.md) · [Self-host with Docker](#start-with-docker-compose)
 
-[Český návod](README.cs.md) · [Download ZIP](https://github.com/Anteikul/tideline/archive/refs/heads/main.zip)
+## Play offline
+
+1. [Download Tideline as a ZIP](https://github.com/Anteikul/tideline/archive/refs/heads/main.zip) and extract it.
+2. Double-click **Tideline.html** in the extracted folder to open it in your browser.
+3. Choose **Start diving**, type `Leonardo da Vinci` and press Enter. Try `Gaudí` for the second answer.
+
+You can keep just the HTML file. It includes the artwork, answer bank and game logic. Your guesses and score stay in the tab. Reloading or closing it clears the game. The interface is in English and many answers also work in Czech.
+
+Both editions work without an account, AI, API keys or a database. Choose the server edition below to host a site with server-side scoring.
 
 ## Start with Docker Compose
 
-Install Docker Engine with Compose v2 or Docker Desktop. Clone this repository, or unzip the download and open a terminal in its root.
+Install Docker Engine with Compose v2 or Docker Desktop. Run these commands in a terminal. If you already extracted the ZIP, open its folder in a terminal and run only the last command.
 
 ```sh
 git clone https://github.com/Anteikul/tideline.git
@@ -52,11 +60,15 @@ The server listens on `127.0.0.1:3187`. Override `HOST` or `PORT` in the process
 
 ## Play and customize
 
-The first game after loading the page starts with architects. Try `Leonardo da Vinci`, then `Gaudí`. Additional dives shuffle all categories. Each match has five distinct topics. Each answer gives 10, 15 or 25 points according to its hand-assigned tier. These tiers are editorial, not live player statistics.
+The first game after loading the page starts with architects. Try `Leonardo da Vinci`, then `Gaudí`. Additional dives shuffle all categories. Each match has five distinct topics. Each answer gives 10, 15 or 25 points according to its hand-assigned tier. The answer bank sets the value of each answer.
 
 Edit [bank.mjs](bank.mjs) to add accepted answers. Each topic contains a stable ID, a prompt, a hint and three scoring lines, from 10 to 25 points. Use `|` between answers and `/` between spellings of the same answer. The first spelling is displayed. The index removes accents, case distinctions, spaces and punctuation. A close match requires player confirmation. Missing entries receive no points. Keep at least five topics and three unique entries per topic.
 
-The backend is authoritative for points and duplicates. Each anonymous game expires after 30 minutes without a successful move. All game state is in memory and restarts clear it. This version is designed for one server process. The safety limit of 600 request units per source address per minute is shared by clients behind the same reverse proxy. Starting a game costs ten units. All other API calls cost one.
+After changing the answer bank, game logic or web assets, run `node build-offline.mjs` in the repository root to regenerate `Tideline.html`. Run `node build-offline.mjs --check` to verify the file and test a round. For Docker, rebuild with `docker compose up --build --wait`.
+
+## Server sessions
+
+The server checks points and duplicates. Each anonymous game expires after 30 minutes without a successful move. All game state is in memory and restarts clear it. This version is designed for one server process. The safety limit of 600 request units per source address per minute is shared by clients behind the same reverse proxy. Starting a game costs ten units. All other API calls cost one.
 
 ## Optional future reviewer
 
