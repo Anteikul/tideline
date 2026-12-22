@@ -1,0 +1,14 @@
+{
+  "name": "tideline-word-dive",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A self-hosted pixel-art word game with a local answer catalog.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --check public/app.js && node --test tests/*.test.mjs"
+  }
+}

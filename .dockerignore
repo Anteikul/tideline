@@ -1,0 +1,9 @@
+*
+!Dockerfile
+!server.mjs
+!game.mjs
+!bank.mjs
+!public/
+!public/**
+!tests/
+!tests/**

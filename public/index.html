@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#091428">
+<title>Tideline · Word Dive</title>
+<meta name="description" content="Find a pair of answers in each ocean zone. A pixel-art trivia dive for a quiet moment.">
+<link rel="icon" href="/fish.svg">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<main id="tideline-atlas" aria-label="Tideline">
+<canvas class="ocean" role="img" aria-label="Tideline. A research boat on the ocean."></canvas>
+<div class="controls"></div>
+<section class="quiz" aria-label="Word dive" hidden>
+ <div class="readout"><span id="round"></span><strong id="score"></strong></div>
+ <h1 id="question"></h1>
+ <div id="pair"></div>
+ <form id="guessForm" autocomplete="off">
+  <input id="guess" type="text" maxlength="90" aria-labelledby="question" placeholder="Type an answer…" autocapitalize="words" spellcheck="false" required>
+  <button class="send" type="submit">CHECK</button>
+ </form>
+ <div id="message" aria-live="polite"></div>
+ <button type="button" id="suggest" hidden></button>
+ <div class="quiz-actions"><button type="button" id="hint">Hint</button><button type="button" id="advance">Skip zone</button></div>
+</section>
+<div class="veil" hidden><section role="dialog" class="panel" aria-modal="true" aria-label="Ocean atlas"></section></div>
+<div class="lines" aria-hidden="true"></div>
+<noscript>Tideline requires JavaScript to play.</noscript>
+</main>
+</body>
+</html>

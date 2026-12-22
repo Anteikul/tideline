@@ -1,0 +1,60 @@
+html,body{background:#071427;color:#e7f3ff;margin:0;padding:0}
+body{min-width:300px}
+
+#tideline-atlas {position:relative; isolation:isolate; display:block; width:100%; overflow:hidden; background:#071427; color:#e7f3ff; font:16px/1.5 'Courier New',monospace; touch-action:manipulation; container-type:inline-size}
+#tideline-atlas * {box-sizing:border-box}
+#tideline-atlas .ocean{display:block;width:100%;height:auto;image-rendering:pixelated}
+#tideline-atlas button{color:inherit;background:none;border:0;padding:0;margin:0;font:inherit;cursor:pointer;touch-action:manipulation;letter-spacing:inherit;-webkit-tap-highlight-color:transparent}
+#tideline-atlas .hot{position:absolute;color:transparent;font-size:0;line-height:0;z-index:1}
+#tideline-atlas .hot:focus-visible{outline:2px solid #ff729d;outline-offset:2px}
+#tideline-atlas .lines{position:absolute;inset:0;z-index:5;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,#020d2117 2px 3px);box-shadow:inset 0 0 94px #0611292a}
+#tideline-atlas [hidden]{display:none!important}
+#tideline-atlas .veil{position:absolute;inset:0;z-index:3;display:grid;place-items:center;background:rgba(1,6,16,.83);padding:16px}
+#tideline-atlas .panel{background:#121e35;box-shadow:inset 0 0 0 3px #081122,0 0 0 2px #293e59,7px 8px #030916;width:min(438px,100%);position:relative;padding:22px;max-height:100%;overflow:auto;scrollbar-color:#445e81 #0d162a}
+#tideline-atlas .close{position:absolute;top:17px;right:17px;width:36px;height:34px;background:#0e192c;box-shadow:0 0 0 2px #040915,0 0 0 4px #24364e;color:#b1c8e5;font-size:22px}
+#tideline-atlas .panel h2{color:#eef6ff;font:700 28px/1.1 'Courier New',monospace;letter-spacing:1px;text-transform:uppercase;text-shadow:2px -1px #47d2ea,-2px 2px #f35483;margin:5px 32px 22px 0}
+#tideline-atlas .panel p{font:15px/1.55 'Courier New',monospace;color:#c1d9f3;margin:10px 0;letter-spacing:-.3px}
+#tideline-atlas .eyebrow{font:12px/1.5 monospace;letter-spacing:3px;color:#90dff9;text-transform:uppercase}
+#tideline-atlas .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#tideline-atlas .tiles button,#tideline-atlas .row{background:#0d182e;outline:2px solid #23354e;box-shadow:inset 0 0 0 2px #070d1d;color:#b7cde8;display:flex;align-items:center;text-transform:uppercase;font:14px/1.25 'Courier New',monospace;letter-spacing:1px;transition:color .14s, outline-color .14s}
+#tideline-atlas .tiles button{flex-direction:column;gap:8px;justify-content:center;min-height:74px;padding:8px 3px}
+#tideline-atlas .row{min-height:50px;justify-content:space-between;text-align:left;width:100%;padding:12px;gap:10px;margin-top:12px}
+#tideline-atlas .panel button:is(:hover,:focus-visible,[aria-pressed=true]){color:#ff799f;outline:2px solid currentColor}
+#tideline-atlas .row b{font-weight:normal;color:#85e7ff;white-space:nowrap}
+#tideline-atlas .row em{display:block;background:#263957;color:#c4d6ff;min-width:52px;font-style:normal;text-align:center;padding:6px;box-shadow:0 0 0 3px #070e20}
+#tideline-atlas .row[aria-pressed=true] em{background:#7ee7ff;color:#071427}
+#tideline-atlas .tiles span{font:24px/1 monospace;color:#85e7ff}
+#tideline-atlas .panel canvas{image-rendering:pixelated;display:block;width:50px;height:32px;object-fit:contain}
+#tideline-atlas .panel .big{width:min(185px,75%);height:124px;margin:18px auto 28px;filter:drop-shadow(0 0 18px #65e8ff38)}
+#tideline-atlas .swatch{width:26px;height:15px;display:inline-block}
+@container(max-width:400px){#tideline-atlas .panel{padding:18px}#tideline-atlas .tiles button{font-size:12px}#tideline-atlas .panel h2{font-size:23px}}
+
+#tideline-atlas .quiz{position:absolute;z-index:2;bottom:clamp(19px,6%,74px);width:min(540px,calc(100% - 34px));left:50%;transform:translateX(-50%);background:#101d33;box-shadow:0 0 0 3px #020711,0 0 0 6px #80e5ff,0 9px 0 5px #14223a,0 4px 38px #03102c8c;padding:22px 24px;font-family:'Courier New',monospace}
+#tideline-atlas .readout{display:flex;justify-content:space-between;font-size:13px;color:#8ce9ff;letter-spacing:1.6px}
+#tideline-atlas .readout strong{color:#ff81a2}
+#tideline-atlas .quiz h1{font:700 clamp(19px,3vw,26px)/1.2 'Courier New',monospace;margin:14px 0;color:#f1f6ff;letter-spacing:-.7px}
+#tideline-atlas #pair{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+#tideline-atlas #pair span{min-width:32px;min-height:25px;padding:3px 8px;color:#b5edfd;background:#192d49;border:1px solid #335478;font-size:13px;overflow-wrap:anywhere}
+#tideline-atlas #guessForm{display:flex;gap:8px}
+#tideline-atlas #guess{border:2px solid #435877;background:#070e20;color:#fff;padding:11px 12px;font:17px/1.3 'Courier New',monospace;min-width:0;flex:1;outline:none;border-radius:0}
+#tideline-atlas #guess:focus{border-color:#80e5ff}
+#tideline-atlas #guess::placeholder{color:#95aac7}
+#tideline-atlas .quiz button{font-weight:bold;min-height:40px;padding:6px;color:#a8e7fd;font-size:15px}
+#tideline-atlas .quiz .send,#tideline-atlas .quiz .ready{background:#80e5ff;color:#071425;padding:10px 18px;box-shadow:inset 0 -4px #51afcc}
+#tideline-atlas .quiz .send:hover,#tideline-atlas .quiz .ready:hover{background:#ff89ad;box-shadow:inset 0 -4px #db5a8b;color:#061227}
+#tideline-atlas #message{margin:12px 0 6px;color:#d0def0;font-size:14px;min-height:22px}
+#tideline-atlas #message[data-result=accepted]{color:#87f3c7}
+#tideline-atlas #suggest{text-decoration:underline;color:#ff8cae;padding:0;text-align:left}
+#tideline-atlas .quiz-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#tideline-atlas .quiz-actions button:last-child{margin-left:auto}
+#tideline-atlas .quiz button:hover{color:#ff90b4}
+#tideline-atlas .quiz button:disabled{opacity:.55;cursor:default}
+#tideline-atlas .panel .recap{border-bottom:1px solid #354560;padding:10px 0;color:#c9dff9;font-size:14px}
+#tideline-atlas .recap strong{display:block;color:#81e7ff;margin-bottom:3px}
+#tideline-atlas .recap small{display:block;font-size:13px;color:#a7bdd6}
+@container(max-width:565px){
+ #tideline-atlas .quiz{padding:16px;bottom:25px}
+ #tideline-atlas .quiz .send{padding:7px 12px}
+ #tideline-atlas .readout{font-size:12px;letter-spacing:.6px}
+ #tideline-atlas .quiz h1{margin:12px 0;font-size:20px}
+}
