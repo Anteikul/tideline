@@ -1,0 +1,26 @@
+name: Check Tideline
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate installer and Compose
+        run: |
+          bash -n install.sh
+          docker compose config --quiet
+      - name: Build, run tests and start
+        run: docker compose up --build --wait --wait-timeout 90
+      - name: Check HTTP and public assets
+        run: |
+          curl -fsS http://127.0.0.1:3187/healthz | grep -q '"ok":true'
+          curl -fsS http://127.0.0.1:3187/ | grep -q 'Tideline'
+          curl -fsS http://127.0.0.1:3187/app.js > /dev/null
+      - name: Clean up
+        if: always()
+        run: docker compose down
