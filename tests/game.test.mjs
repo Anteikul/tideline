@@ -20,35 +20,64 @@ test('all canonical names and aliases resolve within the correct category', asyn
   assert.equal((await resolveAnswer(arch,'leonardo da vinic')).suggestion,'Leonardo da Vinci');
 });
 
-test('aliases cannot score twice, pair bonuses require two answers, and scores are server-owned', async()=>{
-  const db=createGameStore();
-  const start=db.start('architects');
-  const first=await play(db,start,'answer','davinci');
-  assert.equal(first.score,10);
-  assert.equal((await play(db,start,'answer','foster')).status,'sync');
-  assert.equal((await play(db,first,'answer','da vinci')).status,'duplicate');
-  const pair=await play(db,first,'answer','Zaha Hadid');
-  assert.equal(pair.score,30);
-  assert.equal(pair.bonus,10);
-  await assert.rejects(play(db,pair,'answer','Foster'),{code:409});
-  assert.equal((await play(db,pair,'next')).round,2);
+async function open(db,first='architects') {
+  return play(db,db.start(first),'ready');
+}
+test('all topics offer six distinct levels, aliases share one level',async()=>{
+  for(const topic of catalog) {
+    assert.equal(new Set(topic.answers.map(a=>a.tier)).size,6);
+    for(const [alias,item] of topic.aliases)assert.equal((await resolveAnswer(topic,alias)).answer.tier,item.tier);
+  }
+  for(const [tier,word] of ['Da Vinci','Foster','Pei','Kahn','Scarpa','Letzel'].entries()){
+    const db=createGameStore();
+    const first=await open(db);
+    const a=await db.play({...first,action:'answer',text:word,depth:9000,tier:5});
+    assert.equal(a.depth,[200,400,700,1100,1600,2200][tier]);
+    assert.equal(a.answer.tier,tier);
+    assert.equal(a.answer.metres,a.depth);
+    assert.equal((await play(db,first,'answer',word)).status,'sync');
+    await assert.rejects(play(db,a,'answer','Foster'),{code:409});
+    await assert.rejects(play(db,a,'hint'),{code:409});
+    const second=await play(db,a,'next');
+    assert.equal(second.history[0].answer.name,a.answer.name);
+    assert.equal(second.depth,a.depth);
+    assert.equal(second.answer,null);
+    assert.ok(second.waiting);
+  }
 });
 
-test('hints, invalid guesses, session isolation and end-of-game behavior',async()=>{
+test('wrong guesses, suggestions, hints and skipped questions add no depth',async()=>{
   const db=createGameStore();
-  let s=db.start('architects');
-  const other=db.start('architects');
+  let s=await open(db);
+  const other=await open(db);
   s=await play(db,s,'hint');
   assert.ok(s.hint);
-  assert.equal((await play(db,s,'answer','NotInBank')).score,0);
+  assert.equal((await play(db,s,'answer','NotInBank')).depth,0);
+  assert.equal((await play(db,s,'answer','leonardo da vinic')).depth,0);
   s=await play(db,s,'answer','Wright');
-  s=await play(db,s,'answer','Gaudi');
-  assert.equal(s.score,20);
-  assert.equal((await play(db,other,'next')).score,0);
-  for(let i=0;i<5;i++)s=await play(db,s,'next');
-  assert.equal(s.finished,true);
-  assert.equal(new Set(s.history.map(x=>x.question)).size,5);
-  await assert.rejects(play(db,s,'next'),{code:409});
+  assert.equal(s.depth,200);
+  const skipped=await play(db,other,'next');
+  assert.equal(skipped.depth,0);
+  assert.equal(skipped.history[0].answer,null);
+  assert.equal(skipped.history[0].timedOut,false);
+});
+
+test('five submissions add up, including the last descent',async()=>{
+  for(let tier=0;tier<6;tier++){
+    const db=createGameStore();
+    let s=db.start();
+    for(let i=0;i<5;i++){
+      s=await play(db,s,'ready');
+      const topic=catalog.find(t=>t.question===s.question);
+      s=await play(db,s,'answer',topic.answers.find(a=>a.tier===tier).name);
+      assert.equal(s.depth,(i+1)*s.levels[tier].metres);
+      s=await play(db,s,'next');
+    }
+    assert.equal(s.finished,true);
+    assert.equal(s.depth,[1000,2000,3500,5500,8000,11000][tier]);
+    assert.equal(new Set(s.history.map(x=>x.question)).size,5);
+    await assert.rejects(play(db,s,'next'),{code:409});
+  }
 });
 
 test('bounded sessions expire',async()=>{
@@ -65,84 +94,71 @@ test('optional reviewer gets no known answer and can only suggest known entries'
   let calls=0;
   const reviewer=async({text})=>{calls++;return text==='other'?'Wright':'not in this list'};
   const db=createGameStore({reviewer});
-  const first=db.start('architects');
+  const first=await open(db);
   const known=await play(db,first,'answer','Gaudi');
   assert.equal(calls,0);
-  const result=await play(db,known,'answer','other');
+  const other=await open(db);
+  const result=await play(db,other,'answer','other');
   assert.equal(result.status,'suggest');
   assert.equal(result.suggestion,'Frank Lloyd Wright');
-  assert.equal(result.score,10);
-  assert.equal((await play(db,known,'answer','bogus')).status,'unknown');
+  assert.equal(result.depth,0);
+  assert.equal((await play(db,other,'answer','bogus')).status,'unknown');
   assert.equal((await resolveAnswer(arch,'other',()=>{throw Error('offline')})).status,'unknown');
 });
 
-
-test('only arrival reveals the question, retries cannot restart a clock',async()=>{
+test('the 15 second deadline starts at arrival, cannot restart or be overridden',async()=>{
   let now=0;
   const db=createGameStore({clock:()=>now});
-  for(const limit of [-1,1,'30',null,Infinity])assert.throws(()=>db.start('architects',limit),{code:400});
-  const pending=db.start('architects',30);
+  const pending=db.start('architects');
   assert.equal(pending.question,undefined);
   await assert.rejects(play(db,pending,'answer','davinci'),{code:409});
   await assert.rejects(play(db,pending,'hint'),{code:409});
   now=32000;
-  const open=await play(db,pending,'ready');
-  assert.match(open.question,/architect/);
-  assert.equal(open.remainingMs,30000);
+  const first=await play(db,pending,'ready');
+  assert.match(first.question,/architect/);
+  assert.equal(first.remainingMs,15000);
   now+=4200;
   const stale=await play(db,pending,'ready');
   assert.equal(stale.status,'sync');
-  assert.equal(stale.remainingMs,25800);
-  await assert.rejects(play(db,open,'ready'),{code:409});
-  const hint=await play(db,open,'hint');
-  assert.equal(hint.remainingMs,25800);
-  now+=25800;
+  assert.equal(stale.remainingMs,10800);
+  await assert.rejects(play(db,first,'ready'),{code:409});
+  const hint=await play(db,first,'hint');
+  assert.equal(hint.remainingMs,10800);
+  now+=10800;
   const late=await db.play({...hint,action:'answer',text:'davinci',remainingMs:123456,seconds:0,deadline:999999});
   assert.equal(late.remainingMs,0);
   assert.equal(late.status,'timeout');
-  assert.equal(late.score,0);
+  assert.equal(late.depth,0);
   assert.equal((await play(db,hint,'hint')).status,'timeout');
 });
 
-test('expired zones bank one answer and completed pairs stop the clock',async()=>{
+test('a last-millisecond answer freezes the clock, subsequent timeouts keep depth',async()=>{
   let now=0;
   const db=createGameStore({clock:()=>now});
-  const first=await play(db,db.start('architects',15),'ready');
-  const second=await play(db,db.start('architects',15),'ready');
-  now=8900;
-  const one=await play(db,first,'answer','Gaudí');
-  const half=await play(db,second,'answer','Wright');
-  assert.equal(one.remainingMs,6100);
+  const first=await open(db);
   now=14999;
-  const pair=await play(db,half,'answer','Gaudí');
-  assert.equal(pair.remainingMs,1);
-  assert.equal(pair.score,30);
+  let s=await play(db,first,'answer','Gaudí');
+  assert.equal(s.remainingMs,1);
   now=16000;
-  assert.equal((await play(db,one,'answer','Wright')).status,'timeout');
-  const result=await play(db,one,'next');
-  assert.equal(result.score,10);
-  assert.equal(result.history[0].timedOut,true);
-  assert.equal(result.history[0].answers.length,1);
-  assert.equal(result.waiting,true);
-  assert.equal((await play(db,result,'ready')).remainingMs,15000);
-  const completed=await play(db,pair,'next');
-  assert.equal(completed.history[0].timedOut,false);
-  assert.equal(completed.score,30);
-});
-
-test('all five zones can time out and untimed dives are independent',async()=>{
-  let now=0;
-  const db=createGameStore({clock:()=>now});
-  const practice=db.start('architects',0);
-  let s=db.start('architects',60);
-  for(let i=0;i<5;i++){
+  s=await play(db,s,'next');
+  assert.equal(s.history[0].timedOut,false);
+  for(let i=1;i<5;i++){
     s=await play(db,s,'ready');
-    assert.equal(s.remainingMs,60000);
-    now+=60001;
+    assert.equal(s.remainingMs,15000);
+    now+=15001;
     s=await play(db,s,'next');
+    assert.equal(s.depth,200);
+    assert.ok(s.history[i].timedOut);
   }
   assert.equal(s.finished,true);
   assert.equal(s.remainingMs,null);
-  assert.ok(s.history.every(item=>item.timedOut));
-  assert.equal((await play(db,practice,'answer','davinci')).score,10);
+});
+
+test('concurrent submissions award a single descent',async()=>{
+  const db=createGameStore();
+  const first=await open(db);
+  const batch=await Promise.all(['Wright','Pei','Letzel'].map(text=>play(db,first,'answer',text)));
+  assert.equal(batch.filter(s=>s.status==='accepted').length,1);
+  assert.equal(new Set(batch.map(s=>s.depth)).size,1);
+  assert.equal(batch[0].depth,batch[0].answer.metres);
 });

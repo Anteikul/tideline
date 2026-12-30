@@ -5,36 +5,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#091428">
 <title>Tideline · Word Dive</title>
-<meta name="description" content="Find a pair of answers in each ocean zone. A pixel-art trivia dive for a quiet moment.">
+<meta name="description" content="Cast your line and find unusual answers to discover life in the deep.">
 <link rel="icon" href="/fish.svg">
 <link rel="stylesheet" href="/style.css">
 <script src="/app.js" defer></script>
 </head>
 <body>
 <main id="tideline-atlas" aria-label="Tideline">
-<canvas class="ocean" role="img" aria-label="Tideline. A research boat on the ocean."></canvas>
+<canvas class="ocean" role="img" aria-label="Tideline. A fishing boat on the ocean."></canvas>
 <div class="controls"></div>
 <section class="quiz" aria-label="Word dive" hidden>
+ <h1 id="question"></h1>
+ <form id="guessForm" autocomplete="off">
+  <input id="guess" type="text" maxlength="90" aria-labelledby="question" placeholder="Answer…" autocapitalize="words" enterkeyhint="send" spellcheck="false" required>
+  <button class="send" type="submit" aria-label="Submit answer" title="Enter">
+   <svg viewBox="0 0 22 18" width="22" height="18" aria-hidden="true" fill="currentColor"><path d="M19 1h3v10H6l4 4-2 2-8-7 8-8 2 2-4 4h13z"/></svg>
+  </button>
+ </form>
+ <div id="catch" hidden aria-live="polite"><span></span><strong></strong></div>
  <div class="readout">
-   <span id="round"></span>
    <span id="clock" role="timer" aria-label="Time left" hidden>
      <svg aria-hidden="true" viewBox="0 0 14 16" fill="currentColor" shape-rendering="crispEdges">
        <path d="M5 0h4v2H5zM3 3h8v2H3zM1 5h2v2H1zM11 5h2v2h-2zM0 7h2v5H0zM12 7h2v5h-2zM1 12h2v2H1zM11 12h2v2h-2zM3 14h8v2H3zM6 6h2v3h2v2H6z"/>
      </svg>
      <span id="remaining"></span>
    </span>
-   <strong id="score"></strong>
+   <div id="timebar" aria-hidden="true" hidden><div></div></div>
+   <button type="button" id="hint" aria-label="Hint" title="Hint"><svg width="20" height="22" viewBox="0 0 20 22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M6 1h8v2h2v2h2v7h-2v2h-2v3H6v-3H4v-2H2V5h2V3h2zM7 3v2H5v2H4v4h2v2h2v2h4v-2h2v-2h2V7h-1V5h-2V3zM7 19h6v2H7z"/></svg></button>
+   <button type="button" id="advance" aria-label="Skip" title="Skip"><svg width="18" height="16" viewBox="0 0 18 16" fill="currentColor" aria-hidden="true"><path d="M1 1l11 7L1 15zM14 1h3v14h-3z"/></svg></button>
  </div>
- <div id="timebar" aria-hidden="true" hidden><div></div></div>
- <h1 id="question"></h1>
- <div id="pair"></div>
- <form id="guessForm" autocomplete="off">
-  <input id="guess" type="text" maxlength="90" aria-labelledby="question" placeholder="Type an answer…" autocapitalize="words" spellcheck="false" required>
-  <button class="send" type="submit">CHECK</button>
- </form>
  <div id="message" aria-live="polite"></div>
  <button type="button" id="suggest" hidden></button>
- <div class="quiz-actions"><button type="button" id="hint">Hint</button><button type="button" id="advance">Skip zone</button></div>
 </section>
 <div class="veil" hidden><section role="dialog" class="panel" aria-modal="true" aria-label="Ocean atlas"></section></div>
 <div class="lines" aria-hidden="true"></div>

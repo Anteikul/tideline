@@ -1,24 +1,35 @@
 # Tideline
 
-A word game in a pixel-art ocean. Find two different answers in each of five zones. Discover a pair without using a hint to earn an extra 10 points. **Free Dive** lets you explore the sea creatures without answering questions.
+Cast a line from a fishing boat and see how deep you can go in five questions. Each correct answer lowers the lure. Unusual answers take you deeper. Collect ten sea creatures along the way.
 
 [Český návod](README.cs.md) · [Self-host with Docker](#start-with-docker-compose)
 
-## Zone timer
+## How to play
 
-Each zone gives you **15 seconds** by default. In **Settings → Zone timer**, choose **15s**, **30s**, **60s** or **Off**. Changes apply to the next dive in the current tab.
+You have **15 seconds** per question. The clock starts after the cast or descent and keeps running in menus. Enter one answer. A wrong guess lets you try again until time runs out. The light bulb gives a hint. Skipping and timing out leave the lure at its current depth.
 
-The question appears after the descent, when the clock starts. At 10 seconds the bar turns gold, then pink at 5. Menus and background tabs do not pause a running clock. Finish a pair to stop it. When time runs out, keep the points you earned and select **Go deeper** or **Finish dive**. Free Dive has no timer.
+After a correct answer the lure sinks to the matching line, the marker on the right takes its color and the next question follows automatically. The answer bank assigns each answer a rarity by hand.
+
+| Rarity | Descent |
+| --- | ---: |
+| Common | 200 m |
+| Uncommon | 400 m |
+| Rare | 700 m |
+| Epic | 1,100 m |
+| Legendary | 1,600 m |
+| Mythic | 2,200 m |
+
+**Field guide** shows silhouettes with the depth required for each species. Only answers in the game unlock species. Free Dive and Ocean Zones let you explore without changing your collection. The browser remembers your deepest catch when local storage is available. The logbook and current game reset on reload.
 
 ## Play offline
 
 1. [Download Tideline as a ZIP](https://github.com/Anteikul/tideline/archive/refs/heads/main.zip) and extract it.
 2. Double-click **Tideline.html** in the extracted folder to open it in your browser.
-3. Choose **Start diving**, type `Leonardo da Vinci` and press Enter. Try `Gaudí` for the second answer.
+3. Choose **Start diving**, type `Leonardo da Vinci` and press Enter. Try a less familiar architect on a new run to go deeper.
 
-You can keep just the HTML file. It includes the artwork, answer bank and game logic. Your guesses and score stay in the tab. Reloading or closing it clears the game. The interface is in English and many answers also work in Czech.
+You can keep just the HTML file. It includes the artwork, answer bank and game logic. Your answers stay on your device. The interface is in English and many answers also work in Czech.
 
-Both editions work without an account, AI, API keys or a database. Choose the server edition below to host a site with server-side scoring.
+Both editions work without an account, AI, API keys or a database. Choose the server edition below to host a site with server-side depth and timer checks.
 
 ## Start with Docker Compose
 
@@ -66,18 +77,18 @@ The server listens on `127.0.0.1:3187`. Override `HOST` or `PORT` in the process
 
 ## Play and customize
 
-The first game after loading the page starts with architects. Try `Leonardo da Vinci`, then `Gaudí`. Additional dives shuffle all categories. Each match has five distinct topics. Each answer gives 10, 15 or 25 points according to its hand-assigned tier. The answer bank sets the value of each answer.
+The first dive after loading starts with architects. Try `Leonardo da Vinci` for 200 m or `Jan Letzel` for 2,200 m. Later dives shuffle all categories. Each match has five distinct topics.
 
-Edit [bank.mjs](bank.mjs) to add accepted answers. Each topic contains a stable ID, a prompt, a hint and three scoring lines, from 10 to 25 points. Use `|` between answers and `/` between spellings of the same answer. The first spelling is displayed. The index removes accents, case distinctions, spaces and punctuation. A close match requires player confirmation. Missing entries receive no points. Keep at least five topics and three unique entries per topic.
+Edit [bank.mjs](bank.mjs) to add accepted answers. Each topic contains a stable ID, a prompt, a hint and six nonempty lines from Common to Mythic. Use `|` between answers and `/` between spellings of the same answer. The first spelling is displayed. The index removes accents, case distinctions, spaces and punctuation. A close match requires player confirmation. Keep at least five topics and provide an answer in every tier for each topic.
 
 After changing the answer bank, game logic or web assets, run `node build-offline.mjs` in the repository root to regenerate `Tideline.html`. Run `node build-offline.mjs --check` to verify the file and test a round. For Docker, rebuild with `docker compose up --build --wait`.
 
 ## Server sessions
 
-The server checks points, duplicates and the time of each submitted answer. Timed clients send `seconds` in `/api/start` and use the `ready` action in `/api/play` when they reach each zone. Sessions without a `seconds` field remain untimed for compatibility. Each anonymous game expires after 30 minutes without a successful move. All game state is in memory and restarts clear it. This version is designed for one server process. The safety limit of 600 request units per source address per minute is shared by clients behind the same reverse proxy. Starting a game costs ten units. All other API calls cost one.
+The server checks rarity, depth and the arrival time of each submitted answer. Send `/api/start` to create a dive, then send the `ready` action to `/api/play` after the cast. The server reveals the prompt and starts a fixed 15-second clock. One accepted answer locks the question. Use `next` after a descent, timeout or skip, then `ready` to open the following question. Each anonymous game expires after 30 minutes without a successful move. All game state is in memory and restarts clear it. This version is designed for one server process. The safety limit of 600 request units per source address per minute is shared by clients behind the same reverse proxy. Starting a game costs ten units. All other API calls cost one.
 
 ## Optional future reviewer
 
-`makeServer({reviewer})` accepts an asynchronous function receiving `{category, text, signal}`. There is no reviewer configured or imported in the shipped server. A future adapter can suggest an existing canonical answer after local lookup and typo matching fail. The server independently checks that suggestion, requires confirmation, and never accepts a score from an adapter. Errors and timeouts fall back to an unknown answer. Review data-handling notices before adding an external provider.
+`makeServer({reviewer})` accepts an asynchronous function receiving `{category, text, signal}`. There is no reviewer configured or imported in the shipped server. A future adapter can suggest an existing canonical answer after local lookup and typo matching fail. The server independently checks that suggestion, requires confirmation, and never accepts a depth from an adapter. Errors and timeouts fall back to an unknown answer. Review data-handling notices before adding an external provider.
 
 See [tests/game.test.mjs](tests/game.test.mjs) for an offline example. No external service receives guesses in the default configuration.

@@ -1,26 +1,37 @@
 # Tideline česky
 
-V každé z pěti zón najdi dvě různé odpovědi. Za každou dostaneš podle obtížnosti 10, 15 nebo 25 bodů. Za dvojici bez nápovědy získáš 10 bodů navíc. V režimu **Free Dive** si můžeš prohlédnout oceán bez otázek.
+Loď nahodí návnadu. Na každou z pěti otázek stačí **jedna správná odpověď**. Čím vzácnější odpověď zvolíš, tím hlouběji se návnada ponoří.
 
-## Čas na odpovědi
+## Jak hrát
 
-Ve výchozím nastavení máš na každou zónu **15 sekund**. V **Settings → Zone timer** si můžeš zvolit **15, 30 nebo 60 sekund**, případně odpočet vypnout pomocí **Off**. Nastavení se použije od dalšího ponoru v otevřené kartě.
+Na odpověď máš **15 sekund** od zobrazení otázky. V menu čas běží dál. Když se spleteš, můžeš odpověď do vypršení času opravit. Žárovka ukáže nápovědu. Při přeskočení nebo vypršení času zůstane návnada na místě.
 
-Čas se spustí se zobrazením otázky po ponoru. Při posledních 10 sekundách proužek zežloutne, při 5 sekundách zrůžoví. V menu i na pozadí odpočet běží dál. Jakmile najdeš dvojici, zastaví se. Když čas vyprší, získané body ti zůstanou. Přes **Go deeper** pokračuj do další zóny, po páté zóně zvol **Finish dive**. Ve **Free Dive** se čas neměří.
+Po správné odpovědi se ve vodě objeví šest čar. Návnada sjede k příslušné čáře a značka otázky vpravo získá stejnou barvu. Po sestupu se automaticky zobrazí další otázka.
+
+| Vzácnost | Sestup |
+| --- | ---: |
+| Common | 200 m |
+| Uncommon | 400 m |
+| Rare | 700 m |
+| Epic | 1 100 m |
+| Legendary | 1 600 m |
+| Mythic | 2 200 m |
+
+V **Field Guide** najdeš deset tvorů. U každé siluety vidíš, do jaké hloubky se musíš dostat. Prohlížeč si při povoleném místním úložišti pamatuje nejhlubší dosažený ponor. Prohlídky přes **Free Dive** a **Ocean Zones** sbírku nemění.
 
 ## Hraní bez instalace
 
 1. [Stáhni ZIP z GitHubu](https://github.com/Anteikul/tideline/archive/refs/heads/main.zip) a rozbal ho.
 2. Ve složce `tideline-main` otevři dvojklikem **Tideline.html** v prohlížeči.
-3. Klikni na **Start diving**. První otázka je na známé architekty. Zadej třeba `Leonardo da Vinci`, potvrď Enterem a pak zkus `Gaudí`.
+3. Klikni na **Start diving**. První otázka je na známé architekty. Zkus třeba `Leonardo da Vinci` pro 200 m nebo `Jan Letzel` pro 2 200 m a potvrď Enterem.
 
-Stačí si nechat samotný soubor `Tideline.html`. Funguje i bez internetu. Odpovědi a skóre zůstávají v otevřené kartě. Obnovením nebo zavřením stránky se hra vymaže.
+Stačí si nechat samotný soubor `Tideline.html`. Funguje i bez internetu. Odpovědi zůstanou v zařízení. Obnovením stránky se smaže rozehraná hra a deník.
 
-Rozhraní je anglicky, u řady otázek fungují i české odpovědi. Hra ignoruje mezery, diakritiku i velikost písmen. Za dva různé zápisy stejného jména dostaneš body jen jednou. Pokud hra nabídne opravu překlepu, musíš ji potvrdit.
+Rozhraní je anglicky, u řady otázek fungují i české odpovědi. Hra ignoruje mezery, diakritiku i velikost písmen. Pokud hra nabídne opravu překlepu, musíš ji potvrdit.
 
 ## Instalace přes Docker Compose
 
-Pokud chceš hru provozovat jako web, použij Docker s Compose v2. V této verzi odpovědi a skóre vyhodnocuje server. V rozbalené složce se souborem `compose.yaml` otevři terminál a spusť tento příkaz.
+Pokud chceš hru provozovat jako web, použij Docker s Compose v2. V této verzi odpovědi, čas i hloubku vyhodnocuje server. V rozbalené složce se souborem `compose.yaml` otevři terminál a spusť tento příkaz.
 
 ```sh
 docker compose up --build --wait
@@ -43,6 +54,6 @@ Služba poslouchá jen na serveru. Pro připojení domény nastav reverzní prox
 
 ## Vlastní odpovědi
 
-V souboru [bank.mjs](bank.mjs) odděluj různé zápisy stejné odpovědi lomítkem a samostatné odpovědi znakem `|`. Změny v offline verzi se projeví po spuštění `node build-offline.mjs` ve složce projektu s Node.js 22 nebo novějším. Výsledek ověříš příkazem `node build-offline.mjs --check`. U verze v Dockeru zopakuj `docker compose up --build --wait`.
+V souboru [bank.mjs](bank.mjs) má každá otázka šest řádků odpovědí seřazených od Common po Mythic. Vzácnost určuje zařazení do řádku. Odděluj různé zápisy stejné odpovědi lomítkem a samostatné odpovědi znakem `|`. Změny v offline verzi se projeví po spuštění `node build-offline.mjs` ve složce projektu s Node.js 22 nebo novějším. Výsledek ověříš příkazem `node build-offline.mjs --check`. U verze v Dockeru zopakuj `docker compose up --build --wait`.
 
-Podrobnosti o bodování, testech, aktualizacích a volitelném rozhraní pro budoucí ověřování najdeš v [anglickém návodu](README.md).
+Podrobnosti o pravidlech, testech, aktualizacích a volitelném rozhraní pro budoucí ověřování najdeš v [anglickém návodu](README.md).
