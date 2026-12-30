@@ -11,6 +11,9 @@ test('HTTP smoke test, private source files and malformed input',async t=>{
   const base='http://127.0.0.1:'+server.address().port;
   const post=(path,input)=>fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)});
   for(const path of ['/','/app.js','/style.css','/fish.svg','/healthz'])assert.equal((await fetch(base+path)).status,200);
+  const html=await (await fetch(base+'/')).text();
+  assert.doesNotMatch(html,/id="(?:hint|suggest|skip)"|aria-label="(?:Skip|Hint)"/i);
+  assert.match(html,/id="advance" hidden/);
   assert.equal((await fetch(base+'/bank.mjs')).status,404);
   assert.equal((await fetch(base+'/.env')).status,404);
   assert.equal((await post('/api/start',{first:'missing'})).status,400);
@@ -20,6 +23,13 @@ test('HTTP smoke test, private source files and malformed input',async t=>{
   const ready=await (await post('/api/play',{...pending,action:'ready'})).json();
   assert.ok(ready.remainingMs>0 && ready.remainingMs<=15000 && ready.remainingMs>14000);
   assert.match(ready.question,/architect/);
+  assert.ok(!('hint' in ready));
+  for(const [action,code] of [['hint',400],['skip',400],['next',409]]){
+    assert.equal((await post('/api/play',{...ready,action})).status,code);
+  }
+  const wrong=await (await post('/api/play',{...ready,action:'answer',text:'Leonardo da Vinic'})).json();
+  assert.equal(wrong.status,'unknown');
+  assert.ok(!('suggestion' in wrong));
   const first=ready;
   assert.equal(first.round,1);
   assert.equal((await post('/api/play',{...first,action:'answer',text:42})).status,400);

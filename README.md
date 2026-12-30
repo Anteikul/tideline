@@ -6,9 +6,11 @@ Cast a line from a fishing boat and see how deep you can go in five questions. E
 
 ## How to play
 
-You have **15 seconds** per question. The clock starts after the cast or descent and keeps running in menus. Enter one answer. A wrong guess lets you try again until time runs out. The light bulb gives a hint. Skipping and timing out leave the lure at its current depth.
+You have **15 seconds** per question. The clock starts after the cast or descent and keeps running in menus. Enter one answer. A wrong guess lets you try again until time runs out. You can advance only after an accepted answer or when time runs out. A timeout leaves the lure in place.
 
-After a correct answer the lure sinks to the matching line, the marker on the right takes its color and the next question follows automatically. The answer bank assigns each answer a rarity by hand.
+During a descent, the colored lines pass the lure at distances set by the answer bank. The arrow on the right tracks the lure through five zones. Each square at the top takes the color of the answer or shows a cross for a timeout. The next question opens automatically after a catch.
+
+The sound control mutes the cast, splash, reel, bubbles, clock and answer effects together. The browser generates them locally using Web Audio.
 
 | Rarity | Descent |
 | --- | ---: |
@@ -79,16 +81,16 @@ The server listens on `127.0.0.1:3187`. Override `HOST` or `PORT` in the process
 
 The first dive after loading starts with architects. Try `Leonardo da Vinci` for 200 m or `Jan Letzel` for 2,200 m. Later dives shuffle all categories. Each match has five distinct topics.
 
-Edit [bank.mjs](bank.mjs) to add accepted answers. Each topic contains a stable ID, a prompt, a hint and six nonempty lines from Common to Mythic. Use `|` between answers and `/` between spellings of the same answer. The first spelling is displayed. The index removes accents, case distinctions, spaces and punctuation. A close match requires player confirmation. Keep at least five topics and provide an answer in every tier for each topic.
+Edit [bank.mjs](bank.mjs) to add accepted answers. Each topic contains a stable ID, a prompt and six nonempty lines from Common to Mythic. Use `|` between answers and `/` between spellings of the same answer. The first spelling is displayed. The index removes accents, case distinctions, spaces and punctuation. Keep at least five topics and provide an answer in every tier for each topic.
 
 After changing the answer bank, game logic or web assets, run `node build-offline.mjs` in the repository root to regenerate `Tideline.html`. Run `node build-offline.mjs --check` to verify the file and test a round. For Docker, rebuild with `docker compose up --build --wait`.
 
 ## Server sessions
 
-The server checks rarity, depth and the arrival time of each submitted answer. Send `/api/start` to create a dive, then send the `ready` action to `/api/play` after the cast. The server reveals the prompt and starts a fixed 15-second clock. One accepted answer locks the question. Use `next` after a descent, timeout or skip, then `ready` to open the following question. Each anonymous game expires after 30 minutes without a successful move. All game state is in memory and restarts clear it. This version is designed for one server process. The safety limit of 600 request units per source address per minute is shared by clients behind the same reverse proxy. Starting a game costs ten units. All other API calls cost one.
+The server checks rarity, depth and the arrival time of each submitted answer. Send `/api/start` to create a dive, then send the `ready` action to `/api/play` after the cast. The server reveals the prompt and starts a fixed 15-second clock. One accepted answer locks the question. Use `next` after a descent or timeout, then `ready` to open the following question. Each anonymous game expires after 30 minutes without a successful move. All game state is in memory and restarts clear it. This version is designed for one server process. The safety limit of 600 request units per source address per minute is shared by clients behind the same reverse proxy. Starting a game costs ten units. All other API calls cost one.
 
 ## Optional future reviewer
 
-`makeServer({reviewer})` accepts an asynchronous function receiving `{category, text, signal}`. There is no reviewer configured or imported in the shipped server. A future adapter can suggest an existing canonical answer after local lookup and typo matching fail. The server independently checks that suggestion, requires confirmation, and never accepts a depth from an adapter. Errors and timeouts fall back to an unknown answer. Review data-handling notices before adding an external provider.
+`makeServer({reviewer})` accepts an asynchronous function receiving `{category, text, signal}`. There is no reviewer configured or imported in the shipped server. A future adapter can map an unknown input to a catalog entry. A match in the current category counts as an answer. The server alone assigns its rarity and depth. Errors and timeouts fall back to an unknown answer. Review data-handling notices before adding an external provider.
 
 See [tests/game.test.mjs](tests/game.test.mjs) for an offline example. No external service receives guesses in the default configuration.

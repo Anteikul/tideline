@@ -61,6 +61,14 @@ const biomes=[
 // A single record is enough to reconstruct the field guide on any visit.
 const thresholds=[28,300,550,1200,2100,3200,4700,6000,7700,9000];
 const tones=['#d0deef','#69efbb','#55dfff','#bd9aff','#ffcf59','#ff75c7'];
+const waterColors=['#9ce8ff','#55bbfb','#7b91ef','#a791e5','#d983c4'];
+// Each zone has its own scale, so short surface dives still move the pointer.
+function zonePosition(m){
+  const z=biomeAt(m), start=z?biomes[z][1]:0, end=biomes[z+1]?.[1]??11000;
+  return z+clip((m-start)/(end-start),0,1);
+}
+const dropDuration=metres=>1700+metres*1.04;
+const dropProgress=u=>smooth((u-.08)/.65);
 const miss='#ff755f';
 const format=m=>m.toLocaleString('en-US')+' m';
 const recordKey='tideline.bestDepth.v1';
@@ -457,11 +465,13 @@ function scene(W,H,time,s,fill,g){
    layer(visibility*(near?1:z===0?.32:.68),0,()=>reef(z,H*gap*(near?.60:.25),near));
  }
  const ruler=W-pad-10;
- box(ruler-(s.playing?6:0),L+5,1,H-L,'#8dc0ed26');
- for(let v=wrap(-depth*270,90)-90;v<H-L;v+=18){
-   if(v<0)continue;
-   const major=wrap(v+depth*270+.1,90)<.2;
-   box(ruler-(s.playing?6:0)-(major?12:5),L+5+v,major?12:5,1,'#a3d3ff2b')
+ if(!s.playing){
+   box(ruler,L+5,1,H-L,'#8dc0ed26');
+   for(let v=wrap(-depth*270,90)-90;v<H-L;v+=18){
+     if(v<0)continue;
+     const major=wrap(v+depth*270+.1,90)<.2;
+     box(ruler-(major?12:5),L+5+v,major?12:5,1,'#a3d3ff2b')
+   }
  }
  function image(i,cx,cy,k,flip=false){drawAnimal(i,cx,cy,k,flip,t,box)}
 
@@ -479,15 +489,20 @@ function scene(W,H,time,s,fill,g){
      for(let i=0;i<2;i++){
        const n=z*2+i,phase=t*(n===1?.59:.83)+n*2.1;
        const drift=(n===7||n===6)?.28:1;
-       const xx=W*(s.playing?(i?.716:.269):(i?.65:.314))+(sin(phase*.6)*W*.034+cos(phase*1.42)*5)*drift;
+       const swim=(sin(phase*.6)*W*.034+cos(phase*1.42)*5)*drift;
        const band=s.playing?min(.61*H,maxHeight):H;
-       const center=s.playing?max(band*(i?.65:.455),i?218:164):H*(i?.49:.302);
+       const center=s.playing?max(band*(i?(mob?.75:.65):.455),i?218:164):H*(i?.49:.302);
        const arriving=s.drop&&thresholds[n]>s.drop.from;
        const motion=arriving?1-smooth((s.progress-.42)/.51):0;
        const slide=s.playing?(here?motion*.31:-smooth(s.progress)*.34):gap*.74;
        const yy=center+(cos(phase)*9+(n===3?sin(3.1*t+.93)*6:0))*drift+slide*H;
        const target='fish'+n;
        const k=min(clip(W/105,3.1,min(7.35,H/(s.playing?137:107))),band/65)*(1+.088*heat(target));
+       // Leave room for the zone labels, including the widest moving sprite.
+       const rightLimit=ruler-(mob?84:104)-k*(sprites[n].width/2+1);
+       const xx=s.playing&&i
+         ?min(W*.716,rightLimit-W*.017-3)+swim*.5
+         :W*(s.playing?.269:i?.65:.314)+swim;
        const known=thresholds[n]<=s.best;
        if(s.playing&&thresholds[n]>s.metres)continue;
        const tag=animals[n][0];
@@ -554,43 +569,46 @@ function scene(W,H,time,s,fill,g){
  }
  if(s.playing){
    const aim=W*.5+sin(t*.93)*min(10,W*.014);
-   const band=min(H*.69,(s.quizY||H*.73)-34);
-   const startY=min(band-150,max(H*.34, y0+52));
-   const rejected=!s.still&&s.rejected&&t-s.rejected.start<1;
-   const drop=s.drop||(rejected?s.rejected:null);
-   const u=s.drop?s.progress:rejected?t-s.rejected.start:0;
-   const reveal=drop?(s.still?1:smooth(u/.15)*(1-smooth((u-.83)/.17))):0;
-   const fall=drop?(s.still?1:smooth((u-.12)/.5)):0;
-   const follow=s.still?0:smooth((u-.79)/.21);
-   const spacing=(band-startY-6)/6;
+   const startY=max(H*.34,y0+52);
+   const drop=s.drop,u=s.progress;
+   const reveal=drop?(s.still?1:smooth(u/.09)*(1-smooth((u-.88)/.12))):0;
+   // The line first pays out, then the camera follows the lure through the water.
+   // The same metre scale positions every threshold, including those off screen.
+   const travelled=drop?s.metres-drop.from:0;
+   const pxPerMetre=H*.00113;
+   const sink=H*.21*(1-Math.exp(-travelled*pxPerMetre/(H*.21)));
+   const follow=s.still?0:smooth((u-.82)/.18);
    const flight=clip((cast-.28)/.46,0,1),settle=smooth((cast-.74)/.26);
    const xx=tipX+(aim-tipX)*flight;
    const water=y0+wave(xx);
    const hookY=tipY+(water-tipY)*flight-4*flight*(1-flight)*min(H*.14,120)+
-      (startY-water)*settle+(drop?(drop.tier+1)*spacing*fall*(1-follow):0)+
+      (startY-water)*settle+sink*(1-follow)+
       sin(t*2.22)*3.1*settle*(1-reveal);
    if(reveal){
-     const left=mob?16:max(pad+30,W*.135);
-     const right=min(W-left-18,ruler-52);
-     const tone=tones[drop.tier]??miss;
+     const left=mob?14:pad+18,right=ruler-(mob?94:110);
      layer(reveal,0,()=>{
-       box(0,0,W,H,'#03102373');
-       for(let i=0;i<6;i++){
-         const yy=startY+spacing*(i+1),level=drop.levels[i];
-         const chosen=i===drop.tier,lit=chosen&&fall>.94;
-         const c=tones[i],weight=lit?1:chosen?.96:.81;
-         const step=mob?7:9;
-         const lineStart=left+step*10.5,lineEnd=right-step*7.5;
+       box(0,0,W,H,'#03102352');
+       for(const [i,level] of drop.levels.entries()){
+         const yy=r(hookY+(level.metres-travelled)*pxPerMetre);
+         if(yy<120||yy>H+17)continue;
+         const lit=i===drop.tier&&travelled>=level.metres;
+         const passed=travelled>level.metres;
+         const c=tones[i],weight=(lit?1:passed?.43:.82)*smooth((yy-120)/56);
+         const step=mob?7:9,size=mob?10:12;
+         const title=level.name.toUpperCase();
+         const span=right-left;
          if(lit){
-           box(left-5,yy-spacing*.43,right-left+10,spacing*.86,alpha(tone,.14));
-           box(lineStart,yy-3,lineEnd-lineStart,7,alpha(c,.25));
+           const shine=1-smooth((u-.73)/.14);
+           box(left,yy-5,span,11,alpha(c,.1+.17*shine));
+           box(left,yy-1,span,3,c);
+         }else{
+           for(let j=left;j<right;j+=11)box(j,yy,min(6,right-j),2,alpha(c,weight*.78));
          }
          const col=alpha(c,weight);
-         text(level.name.toUpperCase(),left,yy,mob?10:12,step,col,'left');
-         text('+'+level.metres+'m',right,yy,mob?10:12,step,col,'right');
-         if(lit)box(lineStart,yy-1,lineEnd-lineStart,2,col);
-         else for(let j=lineStart;j<lineEnd;j+=12)box(j,yy,min(7,lineEnd-j),chosen?2:1,alpha(c,weight*.84));
-         box(lineStart-2,yy-2,4,4,col);box(lineEnd-2,yy-2,4,4,col)
+         const labelX=left+5,labelY=yy-size-3;
+         box(left,yy-size-10,title.length*step+10,size+8,alpha(dark,.73*weight));
+         text(title,labelX,labelY,size,step,col,'left');
+         box(left-2,yy-2,5,5,col);box(right-3,yy-2,5,5,col);
        }
      })
    }
@@ -714,33 +732,57 @@ function scene(W,H,time,s,fill,g){
  const display=clip(r(depth)-1,0,4);
  const inWater=s.playing?smooth(s.cast/.38):smooth((depth-.45)/.45);
  layer(inWater,0,()=>{
-   tab('surface','SURFACE',W/2-51,18,102);
    if(s.playing){
-     const visibleH=min(H*.63,(s.quizY||H*.73)-36);
-     const gap=min(62,(visibleH-(mob?211:228))/4);
-     const top=visibleH-gap*4;
+     // Five answers across the top. Only settled catches receive a color.
+     const cell=mob?15:18,pitch=cell+6;
+     const mid=mob?32:35;
+     for(let i=0;i<5;i++){
+       const cx=r(W/2)+(i-2)*pitch;
+       const mark=s.marks[i],now=i===s.round-1&&!mark;
+       const size=now?cell+4:cell;
+       const x=cx-floor(size/2),y=mid-floor(size/2);
+       if(now)box(x-4,y-4,size+8,size+8,alpha(pink,.24+.09*sin(t*4)));
+       box(x-2,y-2,size+4,size+4,dark);
+       box(x,y,size,size,mark||(now?pink:'#506f8d'));
+       box(x+2,y+2,size-4,size-4,mark||'#0d1d32');
+       if(now)box(cx-3,mid-3,6,6,pink);
+       if(mark)box(x+1,y+size-3,size-2,2,'#06142847');
+       if(mark===miss)for(let j=-2;j<=2;j++){
+          box(cx+j*2-1,mid+j*2-1,2,2,dark);
+          box(cx+j*2-1,mid-j*2-1,2,2,dark)
+       }
+     }
      const meters=r(s.metres)+' m';
      const digits=mob?11.8:15.2;
      const bx=pad+1,by=mob?69:82;
      box(bx,by,meters.length*digits+18,35,'#08172cdd');
      box(bx,by,3,35,s.drop?tones[s.drop.tier]:ice);
      text(meters,bx+11,by+18,mob?14:18,digits,white,'left');
-     const rail=ruler-6;
-     box(rail,top,1,4*gap,'#acd5f457');
-     for(let i=0;i<5;i++){
-       const cy=r(top+gap*i),current=i===s.round-1;
-       const colour=s.marks[i]??(current?(s.rejected?miss:ice):'#7193b1');
-       if(current){
-         box(rail-9,cy-9,19,19,colour);box(rail-7,cy-7,15,15,dark)
-       }
-       box(rail-4,cy-4,9,9,colour);
-       if(s.marks[i]===miss){
-         for(let j=0;j<5;j++){
-           box(rail-4+j*2,cy-4+j*2,2,2,dark);
-           box(rail-4+j*2,cy+4-j*2,2,2,dark)
-         }
-       }
-       text(String(i+1),rail-16,cy,10,8,current?white:colour,'right')
+     const rail=ruler-8;
+     const top=toolY+135;
+     // Keep the gauge still as long prompts wrap and error messages appear.
+     const bottom=min(H*.71,H-(mob?244:260));
+     const band=max(29,(bottom-top)/biomes.length);
+     const here=biomeAt(s.metres);
+     const pointer=r(top+band*zonePosition(s.metres));
+     box(rail-4,top-4,11,band*biomes.length+8,'#051225de');
+     for(let i=0;i<biomes.length;i++){
+       const y=r(top+i*band),cy=r(y+band*.5);
+       const active=i===here,color=waterColors[i];
+       box(rail-1,y,5,band-2,alpha(color,active?1:.53));
+       for(let n=1;n<4;n++)box(rail-5,y+n*band/4,3,1,'#a2cde682');
+       box(rail-9,y,9,1,alpha(color,.88));
+       const name=biomes[i][0].toUpperCase(),step=mob?6.4:8;
+       const sx=rail-13-name.length*step;
+       if(active)box(sx-4,cy-10,rail-sx-5,20,'#08172cdd');
+       text(name,rail-13,cy+1,mob?8:10,step,alpha(dark,.86),'right');
+       text(name,rail-13,cy,mob?8:10,step,active?color:'#a9c2de','right')
+     }
+     box(rail-9,pointer-1,16,3,dark);
+     box(rail-9,pointer,16,1,white);
+     for(let n=0;n<6;n++){
+       box(rail+5+n*2,pointer-n-2,2,n*2+5,dark);
+       box(rail+5+n*2,pointer-n,2,n*2+1,white)
      }
      return
    }
@@ -762,8 +804,8 @@ function scene(W,H,time,s,fill,g){
      if(s.best>=thresholds[display*2])text(biomes[display][0].toUpperCase(),W/2,cy,mob?20:26,mob?18:23,white);
    });
    let bw=min(260,width-120),by=H-86;
-   big('next',zone===4?'Return to surface':'Go deeper',(W-bw)/2,by,bw,48);
-   text(zone===4?'SURFACE':'GO DEEPER',W/2,by+24,14,12,white);
+   big('next',zone===4?'End dive':'Go deeper',(W-bw)/2,by,bw,48);
+   text(zone===4?'END DIVE':'GO DEEPER',W/2,by+24,14,12,white);
    tab('prev',zone===0?'TOP':'UP',(W-bw)/2-56,by+8,40);
    tab('auto',s.auto?'STOP':'AUTO',(W+bw)/2+16,by+8,45)
  });
@@ -774,19 +816,85 @@ const $=q=>root.querySelector(q);
 const screen=$('.ocean'),ctx=screen.getContext('2d',{alpha:false}),controls=$('.controls'),veil=$('.veil'),sheet=$('.panel');
 const S={warmth:{},best:readBest(),marks:[],round:1,metres:0,target:0,cast:0,drop:null,zone:-1,depth:0,flag:0,theme:0,hover:'',sound:true,still:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false,scan:true,auto:false,count:0,logs:[]};
 let timer=0,w=0,h=0,focusTarget='',last=0,begin=0,oldDepth=0,travelTime=0,nextChange=0,menu='',returnKey='',audioContext,frameId=0,clock=0,active=true;
-function blip(low=false){
- if(!S.sound)return;
- try{
-  const c=audioContext??(audioContext=new (window.AudioContext||window.webkitAudioContext)());
-  if(c.state==='suspended')c.resume().catch(()=>{});
-  const o=c.createOscillator(),v=c.createGain(),now=c.currentTime;
-  o.type='triangle';o.frequency.setValueAtTime(low?460:580,now);o.frequency.exponentialRampToValueAtTime(low?120:880,now+.094);
-  v.gain.setValueAtTime(.034,now);v.gain.exponentialRampToValueAtTime(.0001,now+.135);
-  o.connect(v);v.connect(c.destination);o.start(now);o.stop(now+.14)
- }catch{}
+// Short synthesized effects. Track the sources so mute also cancels delayed splashes.
+const voices=new Set();
+let noise;
+function silence(){
+  for(const node of voices)node.stop();
+  voices.clear();
 }
-const moveLabel=key=>({start:'Start diving',float:'Free dive',guide:'Field guide',zones:'Ocean zones',log:'Logbook',style:'Colors',tune:'Settings',help:'How to play',surface:'Surface',privacy:'Privacy',menu:'Menu'})[key]||key;
-const quiz=$('.quiz'),field=$('#guess'),form=$('#guessForm'),advance=$('#advance'),hint=$('#hint'),suggest=$('#suggest'),message=$('#message');
+function effect(event,tier=0){
+  if(!S.sound||document.hidden)return;
+  try{
+    const c=audioContext??(audioContext=new (window.AudioContext||window.webkitAudioContext)());
+    if(c.state==='suspended')c.resume().catch(()=>{});
+    const now=c.currentTime;
+    function pulse(type,from,to,volume,duration,delay=0,attack=.005){
+      const start=now+delay,end=start+duration;
+      const envelope=c.createGain();
+      let source,voice;
+      if(type==='water'){
+        if(!noise){
+          noise=c.createBuffer(1,c.sampleRate,c.sampleRate);
+          const samples=noise.getChannelData(0);
+          for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
+        }
+        source=c.createBufferSource();source.buffer=noise;
+        voice=c.createBiquadFilter();voice.type='bandpass';voice.Q.value=.74;
+        source.connect(voice);
+      }else{
+        voice=source=c.createOscillator();voice.type=type;
+      }
+      voice.frequency.setValueAtTime(from,start);
+      voice.frequency.exponentialRampToValueAtTime(to,end);
+      envelope.gain.setValueAtTime(0,start);
+      envelope.gain.linearRampToValueAtTime(volume,start+attack);
+      envelope.gain.exponentialRampToValueAtTime(.0001,end);
+      voice.connect(envelope);envelope.connect(c.destination);
+      voices.add(source);
+      source.onended=()=>{voices.delete(source);envelope.disconnect()};
+      source.start(start);source.stop(end+.01);
+    }
+    const pop=(freq,delay=0,volume=.05)=>pulse('sine',freq,freq*2.7,volume,.126,delay);
+    switch(event){
+      case 'cast':
+        pulse('water',450,3900,.145,.49,0,.12);
+        pulse('triangle',360,1060,.024,.32,.045,.086);
+        for(let i=0;i<5;i++)pulse('water',2300,800,.065,.037,.14+i*.047);
+        break;
+      case 'splash':
+        pulse('water',2900,160,.25,.54,0,.023);
+        pulse('sine',230,64,.082,.28);
+        pop(390,.065);pop(525,.12,.038);pop(315,.22,.022);
+        break;
+      case 'sink':
+        pulse('water',880,105,.17,.77,0,.11);
+        pop(275);pop(424,.076,.036);
+        break;
+      case 'reel':
+        pulse('water',2550,980,.1,.047);
+        pulse('triangle',570,180,.023,.052);
+        break;
+      case 'cross':pop(325+tier*83,0,.037);break;
+      case 'land':
+        pulse('sine',150,62,.069,.28);
+        pulse('water',1540,275,.114,.34);
+        pop(390+tier*79,.025,.073);
+        pop(565+tier*87,.121,.043);
+        if(tier>=3)pop(690+tier*88,.19,.035);
+        break;
+      case 'wrong':pulse('triangle',190,74,.06,.21);break;
+      case 'tick':pulse('water',3700,1490,.052,.049);break;
+      case 'timeout':
+        pulse('triangle',340,84,.046,.53);
+        pulse('water',710,130,.08,.42);
+        break;
+      case 'tap':pulse('triangle',580,880,.033,.116);break;
+    }
+  }catch{ /* Sound is optional on devices without Web Audio. */ }
+}
+const moveLabel=key=>({start:'Start diving',float:'Free dive',guide:'Field guide',zones:'Ocean zones',log:'Logbook',style:'Colors',tune:'Settings',help:'How to play',exit:'End dive',privacy:'Privacy',menu:'Menu'})[key]||key;
+const quiz=$('.quiz'),field=$('#guess'),form=$('#guessForm'),advance=$('#advance'),message=$('#message');
 let guideArt=[],lastArt=0;
 function appear(el,frames,duration,delay=0){
   if(S.still||!el?.animate)return;
@@ -797,6 +905,7 @@ function revealQuiz(){
   appear(quiz,[{opacity:0,translate:'0 14px'},{opacity:1,translate:'0 0'}],150)
 }
 function measureQuiz(){
+  if(S.drop)return;
   const y=quiz.hidden?0:quiz.offsetTop;
   S.quizTarget=y;
   if(y&&(!S.quizY||S.still))S.quizY=y;
@@ -806,7 +915,7 @@ if(window.ResizeObserver)new ResizeObserver(measureQuiz).observe(quiz);
 
 let run=null, busy=false, gameEpoch=0, nextTopic='architects', recent=null;
 const clockLabel=$('#clock'),remaining=$('#remaining'),bar=$('#timebar'),gauge=$('#timebar div');
-const landed=$('#catch'),skipIcon=advance.innerHTML;
+const landed=$('#catch');
 let countdownTask=0,arrivalTask=0,deadline=0;
 function clearClock(){
   clearTimeout(countdownTask);clearTimeout(arrivalTask);
@@ -816,21 +925,20 @@ function clearClock(){
 function displayTime(ms,complete=false){
   const sec=ceil(ms/1000);
   const label='00:'+String(sec).padStart(2,'0');
-  if(remaining.textContent!==label)remaining.textContent=label;
+  if(remaining.textContent!==label){
+    if(!complete&&sec>0&&sec<=3)effect('tick');
+    remaining.textContent=label;
+  }
   const phase=complete?'done':sec<=5?'urgent':sec<=10?'low':'normal';
   if(quiz.dataset.clock!==phase)quiz.dataset.clock=phase;
   gauge.style.transform='scaleX('+clip((S.still?sec*1000:ms)/15000,0,1)+')';
 }
 function setAdvance(label){
   advance.hidden=false;
-  advance.classList.toggle('ready',!!label);
-  advance.setAttribute('aria-label',label||'Skip');
-  advance.title=label||'Skip';
-  if(label)advance.textContent=label;
-  else advance.innerHTML=skipIcon;
+  advance.textContent=label;
 }
 function outcome(title,detail,tone){
-  form.hidden=hint.hidden=suggest.hidden=true;
+  form.hidden=true;
   landed.hidden=false;
   quiz.style.setProperty('--tone',tone);
   landed.firstElementChild.textContent=title;
@@ -839,8 +947,8 @@ function outcome(title,detail,tone){
 }
 function timeUp(){
   deadline=0;
-  S.rejected=null;S.marks[run.round-1]=miss;
-  outcome('Time’s up','',miss);
+  S.marks[run.round-1]=miss;
+  outcome('Time’s up','',miss);effect('timeout');
   setAdvance(run.round===run.total?'Finish':'Next');
   if(!menu&&!document.hidden)advance.focus({preventScroll:true});
   requestDraw();
@@ -881,12 +989,13 @@ function onArrival(){
   },max(0,begin+delay-performance.now()));
 }
 document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden){onArrival();tickClock();requestDraw()}
+  if(document.hidden)silence();
+  else{onArrival();tickClock();requestDraw()}
 });
 function leaveQuiz(){
   clearClock();quiz.removeAttribute('aria-busy');
-  gameEpoch++;
-  S.playing=false;S.rejected=null;S.drop=null;S.casting=false;S.cast=0;
+  gameEpoch++;silence();
+  S.playing=false;S.drop=null;S.casting=false;S.cast=0;
   quiz.hidden=true;quiz.inert=false;
   busy=false;run=null;field.value='';
 }
@@ -899,21 +1008,19 @@ function startDrop(data){
   const tone=tones[tier];
   outcome(name,'+'+format(metres),tone);
   advance.hidden=true;
-  S.marks[data.round-1]=tone;
   S.logs[0].metres=data.depth;
   S.logs[0].deep=biomeAt(data.depth);
   record(data.depth);
   S.casting=false;S.cast=1;
-  S.drop={tier,levels:data.levels,from:data.depth-metres,to:data.depth};
+  S.drop={tier,levels:data.levels,from:data.depth-metres,to:data.depth,crossed:0};
   S.zone=biomeAt(data.depth);
   oldDepth=S.target;S.target=seaCamera(data.depth);
-  begin=performance.now();travelTime=S.still?0:1760+tier*98;
+  begin=performance.now();travelTime=S.still?0:dropDuration(metres);
   screen.setAttribute('aria-label',data.levels[tier].name+' · '+format(data.depth));
   appear(landed,[{opacity:.3,translate:'0 5px'},{opacity:1,translate:'0 0'}],200);
-  blip(true);requestDraw();onArrival()
+  effect('sink');requestDraw();onArrival()
 }
 function paintQuiz(data){
-  S.rejected=data.status==='unknown'&&!S.still?{tier:-1,levels:data.levels,start:clock}:null;
   $('#question').textContent=data.question;
   if(data.answer){
     if(!S.drop)startDrop(data);
@@ -921,17 +1028,15 @@ function paintQuiz(data){
     return
   }
   landed.hidden=true;
-  form.hidden=false;hint.hidden=!!data.hint;
-  setAdvance('');
-  suggest.hidden=data.status!=='suggest';
-  if(!suggest.hidden)suggest.textContent='Try '+data.suggestion+'?';
+  form.hidden=false;
+  advance.hidden=true;
   if(data.status==='unknown'){
-    note('Try again','error');
+    note('Try again','error');effect('wrong');
     appear(field,[{translate:'0 0'},{translate:'-4px 0'},{translate:'3px 0'},{translate:'0 0'}],240)
-  }else note(data.hint||'');
+  }else note('');
   if(!menu&&data.remainingMs>0){
     field.focus({preventScroll:true});
-    if(['suggest','unknown'].includes(data.status))field.select()
+    if(data.status==='unknown')field.select()
   }
 }
 function beginGame(){
@@ -943,8 +1048,8 @@ function beginGame(){
   S.count++;S.logs.unshift({id:S.count,deep:0,metres:0});S.logs.length=min(S.logs.length,6);
   S.hover='';focusTarget='';S.quizY=0;S.quizTarget=0;
   screen.setAttribute('aria-label','A fishing boat casts a lure.');
-  form.hidden=advance.hidden=hint.hidden=suggest.hidden=landed.hidden=true;
-  note('');requestDraw();send('start');
+  form.hidden=advance.hidden=landed.hidden=true;
+  note('');effect('tap');requestDraw();send('start');
 }
 // BEGIN HOSTED TRANSPORT
 const offline=false;
@@ -959,7 +1064,7 @@ async function requestMove(action,payload,signal){
 // END HOSTED TRANSPORT
 async function send(action){
   if(busy||!S.playing)return;
-  if((action==='hint'||action==='answer')&&(run?.answer||!deadline||Date.now()>=deadline)){tickClock();return}
+  if(action==='answer'&&(run?.answer||!deadline||Date.now()>=deadline)){tickClock();return}
   busy=true;
   const epoch=gameEpoch;
   const payload=action==='start'?{first:nextTopic}:{id:run.id,revision:run.revision,action,text:action==='answer'?field.value:undefined};
@@ -979,20 +1084,20 @@ async function send(action){
     }
     S.round=data.round;
     S.marks=data.history.map(item=>item.answer?tones[item.answer.tier]:miss);
-    if(data.answer)S.marks[data.round-1]=tones[data.answer.tier];
     if(data.waiting){
       if(prior){
-        S.rejected=null;S.drop=null;S.metres=data.depth;S.depth=S.target;oldDepth=S.target;
+        S.drop=null;S.metres=data.depth;S.depth=S.target;oldDepth=S.target;
         S.casting=false;S.cast=1;begin=performance.now();travelTime=S.still?0:260;
       }
       field.value='';quiz.hidden=true;
-      form.hidden=advance.hidden=hint.hidden=suggest.hidden=landed.hidden=true;
+      form.hidden=advance.hidden=landed.hidden=true;
       note('');requestDraw();onArrival();
       return;
     }
     quiz.hidden=false;
     if(prior?.waiting){
       S.casting=false;S.cast=1;S.depth=S.target;
+      screen.setAttribute('aria-label',biomes[biomeAt(S.metres)][0]+' · '+format(S.metres));
       revealQuiz()
     }
     paintQuiz(data);
@@ -1000,11 +1105,11 @@ async function send(action){
   }catch(err){
     if(epoch!==gameEpoch)return;
     if(err.status===410)run=null;
-    if(!run||run.waiting||run.answer){
+    if(!run||run.waiting||run.answer||action==='next'){
       clearClock();quiz.hidden=false;
       $('#question').textContent='Dive paused';
       setAdvance(run?'Retry':'Start again');
-      form.hidden=hint.hidden=suggest.hidden=landed.hidden=true;
+      form.hidden=landed.hidden=true;
     }
     note(err instanceof TypeError || controller.signal.aborted?'Connection lost':err.message,'error');
   }finally{
@@ -1016,9 +1121,12 @@ async function send(action){
   }
 }
 form.addEventListener('submit',e=>{e.preventDefault();if(field.value.trim()&&run)send('answer')});
-hint.addEventListener('click',()=>send('hint'));
-suggest.addEventListener('click',()=>{if(run?.suggestion){field.value=run.suggestion;send('answer')}});
-advance.addEventListener('click',()=>{if(!run)beginGame();else send(run.waiting?'ready':'next')});
+advance.addEventListener('click',()=>{
+  if(advance.hidden)return;
+  if(!run)beginGame();
+  else if(run.waiting)send('ready');
+  else if(run.answer||!deadline)send('next');
+});
 function exitTo(z,auto=false){leaveQuiz();move(z,auto)}
 
 const triggers=new Map();
@@ -1081,14 +1189,14 @@ function show(key,focus=''){
    title=format(recent.depth);
    body=recent.history.map((item,i)=>{
      const a=item.answer;
-     return '<div class="recap" style="--tone:'+(a?tones[a.tier]:miss)+'">'+(a?a.name:item.timedOut?'Time’s up':'Skipped')+
+     return '<div class="recap" style="--tone:'+(a?tones[a.tier]:miss)+'">'+(a?a.name:'Time’s up')+
        '<b>'+(a?'+'+format(a.metres):'—')+'</b></div>'
    }).join('');
    const finds=thresholds.flatMap((m,i)=>m>S.priorBest&&m<=recent.depth?[art(i)]:[]);
    if(finds.length)body+='<div class="unlock">'+finds.join('')+'</div>';
    body+=row('guide','Field guide',thresholds.filter(m=>m<=S.best).length+'/10')+row('start','Play again')
  }else if(key==='menu'){
-   let labels=[S.zone===-1?'start':'surface','float','guide','zones','log','style','tune','help'];
+   let labels=[S.zone===-1?'start':'exit','float','guide','zones','log','style','tune','help'];
    body=grid(labels.map((a,i)=>tile(a,moveLabel(a),'<span aria-hidden="true">'+['↕','∞','▤','⠿','⟲','◒','⚙','?'][i]+'</span>')));
    body+=row('privacy','Privacy')
  }else if(key==='tune'){
@@ -1101,7 +1209,7 @@ function show(key,focus=''){
    body='<p>Sky</p>'+['Daylight','Sunset','Moonlight'].map((a,i)=>row('sky'+i,a,'<i class="swatch" style="background:'+(i===2?'#80a8ef':palettes[i][0])+'"></i>',S.theme===i)).join('');
    body+='<p>Flag</p>'+grid(colors.map((c,i)=>'<button data-action="flag'+i+'" aria-pressed="'+(i===S.flag)+'"><i class="swatch" style="background:'+c+'"></i>'+['Coral','Gold','Mint','Lilac'][i]+'</button>'))
  }else if(key==='help'){
-   body='<p>Five questions. One answer each. You have 15 seconds per question, even with the menu open.</p><p>Rarer answers sink your lure deeper. A skip or timeout keeps it still. Reach a creature’s depth to unlock its field note.</p><p>Free Dive lets you explore without unlocking new species.</p>'+row(S.playing?'close':'start',S.playing?'Resume':'Start diving')
+   body='<p>Five questions. One answer each. You have 15 seconds per question, even with the menu open.</p><p>Rarer answers sink your lure deeper. Reach a creature’s depth to unlock its field note.</p><p>Free Dive lets you explore without unlocking new species.</p>'+row(S.playing?'close':'start',S.playing?'Resume':'Start diving')
  }else if(key==='privacy'){
    body='<p>Only your deepest catch is saved in this browser. Your log and settings reset on reload.</p>'+(offline?'<p>Answers stay on this device.</p>':'<p>The game server checks your guesses locally and keeps your dive in memory for up to 31 minutes after your last move.</p>')
  }else if(key==='zones'){
@@ -1130,13 +1238,18 @@ function show(key,focus=''){
 }
 function act(key){
  if(!key)return;
- if(key==='audio'){S.sound=!S.sound;blip();requestDraw();return}
- if(key.startsWith('switch-')){
-   let k=key.slice(7);S[k]=!S[k];$('.lines').hidden=!S.scan;blip();show('tune',key);return
+ if(key==='audio'||key==='switch-sound'){
+   S.sound=!S.sound;
+   if(S.sound)effect('tap');else silence();
+   if(key==='switch-sound')show('tune',key);
+   requestDraw();return
  }
- blip(['next','start','float'].includes(key));
+ if(key.startsWith('switch-')){
+   let k=key.slice(7);S[k]=!S[k];$('.lines').hidden=!S.scan;effect('tap');show('tune',key);return
+ }
+ if(key!=='start')effect(key==='next'?'sink':'tap');
  if(key==='close')closeSheet();
- else if(key==='surface')exitTo(-1);
+ else if(key==='exit')exitTo(-1);
  else if(key==='start')beginGame();
  else if(key==='float')exitTo(0,true);
  else if(key==='auto'){S.auto=!S.auto;nextChange=performance.now()+8000;requestDraw()}
@@ -1168,14 +1281,27 @@ function update(now){
  const dt=last?clip((now-last)/1000,0,.085):0;
  if(!S.still)clock+=dt;
  last=now;
- if(S.rejected&&clock-S.rejected.start>=1)S.rejected=null;
  if(!menu&&S.auto&&now>=nextChange)move(S.zone>=4?-1:S.zone+1,true);
  S.progress=S.still||!travelTime?1:clip((now-begin)/travelTime,0,1);
- if(S.casting)S.cast=S.progress;
+ if(S.casting){
+   if(!S.still&&S.cast<.23&&S.progress>=.23)effect('cast');
+   if(S.cast<.74&&S.progress>=.74)effect('splash');
+   S.cast=S.progress;
+ }
  if(S.drop){
-   const f=smooth((S.progress-.12)/.5);
+   const f=dropProgress(S.progress);
    S.metres=S.drop.from+(S.drop.to-S.drop.from)*f;
-   S.depth=oldDepth+(S.target-oldDepth)*smooth((S.progress-.12)/.79);
+   S.depth=oldDepth+(S.target-oldDepth)*f;
+   const drop=S.drop,delta=S.metres-drop.from;
+   if(f===1){
+     if(!S.marks[S.round-1])effect('land',drop.tier);
+     S.marks[S.round-1]=tones[drop.tier];
+   }else if(drop.crossed<drop.tier&&delta>=drop.levels[drop.crossed].metres){
+     while(drop.crossed<drop.tier&&delta>=drop.levels[drop.crossed].metres)drop.crossed++;
+     effect('cross',drop.crossed-1);
+   }else if(delta>0&&clock-(drop.lastClick??0)>.114){
+     effect('reel');drop.lastClick=clock;
+   }
  }else{
    S.depth=camera(oldDepth,S.target,begin,S.still?0:travelTime,now)
  }

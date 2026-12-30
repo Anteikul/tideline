@@ -48,6 +48,9 @@ if(process.argv.includes('--check')){
   assert.equal(state.question,undefined);
   await move('ready');
   assert.ok(state.remainingMs>14000 && state.remainingMs<=15000);
+  await assert.rejects(move('hint'),{code:400});
+  await assert.rejects(move('skip'),{code:400});
+  await assert.rejects(move('next'),{code:409});
   await move('answer','davinci');
   assert.equal(state.depth,200);
   assert.equal(state.answer.tier,0);

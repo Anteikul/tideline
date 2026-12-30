@@ -41,7 +41,7 @@ body{min-width:300px}
 @container(max-width:400px){#tideline-atlas .panel{padding:18px}#tideline-atlas .tiles button{font-size:12px}#tideline-atlas .panel h2{font-size:23px}}
 
 #tideline-atlas .quiz{position:absolute;z-index:2;bottom:clamp(19px,6%,74px);width:min(540px,calc(100% - 34px));left:50%;transform:translateX(-50%);background:#101d33;box-shadow:0 0 0 3px #020711,0 0 0 6px #80e5ff,0 9px 0 5px #14223a,0 4px 38px #03102c8c;padding:22px 24px;font-family:'Courier New',monospace}
-#tideline-atlas .readout{display:flex;align-items:center;gap:12px;margin:12px 0 -7px;min-height:38px}
+#tideline-atlas .readout{display:flex;align-items:center;gap:12px;margin:16px 0 0;min-height:18px}
 #tideline-atlas .quiz{--time-color:#80e5ff}
 #tideline-atlas .quiz[data-clock=low]{--time-color:#ffcf74}
 #tideline-atlas .quiz[data-clock=urgent]{--time-color:#ff81a2}
@@ -57,21 +57,24 @@ body{min-width:300px}
 #tideline-atlas #guess::placeholder{color:#95aac7}
 #tideline-atlas .quiz button{font-weight:bold;min-width:36px;min-height:38px;padding:6px;color:#accbe7;font-size:15px;display:inline-grid;place-items:center}
 #tideline-atlas .quiz button:hover{color:#ff90b4}
-#tideline-atlas .quiz .send,#tideline-atlas #advance.ready{background:#80e5ff;color:#071425;padding:10px 16px;box-shadow:inset 0 -4px #51afcc}
-#tideline-atlas .quiz .send:hover,#tideline-atlas #advance.ready:hover{background:#ff89ad;box-shadow:inset 0 -4px #db5a8b;color:#061227}
+#tideline-atlas .quiz .send,#tideline-atlas #advance{background:#80e5ff;color:#071425;padding:10px 16px;box-shadow:inset 0 -4px #51afcc}
+#tideline-atlas .quiz .send:hover,#tideline-atlas #advance:hover{background:#ff89ad;box-shadow:inset 0 -4px #db5a8b;color:#061227}
 #tideline-atlas #catch{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0b162b;border-left:3px solid var(--tone);padding:10px 12px;color:#ecf6ff;font-size:16px;line-height:1.3}
 #tideline-atlas #catch span{overflow-wrap:anywhere}
+#tideline-atlas .quiz[data-clock=done]{bottom:10%;width:max-content;max-width:calc(100% - 44px);padding:0;background:#091528ed;box-shadow:0 0 0 3px #030b18,0 6px 0 2px #07132677;pointer-events:none}
+#tideline-atlas .quiz[data-clock=done] :is(h1,.readout){display:none}
+#tideline-atlas .quiz[data-clock=done] #catch{padding:12px 18px;gap:20px;border-left-width:4px;background:none;font-weight:bold}
 #tideline-atlas #catch strong{font-size:15px;color:var(--tone);white-space:nowrap}
 #tideline-atlas #message{margin:10px 0 0;color:#a7dafa;font-size:14px}
 #tideline-atlas #message:empty,#tideline-atlas .readout:not(:has(> :not([hidden]))){display:none}
 #tideline-atlas #message[data-result=error]{color:#ff9ab3}
-#tideline-atlas #suggest{text-decoration:underline;color:#ff9db7;padding:0;text-align:left}
 #tideline-atlas .quiz button:disabled{opacity:.55;cursor:default}
 @container(max-width:565px){
  #tideline-atlas #clock{font-size:14px;gap:5px}
  #tideline-atlas .quiz{padding:16px;bottom:25px}
  #tideline-atlas .quiz .send{padding:7px 12px}
- #tideline-atlas .readout{gap:7px;margin-top:8px}
+ #tideline-atlas .readout{gap:9px;margin-top:12px}
+ #tideline-atlas .quiz[data-clock=done] #catch{padding:9px 10px;gap:10px}
  #tideline-atlas .quiz h1{font-size:20px;margin:0 0 12px}
  #tideline-atlas #catch{font-size:14px;padding:8px}
  #tideline-atlas #catch strong{font-size:13px}

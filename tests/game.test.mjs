@@ -17,7 +17,7 @@ test('all canonical names and aliases resolve within the correct category', asyn
   }
   assert.equal((await resolveAnswer(arch,'Jiricna')).answer.name,'Eva Jiřičná');
   assert.equal((await resolveAnswer(arch,'Jupiter')).status,'unknown');
-  assert.equal((await resolveAnswer(arch,'leonardo da vinic')).suggestion,'Leonardo da Vinci');
+  assert.equal((await resolveAnswer(arch,'leonardo da vinic')).status,'unknown');
 });
 
 async function open(db,first='architects') {
@@ -37,7 +37,6 @@ test('all topics offer six distinct levels, aliases share one level',async()=>{
     assert.equal(a.answer.metres,a.depth);
     assert.equal((await play(db,first,'answer',word)).status,'sync');
     await assert.rejects(play(db,a,'answer','Foster'),{code:409});
-    await assert.rejects(play(db,a,'hint'),{code:409});
     const second=await play(db,a,'next');
     assert.equal(second.history[0].answer.name,a.answer.name);
     assert.equal(second.depth,a.depth);
@@ -46,20 +45,25 @@ test('all topics offer six distinct levels, aliases share one level',async()=>{
   }
 });
 
-test('wrong guesses, suggestions, hints and skipped questions add no depth',async()=>{
-  const db=createGameStore();
-  let s=await open(db);
-  const other=await open(db);
-  s=await play(db,s,'hint');
-  assert.ok(s.hint);
-  assert.equal((await play(db,s,'answer','NotInBank')).depth,0);
-  assert.equal((await play(db,s,'answer','leonardo da vinic')).depth,0);
-  s=await play(db,s,'answer','Wright');
-  assert.equal(s.depth,200);
-  const skipped=await play(db,other,'next');
-  assert.equal(skipped.depth,0);
-  assert.equal(skipped.history[0].answer,null);
-  assert.equal(skipped.history[0].timedOut,false);
+test('no hints, answer suggestions or early next, even after a wrong guess',async()=>{
+  let now=0;
+  const db=createGameStore({clock:()=>now});
+  const first=await open(db);
+  assert.ok(!('hint' in first));
+  for(const action of ['hint','skip'])await assert.rejects(play(db,first,action),{code:400});
+  await assert.rejects(play(db,first,'next'),{code:409});
+  for(const text of ['NotInBank','leonardo da vinic']){
+    const wrong=await play(db,first,'answer',text);
+    assert.equal(wrong.status,'unknown');
+    assert.equal(wrong.depth,0);
+    assert.ok(!('suggestion' in wrong));
+    assert.equal(wrong.revision,first.revision);
+  }
+  now=14999;
+  await assert.rejects(db.play({...first,action:'next',answer:true,remainingMs:0}),{code:409});
+  const accepted=await play(db,first,'answer','Wright');
+  assert.equal(accepted.depth,200);
+  assert.equal(accepted.remainingMs,1);
 });
 
 test('five submissions add up, including the last descent',async()=>{
@@ -86,11 +90,11 @@ test('bounded sessions expire',async()=>{
   const first=db.start();
   assert.throws(()=>db.start(),{code:503});
   now=lifetime+1;
-  await assert.rejects(play(db,first,'hint'),{code:410});
+  await assert.rejects(play(db,first,'ready'),{code:410});
   assert.ok(db.start().id);
 });
 
-test('optional reviewer gets no known answer and can only suggest known entries',async()=>{
+test('optional reviewer only resolves unknown input to a catalog entry',async()=>{
   let calls=0;
   const reviewer=async({text})=>{calls++;return text==='other'?'Wright':'not in this list'};
   const db=createGameStore({reviewer});
@@ -98,11 +102,11 @@ test('optional reviewer gets no known answer and can only suggest known entries'
   const known=await play(db,first,'answer','Gaudi');
   assert.equal(calls,0);
   const other=await open(db);
-  const result=await play(db,other,'answer','other');
-  assert.equal(result.status,'suggest');
-  assert.equal(result.suggestion,'Frank Lloyd Wright');
-  assert.equal(result.depth,0);
   assert.equal((await play(db,other,'answer','bogus')).status,'unknown');
+  const result=await play(db,other,'answer','other');
+  assert.equal(result.status,'accepted');
+  assert.equal(result.answer.name,'Frank Lloyd Wright');
+  assert.equal(result.depth,known.depth);
   assert.equal((await resolveAnswer(arch,'other',()=>{throw Error('offline')})).status,'unknown');
 });
 
@@ -112,7 +116,7 @@ test('the 15 second deadline starts at arrival, cannot restart or be overridden'
   const pending=db.start('architects');
   assert.equal(pending.question,undefined);
   await assert.rejects(play(db,pending,'answer','davinci'),{code:409});
-  await assert.rejects(play(db,pending,'hint'),{code:409});
+  await assert.rejects(play(db,pending,'next'),{code:409});
   now=32000;
   const first=await play(db,pending,'ready');
   assert.match(first.question,/architect/);
@@ -122,14 +126,13 @@ test('the 15 second deadline starts at arrival, cannot restart or be overridden'
   assert.equal(stale.status,'sync');
   assert.equal(stale.remainingMs,10800);
   await assert.rejects(play(db,first,'ready'),{code:409});
-  const hint=await play(db,first,'hint');
-  assert.equal(hint.remainingMs,10800);
+  await assert.rejects(play(db,first,'next'),{code:409});
   now+=10800;
-  const late=await db.play({...hint,action:'answer',text:'davinci',remainingMs:123456,seconds:0,deadline:999999});
+  const late=await db.play({...first,action:'answer',text:'davinci',remainingMs:123456,seconds:0,deadline:999999});
   assert.equal(late.remainingMs,0);
   assert.equal(late.status,'timeout');
   assert.equal(late.depth,0);
-  assert.equal((await play(db,hint,'hint')).status,'timeout');
+  assert.equal((await play(db,late,'next')).history[0].timedOut,true);
 });
 
 test('a last-millisecond answer freezes the clock, subsequent timeouts keep depth',async()=>{

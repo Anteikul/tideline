@@ -4,9 +4,11 @@ Loď nahodí návnadu. Na každou z pěti otázek stačí **jedna správná odpo
 
 ## Jak hrát
 
-Na odpověď máš **15 sekund** od zobrazení otázky. V menu čas běží dál. Když se spleteš, můžeš odpověď do vypršení času opravit. Žárovka ukáže nápovědu. Při přeskočení nebo vypršení času zůstane návnada na místě.
+Na odpověď máš **15 sekund** od zobrazení otázky. V menu čas běží dál. Když se spleteš, můžeš odpověď do vypršení času opravit. Dál se dostaneš po správné odpovědi nebo po vypršení času. Když čas vyprší, návnada zůstane na místě.
 
-Po správné odpovědi se ve vodě objeví šest čar. Návnada sjede k příslušné čáře a značka otázky vpravo získá stejnou barvu. Po sestupu se automaticky zobrazí další otázka.
+Při sestupu míjí návnada barevné čáry. Jejich rozestupy odpovídají metrům v tabulce. Šipka vpravo ukazuje, ve které z pěti zón se návnada nachází. Políčka nahoře se zbarví podle vzácnosti odpovědi. Křížek znamená, že vypršel čas. Po úlovku se další otázka otevře automaticky.
+
+Zvuky nahození, šplouchnutí, navijáku, bublinek, odpočtu i odpovědí vytváří prohlížeč. Všechny můžeš vypnout ikonou reproduktoru.
 
 | Vzácnost | Sestup |
 | --- | ---: |
@@ -27,7 +29,7 @@ V **Field Guide** najdeš deset tvorů. U každé siluety vidíš, do jaké hlou
 
 Stačí si nechat samotný soubor `Tideline.html`. Funguje i bez internetu. Odpovědi zůstanou v zařízení. Obnovením stránky se smaže rozehraná hra a deník.
 
-Rozhraní je anglicky, u řady otázek fungují i české odpovědi. Hra ignoruje mezery, diakritiku i velikost písmen. Pokud hra nabídne opravu překlepu, musíš ji potvrdit.
+Rozhraní je anglicky, u řady otázek fungují i české odpovědi. Hra ignoruje mezery, diakritiku i velikost písmen.
 
 ## Instalace přes Docker Compose
 
