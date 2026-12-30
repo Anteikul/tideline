@@ -15,7 +15,17 @@
 <canvas class="ocean" role="img" aria-label="Tideline. A research boat on the ocean."></canvas>
 <div class="controls"></div>
 <section class="quiz" aria-label="Word dive" hidden>
- <div class="readout"><span id="round"></span><strong id="score"></strong></div>
+ <div class="readout">
+   <span id="round"></span>
+   <span id="clock" role="timer" aria-label="Time left" hidden>
+     <svg aria-hidden="true" viewBox="0 0 14 16" fill="currentColor" shape-rendering="crispEdges">
+       <path d="M5 0h4v2H5zM3 3h8v2H3zM1 5h2v2H1zM11 5h2v2h-2zM0 7h2v5H0zM12 7h2v5h-2zM1 12h2v2H1zM11 12h2v2h-2zM3 14h8v2H3zM6 6h2v3h2v2H6z"/>
+     </svg>
+     <span id="remaining"></span>
+   </span>
+   <strong id="score"></strong>
+ </div>
+ <div id="timebar" aria-hidden="true" hidden><div></div></div>
  <h1 id="question"></h1>
  <div id="pair"></div>
  <form id="guessForm" autocomplete="off">

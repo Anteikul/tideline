@@ -18,7 +18,7 @@ const adapter = [
   '  const randomInt=n=>Math.floor(Math.random()*n),randomUUID=()=>String(++serial);',
   engine,
   '  return async (action,payload)=>{',
-  "    if(action==='start'){game=createGameStore();return game.start(payload.first)}",
+  "    if(action==='start'){game=createGameStore();return game.start(payload.first,payload.seconds)}",
   '    try{return await game.play(payload)}',
   '    catch(err){err.status=err.code;throw err}',
   '  };',
@@ -39,11 +39,15 @@ if(process.argv.includes('--check')){
   if(read('Tideline.html')!==html)throw Error('Refresh Tideline.html with node build-offline.mjs');
   // Exercise the embedded adapter in a fresh context without fetch or Node imports.
   const request = new Script(adapter+'\nrequestMove').runInNewContext();
-  let state = await request('start',{first:'architects'});
+  let state = await request('start',{first:'architects',seconds:15});
   const move = async (action,text) => {
     const {id,revision} = state;
     state = await request(action,{id,revision,action,text});
   };
+  assert.ok(state.waiting);
+  assert.equal(state.question,undefined);
+  await move('ready');
+  assert.ok(state.remainingMs>14000 && state.remainingMs<=15000);
   await move('answer','davinci');
   assert.equal(state.score,10);
   await move('answer','Leonardo da Vinci');
@@ -52,6 +56,7 @@ if(process.argv.includes('--check')){
   assert.equal(state.score,30);
   await move('next');
   assert.equal(state.round,2);
+  assert.ok(state.waiting);
   assert.equal(state.score,30);
   console.log('Offline copy matches the source and passes the first round.');
 }else{

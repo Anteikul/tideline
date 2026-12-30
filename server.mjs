@@ -44,7 +44,7 @@ export function makeServer({reviewer=null}={}) {
       let input;
       try{input=JSON.parse(Buffer.concat(parts).toString('utf8'))}catch{}
       if(!input||typeof input!=='object'||Array.isArray(input))return send(400,{error:'Invalid JSON.'});
-      const result=path==='/api/start'?games.start(input.first):await games.play(input);
+      const result=path==='/api/start'?games.start(input.first,input.seconds):await games.play(input);
       send(200,result);
     }catch(error){
       if(!res.headersSent)send(error instanceof GameError?error.code:500,{error:error instanceof GameError?error.message:'Could not process this request.'});

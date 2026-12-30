@@ -81,10 +81,18 @@ function pickTopics(first) {
   if (first) pool.unshift(catalog.find(x=>x.id===first));
   return pool.slice(0,5);
 }
-function snapshot(s) {
-  const current = s.rounds[s.index];
+// Questions stay hidden until the camera arrives. Only the game clock sets deadlines.
+function timeLeft(s,now) {
+  if(!s.seconds || !s.rounds[s.index])return null;
+  if(s.deadline===null)return s.seconds*1000;
+  return s.frozenMs ?? Math.max(0,s.deadline-now);
+}
+function snapshot(s,now) {
+  const current=s.rounds[s.index];
+  const waiting=!!current && s.seconds>0 && s.deadline===null;
+  const remainingMs=timeLeft(s,now);
   return {id:s.id, revision:s.revision, score:s.score, round:s.index+1, total:s.rounds.length,
-    question:current?.question, answers:s.answers, hint:s.hint?current?.hint:null,
+    seconds:s.seconds,waiting,remainingMs,question:waiting?undefined:current?.question, answers:s.answers, hint:s.hint?current?.hint:null,
     finished:!current, history:s.history, streak:s.streak};
 }
 export const lifetime = 30*60*1000;
@@ -94,47 +102,61 @@ export function createGameStore({reviewer=null, clock=Date.now, limit=2000}={}) 
     const now=clock();
     for(const [id,g] of games) if(g.expires<=now) games.delete(id);
   }
-  function start(first) {
+  function start(first,seconds=0) {
+    requireValue([0,15,30,60].includes(seconds),400,'Unknown time limit.');
     requireValue(!first || catalog.some(t=>t.id===first),400,'Unknown topic.');
     if (games.size>=limit) sweep();
     requireValue(games.size<limit,503,'All dive slots are occupied. Try again shortly.');
     const game={id:randomUUID(),revision:0,rounds:pickTopics(first),index:0,answers:[],
+      seconds,deadline:null,frozenMs:null,
       history:[],score:0,streak:0,hint:false,expires:clock()+lifetime};
     games.set(game.id,game);
-    return snapshot(game);
+    return snapshot(game,clock());
   }
   async function play({id,revision,action,text}) {
     const s=games.get(id);
-    requireValue(s && s.expires>clock(),410,'This dive expired. Start a new one.');
-    if (s.revision!==revision) return {...snapshot(s),status:'sync'};
+    const received=clock();
+    requireValue(s && s.expires>received,410,'This dive expired. Start a new one.');
+    if (s.revision!==revision) return {...snapshot(s,clock()),status:'sync'};
     const topic=s.rounds[s.index];
     requireValue(topic,409,'This dive already ended.');
     let result={status:action};
-    if (action==='answer') {
+    const remaining=timeLeft(s,received);
+    if(action==='ready'){
+      requireValue(s.seconds>0 && s.deadline===null,409,'This zone is already open.');
+      s.deadline=received+s.seconds*1000;
+    } else if(s.seconds && s.deadline===null){
+      throw new GameError(409,'Wait for the dive to finish.');
+    } else if(remaining===0 && (action==='answer'||action==='hint')){
+      return {...snapshot(s,clock()),status:'timeout'};
+    } else if (action==='answer') {
       requireValue(typeof text==='string' && text.length<=90 && normalize(text),400,'Enter a name or word.');
       requireValue(s.answers.length<2,409,'This pair is complete.');
       const check=await resolveAnswer(topic,text,reviewer);
-      if (s.revision!==revision) return {...snapshot(s),status:'sync'};
-      if (check.status!=='accepted') return {...snapshot(s),...check};
+      if (s.revision!==revision) return {...snapshot(s,clock()),status:'sync'};
+      if (check.status!=='accepted') return {...snapshot(s,clock()),...check};
       const {name,points}=check.answer;
-      if(s.answers.some(entry=>entry.name===name)) return {...snapshot(s),status:'duplicate'};
+      if(s.answers.some(entry=>entry.name===name)) return {...snapshot(s,clock()),status:'duplicate'};
       const bonus=s.answers.length && !s.hint?10:0;
       const earned=points+bonus;
       s.score+=earned;
       s.answers.push({name,points:earned});
+      // A guess received before zero counts even if adjudication finishes later.
+      if(s.answers.length===2)s.frozenMs=remaining;
       result={status:'accepted',earned,bonus};
     } else if (action==='hint') {
       requireValue(s.answers.length<2,409,'This pair is complete.');
       s.hint=true;
     } else if (action==='next') {
       const example=topic.answers.find(a=>!s.answers.some(b=>a.name===b.name)).name;
-      s.history.push({question:topic.question,answers:s.answers,example,hint:s.hint});
+      s.history.push({question:topic.question,answers:s.answers,example,hint:s.hint,timedOut:remaining===0});
       s.streak=s.answers.length===2?s.streak+1:0;
       s.index++;s.hint=false;s.answers=[];
+      s.deadline=null;s.frozenMs=null;
     } else throw new GameError(400,'Unknown action.');
     s.expires=clock()+lifetime;
     s.revision++;
-    return {...snapshot(s),...result};
+    return {...snapshot(s,clock()),...result};
   }
   return {start,play,sweep};
 }

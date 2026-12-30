@@ -30,8 +30,21 @@ body{min-width:300px}
 @container(max-width:400px){#tideline-atlas .panel{padding:18px}#tideline-atlas .tiles button{font-size:12px}#tideline-atlas .panel h2{font-size:23px}}
 
 #tideline-atlas .quiz{position:absolute;z-index:2;bottom:clamp(19px,6%,74px);width:min(540px,calc(100% - 34px));left:50%;transform:translateX(-50%);background:#101d33;box-shadow:0 0 0 3px #020711,0 0 0 6px #80e5ff,0 9px 0 5px #14223a,0 4px 38px #03102c8c;padding:22px 24px;font-family:'Courier New',monospace}
-#tideline-atlas .readout{display:flex;justify-content:space-between;font-size:13px;color:#8ce9ff;letter-spacing:1.6px}
+#tideline-atlas .readout{display:flex;align-items:center;gap:6px;justify-content:space-between;font-size:13px;color:#8ce9ff;letter-spacing:1.6px}
 #tideline-atlas .readout strong{color:#ff81a2}
+#tideline-atlas .quiz{--time-color:#80e5ff}
+#tideline-atlas .quiz[data-clock=low]{--time-color:#ffcf74}
+#tideline-atlas .quiz[data-clock=urgent]{--time-color:#ff81a2}
+#tideline-atlas .quiz[data-clock=done]{--time-color:#87f3c7}
+#tideline-atlas #clock{display:inline-flex;align-items:center;gap:6px;color:var(--time-color);font:bold 16px/1 'Courier New',monospace;letter-spacing:0;font-variant-numeric:tabular-nums}
+#tideline-atlas #clock svg{width:14px;height:16px}
+#tideline-atlas #timebar{height:6px;background:#283c56;margin-top:10px;mask-image:repeating-linear-gradient(90deg,black 0 calc(5% - 2px),transparent calc(5% - 2px) 5%)}
+#tideline-atlas #timebar div{height:100%;background:var(--time-color);transform-origin:left}
+#tideline-atlas #message[data-result=timeout]{color:#ff9ab3}
+#tideline-atlas .timing{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 18px}
+#tideline-atlas .timing button{background:#0d182e;outline:2px solid #293e59;font:bold 15px/1 monospace;padding:13px 0;text-transform:uppercase}
+#tideline-atlas .timing button[aria-pressed=true]{color:#071427;background:#80e5ff;outline-color:#80e5ff}
+#tideline-atlas .timing button:focus-visible{outline:2px solid #ff729d;outline-offset:3px}
 #tideline-atlas .quiz h1{font:700 clamp(19px,3vw,26px)/1.2 'Courier New',monospace;margin:14px 0;color:#f1f6ff;letter-spacing:-.7px}
 #tideline-atlas #pair{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
 #tideline-atlas #pair span{min-width:32px;min-height:25px;padding:3px 8px;color:#b5edfd;background:#192d49;border:1px solid #335478;font-size:13px;overflow-wrap:anywhere}
@@ -53,8 +66,14 @@ body{min-width:300px}
 #tideline-atlas .recap strong{display:block;color:#81e7ff;margin-bottom:3px}
 #tideline-atlas .recap small{display:block;font-size:13px;color:#a7bdd6}
 @container(max-width:565px){
+ #tideline-atlas #clock{font-size:14px;gap:4px}
  #tideline-atlas .quiz{padding:16px;bottom:25px}
  #tideline-atlas .quiz .send{padding:7px 12px}
  #tideline-atlas .readout{font-size:12px;letter-spacing:.6px}
  #tideline-atlas .quiz h1{margin:12px 0;font-size:20px}
+}
+
+@container(max-width:345px){
+ #tideline-atlas .readout{font-size:11px;letter-spacing:0}
+ #tideline-atlas #clock{font-size:13px}
 }

@@ -14,6 +14,13 @@ test('HTTP smoke test, private source files and malformed input',async t=>{
   assert.equal((await fetch(base+'/bank.mjs')).status,404);
   assert.equal((await fetch(base+'/.env')).status,404);
   assert.equal((await post('/api/start',{first:'missing'})).status,400);
+  assert.equal((await post('/api/start',{seconds:17})).status,400);
+  const pending=await (await post('/api/start',{first:'architects',seconds:30})).json();
+  assert.ok(pending.waiting);
+  assert.equal(pending.question,undefined);
+  const ready=await (await post('/api/play',{...pending,action:'ready'})).json();
+  assert.ok(ready.remainingMs>0 && ready.remainingMs<=30000);
+  assert.match(ready.question,/architect/);
   const first=await (await post('/api/start',{first:'architects'})).json();
   assert.equal(first.round,1);
   assert.equal((await post('/api/play',{...first,action:'answer',text:42})).status,400);

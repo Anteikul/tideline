@@ -2,6 +2,12 @@
 
 V každé z pěti zón najdi dvě různé odpovědi. Za každou dostaneš podle obtížnosti 10, 15 nebo 25 bodů. Za dvojici bez nápovědy získáš 10 bodů navíc. V režimu **Free Dive** si můžeš prohlédnout oceán bez otázek.
 
+## Čas na odpovědi
+
+Ve výchozím nastavení máš na každou zónu **15 sekund**. V **Settings → Zone timer** si můžeš zvolit **15, 30 nebo 60 sekund**, případně odpočet vypnout pomocí **Off**. Nastavení se použije od dalšího ponoru v otevřené kartě.
+
+Čas se spustí se zobrazením otázky po ponoru. Při posledních 10 sekundách proužek zežloutne, při 5 sekundách zrůžoví. V menu i na pozadí odpočet běží dál. Jakmile najdeš dvojici, zastaví se. Když čas vyprší, získané body ti zůstanou. Přes **Go deeper** pokračuj do další zóny, po páté zóně zvol **Finish dive**. Ve **Free Dive** se čas neměří.
+
 ## Hraní bez instalace
 
 1. [Stáhni ZIP z GitHubu](https://github.com/Anteikul/tideline/archive/refs/heads/main.zip) a rozbal ho.

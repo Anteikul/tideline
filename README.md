@@ -4,6 +4,12 @@ A word game in a pixel-art ocean. Find two different answers in each of five zon
 
 [Český návod](README.cs.md) · [Self-host with Docker](#start-with-docker-compose)
 
+## Zone timer
+
+Each zone gives you **15 seconds** by default. In **Settings → Zone timer**, choose **15s**, **30s**, **60s** or **Off**. Changes apply to the next dive in the current tab.
+
+The question appears after the descent, when the clock starts. At 10 seconds the bar turns gold, then pink at 5. Menus and background tabs do not pause a running clock. Finish a pair to stop it. When time runs out, keep the points you earned and select **Go deeper** or **Finish dive**. Free Dive has no timer.
+
 ## Play offline
 
 1. [Download Tideline as a ZIP](https://github.com/Anteikul/tideline/archive/refs/heads/main.zip) and extract it.
@@ -68,7 +74,7 @@ After changing the answer bank, game logic or web assets, run `node build-offlin
 
 ## Server sessions
 
-The server checks points and duplicates. Each anonymous game expires after 30 minutes without a successful move. All game state is in memory and restarts clear it. This version is designed for one server process. The safety limit of 600 request units per source address per minute is shared by clients behind the same reverse proxy. Starting a game costs ten units. All other API calls cost one.
+The server checks points, duplicates and the time of each submitted answer. Timed clients send `seconds` in `/api/start` and use the `ready` action in `/api/play` when they reach each zone. Sessions without a `seconds` field remain untimed for compatibility. Each anonymous game expires after 30 minutes without a successful move. All game state is in memory and restarts clear it. This version is designed for one server process. The safety limit of 600 request units per source address per minute is shared by clients behind the same reverse proxy. Starting a game costs ten units. All other API calls cost one.
 
 ## Optional future reviewer
 

@@ -529,7 +529,8 @@ function scene(W,H,time,s,fill,g){
    text('THE WORD DIVE',mid,sub+2,subSize,subStep,theme?'#213a65':'#4782a0');
    text('THE WORD DIVE',mid,sub,subSize,subStep,theme?ice:'#58d5ec');
    const bodyCol=theme===2?'#f8efff':theme===1?'#402854':'#455e84';
-   const copy=mob?['5 zones · 2 answers each','find a pair for a bonus']:['5 zones · 2 answers each · find a pair for a bonus'];
+   const pace=s.seconds?s.seconds+'s per zone':'no time limit';
+   const copy=mob?['5 zones · 2 answers each',pace]:['5 zones · 2 answers each · '+pace];
    copy.forEach((line,i)=>text(line,mid,caption+i*22,mob?11:12,mob?8.3:min(10.2,(W-60)/line.length),bodyCol));
    const howY=secondary-(short?39:mob?62:68),privacyY=secondary-(short?39:34);
    const left=short?x+132:x;
@@ -594,7 +595,7 @@ function scene(W,H,time,s,fill,g){
 const root=document.getElementById('tideline-atlas');
 const $=q=>root.querySelector(q);
 const screen=$('.ocean'),ctx=screen.getContext('2d',{alpha:false}),controls=$('.controls'),veil=$('.veil'),sheet=$('.panel');
-const S={warmth:{},zone:-1,depth:0,flag:0,theme:0,hover:'',sound:true,still:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false,scan:true,auto:false,count:0,logs:[],book:[]};
+const S={warmth:{},seconds:15,zone:-1,depth:0,flag:0,theme:0,hover:'',sound:true,still:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false,scan:true,auto:false,count:0,logs:[],book:[]};
 let timer=0,w=0,h=0,focusTarget='',last=0,begin=0,oldDepth=0,travelTime=0,nextChange=0,menu='',returnKey='',audioContext,frameId=0,clock=0,active=true;
 function blip(low=false){
  if(!S.sound)return;
@@ -615,8 +616,8 @@ function appear(el,frames,duration,delay=0){
   el.getAnimations().forEach(a=>a.cancel());
   el.animate(frames,{duration,delay,fill:'backwards',easing:'cubic-bezier(.2,.72,.24,1)'})
 }
-function revealQuiz(){
-  appear(quiz,[{opacity:0,translate:'0 48px'},{opacity:1,translate:'0 0'}],380,travelTime*.39)
+function revealQuiz(arrived=false){
+  appear(quiz,[{opacity:0,translate:'0 48px'},{opacity:1,translate:'0 0'}],arrived?170:380,arrived?0:travelTime*.39)
 }
 function measureQuiz(){
   const y=quiz.hidden?0:quiz.offsetTop;
@@ -627,7 +628,75 @@ function measureQuiz(){
 if(window.ResizeObserver)new ResizeObserver(measureQuiz).observe(quiz);
 
 let run=null, busy=false, gameEpoch=0, nextTopic='architects', recent=null;
+const clockLabel=$('#clock'),remaining=$('#remaining'),bar=$('#timebar'),gauge=$('#timebar div');
+let countdownTask=0,arrivalTask=0,deadline=0;
+function clearClock(){
+  clearTimeout(countdownTask);
+  clearTimeout(arrivalTask);
+  deadline=0;
+  clockLabel.hidden=bar.hidden=true;
+  delete quiz.dataset.clock;
+}
+function displayTime(ms,complete=false){
+  const sec=ceil(ms/1000);
+  const two=n=>String(n).padStart(2,'0');
+  const label=two(floor(sec/60))+':'+two(sec%60);
+  if(remaining.textContent!==label)remaining.textContent=label;
+  const phase=complete?'done':sec<=5?'urgent':sec<=10?'low':'normal';
+  if(quiz.dataset.clock!==phase)quiz.dataset.clock=phase;
+  const fraction=(S.still?sec*1000:ms)/(run.seconds*1000);
+  gauge.style.transform='scaleX('+clip(fraction,0,1)+')';
+}
+function timeUp(){
+  form.hidden=hint.hidden=suggest.hidden=true;
+  advance.hidden=false;
+  advance.classList.add('ready');
+  advance.textContent=run.round===run.total?'Finish dive':'Go deeper';
+  note(run.answers.length?'Time’s up! You keep your points.':'Time’s up! No points this round.','timeout');
+  if(!menu&&!document.hidden)advance.focus({preventScroll:true});
+}
+function tickClock(){
+  clearTimeout(countdownTask);
+  if(!deadline||!run||!S.playing)return;
+  // Use an absolute deadline, even if background tabs throttle timers.
+  const ms=max(0,deadline-Date.now());
+  displayTime(ms);
+  if(!ms){
+    // Let an answer already in flight be decided by the server.
+    if(!busy)timeUp();
+    return;
+  }
+  countdownTask=setTimeout(tickClock,S.still?(ms%1000||1000):min(80,ms));
+}
+function syncClock(latency){
+  clearTimeout(countdownTask);
+  if(!run.seconds){clearClock();return}
+  clockLabel.hidden=bar.hidden=false;
+  if(run.answers.length===2){
+    deadline=0;
+    displayTime(run.remainingMs,true);
+    return;
+  }
+  const estimate=Date.now()+max(0,run.remainingMs-latency);
+  deadline=deadline?min(deadline,estimate):estimate;
+  tickClock();
+}
+function armZone(){
+  clearTimeout(arrivalTask);
+  if(!S.playing||!run?.waiting||menu||document.hidden)return;
+  const wait=S.still?0:max(0,begin+travelTime-performance.now());
+  arrivalTask=setTimeout(()=>{
+    if(!S.playing||!run?.waiting||menu||document.hidden)return;
+    quiz.hidden=false;
+    $('#question').textContent='Preparing your dive…';
+    send('ready');
+  },wait);
+}
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden){if(run?.waiting)armZone();else tickClock()}
+});
 function leaveQuiz(){
+  clearClock();
   quiz.removeAttribute('aria-busy');
   gameEpoch++;
   S.playing=false;quiz.hidden=true;quiz.inert=false;
@@ -682,7 +751,8 @@ function beginGame(){
   $('#question').textContent='Preparing your dive…';
   $('#pair').replaceChildren();note('');
   form.hidden=advance.hidden=hint.hidden=suggest.hidden=true;
-  revealQuiz();send('start');
+  if(S.seconds)quiz.hidden=true;else revealQuiz();
+  send('start');
 }
 // BEGIN HOSTED TRANSPORT
 const offline=false;
@@ -697,40 +767,62 @@ async function requestMove(action,payload,signal){
 // END HOSTED TRANSPORT
 async function send(action){
   if(busy||!S.playing)return;
+  if((action==='hint'||action==='answer')&&deadline&&Date.now()>=deadline){tickClock();return}
   busy=true;
   const epoch=gameEpoch;
-  const payload=action==='start'?{first:nextTopic}:{id:run.id,revision:run.revision,action,text:action==='answer'?field.value:undefined};
+  const payload=action==='start'?{first:nextTopic,seconds:S.seconds}:{id:run.id,revision:run.revision,action,text:action==='answer'?field.value:undefined};
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);
   quiz.setAttribute('aria-busy','true');
   try{
+    const sentAt=performance.now();
     const data=await requestMove(action,payload,controller.signal);
+    const latency=offline?0:(performance.now()-sentAt)/2;
     if(epoch!==gameEpoch)return;
+    const prior=run;
+    if(!prior||prior.round!==data.round)clearClock();
     run=data;nextTopic=undefined;
     advance.hidden=false;
     if(data.finished){
       recent=data;S.logs[0].score=data.score;
       leaveQuiz();move(-1);show('results');return;
     }
-    if(action==='next'||data.status==='sync'){field.value='';if(S.zone!==data.round-1){move(data.round-1);revealQuiz()}}
+    if(action==='next'||data.status==='sync')field.value='';
+    if(S.zone!==data.round-1)move(data.round-1);
+    if(data.waiting){
+      quiz.hidden=true;
+      form.hidden=advance.hidden=hint.hidden=suggest.hidden=true;
+      $('#round').textContent='WORD DIVE';
+      $('#pair').replaceChildren();note('');
+      armZone();
+      return;
+    }
+    quiz.hidden=false;
+    if(prior?.waiting)revealQuiz(true);
+    else if(action==='next')revealQuiz();
     paintQuiz(data);
+    syncClock(latency);
   }catch(err){
     if(epoch!==gameEpoch)return;
     if(err.status===410)run=null;
-    if(!run){
+    if(!run||run.waiting){
+      clearClock();quiz.hidden=false;
       $('#question').textContent='Dive unavailable';
-      advance.hidden=false;advance.textContent='Start again';
+      advance.hidden=false;advance.textContent=run?'Retry':'Start again';
       form.hidden=hint.hidden=suggest.hidden=true;
     }
     note(err instanceof TypeError || controller.signal.aborted?'Connection lost. Please try again.':err.message);
   }finally{
     clearTimeout(timeout);
-    if(epoch===gameEpoch){busy=false;quiz.removeAttribute('aria-busy')}
+    if(epoch===gameEpoch){
+      busy=false;quiz.removeAttribute('aria-busy');
+      if(deadline&&Date.now()>=deadline)tickClock();
+    }
   }
 }
 form.addEventListener('submit',e=>{e.preventDefault();if(field.value.trim()&&run)send('answer')});
 hint.addEventListener('click',()=>send('hint'));
 suggest.addEventListener('click',()=>{if(run?.suggestion){field.value=run.suggestion;send('answer')}});
-advance.addEventListener('click',()=>{if(!run)beginGame();else send('next')});
+advance.addEventListener('click',()=>{if(!run)beginGame();else send(run.waiting?'ready':'next')});
 function exitTo(z,auto=false){leaveQuiz();move(z,auto)}
 
 const triggers=new Map();
@@ -777,6 +869,8 @@ function closeSheet(restore=true){
  menu='';guideArt=[];veil.hidden=true;quiz.inert=false;controls.inert=false;S.hover='';
  nextChange=performance.now()+8200;last=0;
  if(restore)triggers.get(returnKey)?.focus({preventScroll:true});
+ if(run?.waiting)armZone();
+ else if(deadline)tickClock();
  requestDraw()
 }
 function show(key,focus=''){
@@ -790,7 +884,7 @@ function show(key,focus=''){
  const grid=els=>'<div class="tiles">'+els.join('')+'</div>';
  if(key==='results'){
    title=recent.score+' points';
-   body=recent.history.map((item,i)=>'<div class="recap"><strong>0'+(i+1)+' · '+item.question+'</strong>'+(item.answers.map(v=>v.name+' +'+v.points).join(' · ')||'Skipped')+(item.answers.length<2?'<small>Another answer · '+item.example+'</small>':'')+'</div>').join('');
+   body=recent.history.map((item,i)=>'<div class="recap"><strong>0'+(i+1)+' · '+item.question+'</strong>'+(item.answers.map(v=>v.name+' +'+v.points).join(' · ')||(item.timedOut?'No answer':'Skipped'))+(item.timedOut?' · Time’s up':'')+(item.answers.length<2?'<small>Another answer · '+item.example+'</small>':'')+'</div>').join('');
    body+=row('start','Play again')+row('close','Back to surface')
  }else if(key==='menu'){
    let labels=[S.zone===-1?'start':'surface','float','guide','zones','log','style','tune','help'];
@@ -800,13 +894,17 @@ function show(key,focus=''){
    for(const [k,text] of [['sound','Sound'],['still','Reduce motion'],['scan','CRT scanlines']]){
     body+=row('switch-'+k,text,'<em>'+(S[k]?'ON':'OFF')+'</em>',S[k])
    }
+   body+='<p class="eyebrow">'+(S.playing?'Zone timer · next dive':'Zone timer')+'</p>'+
+     '<div class="timing" role="group" aria-label="Zone timer">'+[15,30,60,0].map(n=>
+       '<button data-action="seconds'+n+'" aria-pressed="'+(S.seconds===n)+'">'+(n?n+'s':'Off')+'</button>'
+     ).join('')+'</div>';
    body+=row('style','Sky and flag colors')
  }else if(key==='style'){
    title='Appearance';
    body='<p>Sky</p>'+['Daylight','Sunset','Moonlight'].map((a,i)=>row('sky'+i,a,'<i class="swatch" style="background:'+palettes[i][0]+'"></i>',S.theme===i)).join('');
    body+='<p>Research boat flag</p>'+grid(colors.map((c,i)=>'<button data-action="flag'+i+'" aria-pressed="'+(i===S.flag)+'"><i class="swatch" style="background:'+c+'"></i>'+['Coral','Gold','Mint','Lilac'][i]+'</button>'))
  }else if(key==='help'){
-   body='<p>Find two different answers in each of five ocean zones. Type a name or word and press Enter. There is no timer.</p><p>Answers earn 10, 15 or 25 points. Find a pair without a hint for 10 extra points. Keep one answer or skip whenever you like.</p><p>Spelling suggestions need your confirmation. Free Dive is a separate, unscored tour.</p>'+row(S.playing?'close':'start',S.playing?'Resume':'Start diving')
+   body='<p>Find two different answers in each of five ocean zones. Type a name or word and press Enter. Set a limit per zone in Settings before a dive, or choose Off. The clock starts when the question appears and keeps running in menus. Find both answers to stop it. When time runs out you keep your points.</p><p>Answers earn 10, 15 or 25 points. Find a pair without a hint for 10 extra points. Keep one answer or skip whenever you like.</p><p>Spelling suggestions need your confirmation. Free Dive is a separate, unscored tour.</p>'+row(S.playing?'close':'start',S.playing?'Resume':'Start diving')
  }else if(key==='privacy'){
    body=offline?'<p>This copy runs entirely in your browser. Your answers stay on this device. Closing or reloading the tab clears your game.</p>'+row('tune','Display settings'):'<p>Your browser keeps your log and settings while the page is open. Answers go to this game server for a local list check.</p><p>Accepted entries and scores stay in server memory for up to 31 minutes after your last move. No AI or analytics service receives guesses.</p>'+row('tune','Display settings')
  }else if(key==='zones'){
@@ -833,6 +931,9 @@ function show(key,focus=''){
 function act(key){
  if(!key)return;
  if(key==='audio'){S.sound=!S.sound;blip();requestDraw();return}
+ if(key.startsWith('seconds')){
+   S.seconds=Number(key.slice(7));blip();show('tune',key);return
+ }
  if(key.startsWith('switch-')){
    let k=key.slice(7);S[k]=!S[k];$('.lines').hidden=!S.scan;blip();show('tune',key);return
  }

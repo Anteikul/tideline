@@ -75,3 +75,74 @@ test('optional reviewer gets no known answer and can only suggest known entries'
   assert.equal((await play(db,known,'answer','bogus')).status,'unknown');
   assert.equal((await resolveAnswer(arch,'other',()=>{throw Error('offline')})).status,'unknown');
 });
+
+
+test('only arrival reveals the question, retries cannot restart a clock',async()=>{
+  let now=0;
+  const db=createGameStore({clock:()=>now});
+  for(const limit of [-1,1,'30',null,Infinity])assert.throws(()=>db.start('architects',limit),{code:400});
+  const pending=db.start('architects',30);
+  assert.equal(pending.question,undefined);
+  await assert.rejects(play(db,pending,'answer','davinci'),{code:409});
+  await assert.rejects(play(db,pending,'hint'),{code:409});
+  now=32000;
+  const open=await play(db,pending,'ready');
+  assert.match(open.question,/architect/);
+  assert.equal(open.remainingMs,30000);
+  now+=4200;
+  const stale=await play(db,pending,'ready');
+  assert.equal(stale.status,'sync');
+  assert.equal(stale.remainingMs,25800);
+  await assert.rejects(play(db,open,'ready'),{code:409});
+  const hint=await play(db,open,'hint');
+  assert.equal(hint.remainingMs,25800);
+  now+=25800;
+  const late=await db.play({...hint,action:'answer',text:'davinci',remainingMs:123456,seconds:0,deadline:999999});
+  assert.equal(late.remainingMs,0);
+  assert.equal(late.status,'timeout');
+  assert.equal(late.score,0);
+  assert.equal((await play(db,hint,'hint')).status,'timeout');
+});
+
+test('expired zones bank one answer and completed pairs stop the clock',async()=>{
+  let now=0;
+  const db=createGameStore({clock:()=>now});
+  const first=await play(db,db.start('architects',15),'ready');
+  const second=await play(db,db.start('architects',15),'ready');
+  now=8900;
+  const one=await play(db,first,'answer','Gaudí');
+  const half=await play(db,second,'answer','Wright');
+  assert.equal(one.remainingMs,6100);
+  now=14999;
+  const pair=await play(db,half,'answer','Gaudí');
+  assert.equal(pair.remainingMs,1);
+  assert.equal(pair.score,30);
+  now=16000;
+  assert.equal((await play(db,one,'answer','Wright')).status,'timeout');
+  const result=await play(db,one,'next');
+  assert.equal(result.score,10);
+  assert.equal(result.history[0].timedOut,true);
+  assert.equal(result.history[0].answers.length,1);
+  assert.equal(result.waiting,true);
+  assert.equal((await play(db,result,'ready')).remainingMs,15000);
+  const completed=await play(db,pair,'next');
+  assert.equal(completed.history[0].timedOut,false);
+  assert.equal(completed.score,30);
+});
+
+test('all five zones can time out and untimed dives are independent',async()=>{
+  let now=0;
+  const db=createGameStore({clock:()=>now});
+  const practice=db.start('architects',0);
+  let s=db.start('architects',60);
+  for(let i=0;i<5;i++){
+    s=await play(db,s,'ready');
+    assert.equal(s.remainingMs,60000);
+    now+=60001;
+    s=await play(db,s,'next');
+  }
+  assert.equal(s.finished,true);
+  assert.equal(s.remainingMs,null);
+  assert.ok(s.history.every(item=>item.timedOut));
+  assert.equal((await play(db,practice,'answer','davinci')).score,10);
+});
