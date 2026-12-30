@@ -157,6 +157,41 @@ test('a last-millisecond answer freezes the clock, subsequent timeouts keep dept
   assert.equal(s.remainingMs,null);
 });
 
+test('a blank first question still allows a catch on the next one',async()=>{
+  let now=0;
+  const db=createGameStore({clock:()=>now});
+  const first=await open(db);
+  now=15000;
+  const waiting=await play(db,first,'next');
+  assert.equal(waiting.depth,0);
+  assert.equal(waiting.history[0].timedOut,true);
+  assert.equal(waiting.history[0].answer,null);
+  now+=20000;
+  const second=await play(db,waiting,'ready');
+  assert.equal(second.round,2);
+  assert.equal(second.remainingMs,15000);
+  const topic=catalog.find(t=>t.question===second.question);
+  const caught=await play(db,second,'answer',topic.answers[0].name);
+  assert.equal(caught.depth,200);
+});
+
+test('five unanswered questions finish a dive at zero metres',async()=>{
+  let now=0;
+  const db=createGameStore({clock:()=>now});
+  let s=db.start();
+  for(let i=1;i<=5;i++){
+    s=await play(db,s,'ready');
+    assert.equal(s.round,i);
+    assert.equal(s.remainingMs,15000);
+    now+=15000;
+    s=await play(db,s,'next');
+    assert.equal(s.history.length,i);
+    assert.equal(s.finished,i===5);
+  }
+  assert.equal(s.depth,0);
+  assert.ok(s.history.every(entry=>entry.timedOut&&entry.answer===null));
+});
+
 test('concurrent submissions award a single descent',async()=>{
   const db=createGameStore();
   const first=await open(db);

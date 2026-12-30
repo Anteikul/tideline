@@ -6,9 +6,9 @@ Cast a line from a fishing boat and see how deep you can go in five questions. E
 
 ## How to play
 
-You have **15 seconds** per question. The clock starts after the cast or descent and keeps running in menus. Enter one answer. A wrong guess lets you try again until time runs out. You can advance only after an accepted answer or when time runs out. A timeout leaves the lure in place.
+You have **15 seconds** per question. The clock starts after the cast or descent and keeps running in menus. Enter one answer. A wrong guess lets you try again until time runs out. If time runs out, the lure stays at its current depth. The game briefly marks the missed question and automatically opens the next question or the final results.
 
-During a descent, the colored lines pass the lure at distances set by the answer bank. The arrow on the right tracks the lure through five zones. Each square at the top takes the color of the answer or shows a cross for a timeout. The next question opens automatically after a catch.
+During a descent, the colored lines pass the lure at distances set by the answer bank. The arrow on the right tracks the lure through five zones. Each square at the top takes the color of the answer or shows a cross for a timeout. The next question opens automatically after a catch. Each new question gets the full 15 seconds.
 
 The sound control mutes the cast, splash, reel, bubbles, clock and answer effects together. The browser generates them locally using Web Audio.
 

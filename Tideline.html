@@ -1043,9 +1043,11 @@ let run=null, busy=false, gameEpoch=0, nextTopic='architects', recent=null;
 const clockLabel=$('#clock'),remaining=$('#remaining'),bar=$('#timebar'),gauge=$('#timebar div');
 const landed=$('#catch');
 let countdownTask=0,arrivalTask=0,deadline=0;
+let serverEnd=0,timeoutAdvanceAt=0;
 function clearClock(){
   clearTimeout(countdownTask);clearTimeout(arrivalTask);
-  deadline=0;clockLabel.hidden=bar.hidden=true;
+  deadline=serverEnd=timeoutAdvanceAt=0;
+  clockLabel.hidden=bar.hidden=true;
   delete quiz.dataset.clock;
 }
 function displayTime(ms,complete=false){
@@ -1075,9 +1077,9 @@ function timeUp(){
   deadline=0;
   S.marks[run.round-1]=miss;
   outcome('Time’s up','',miss);effect('timeout');
-  setAdvance(run.round===run.total?'Finish':'Next');
-  if(!menu&&!document.hidden)advance.focus({preventScroll:true});
-  requestDraw();
+  // Briefly show the miss without letting a latency estimate trigger an early next.
+  timeoutAdvanceAt=max(performance.now()+1100,serverEnd);
+  requestDraw();onArrival();
 }
 function tickClock(){
   clearTimeout(countdownTask);
@@ -1098,21 +1100,26 @@ function syncClock(latency){
     displayTime(run.remainingMs,true);
     return;
   }
+  serverEnd=performance.now()+run.remainingMs;
   const estimate=Date.now()+max(0,run.remainingMs-latency);
   deadline=deadline?min(deadline,estimate):estimate;
   tickClock();
 }
-// Finish the current cast or drop before asking for the next prompt. Never
-// silently start a question in the background or under an open dialog.
+// Wait for the cast, descent or timeout feedback. Never start the next
+// question while the tab is hidden or a dialog is open.
 function onArrival(){
   clearTimeout(arrivalTask);
-  if(!S.playing||!run||menu||document.hidden||(!run.waiting&&!run.answer))return;
-  const delay=run.answer?(S.still?1450:travelTime+140):S.still?0:travelTime;
+  if(!S.playing||!run||menu||document.hidden)return;
+  const action=run.waiting?'ready':'next';
+  let at;
+  if(run.waiting)at=begin+(S.still?0:travelTime);
+  else if(run.answer)at=begin+(S.still?1450:travelTime+140);
+  else if(timeoutAdvanceAt)at=timeoutAdvanceAt;
+  else return;
   arrivalTask=setTimeout(()=>{
     if(!S.playing||!run||menu||document.hidden)return;
-    if(run.answer)send('next');
-    else if(run.waiting)send('ready');
-  },max(0,begin+delay-performance.now()));
+    send(action);
+  },max(0,ceil(at-performance.now())));
 }
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden)silence();
