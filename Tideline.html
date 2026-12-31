@@ -51,7 +51,7 @@ body{min-width:300px}
 #tideline-atlas .recap b{font-size:14px;margin-left:auto;white-space:nowrap;color:var(--tone)}
 @container(max-width:400px){#tideline-atlas .panel{padding:18px}#tideline-atlas .tiles button{font-size:12px}#tideline-atlas .panel h2{font-size:23px}}
 
-#tideline-atlas .quiz{position:absolute;z-index:2;bottom:clamp(19px,6%,74px);width:min(540px,calc(100% - 34px));left:50%;transform:translateX(-50%);background:#101d33;box-shadow:0 0 0 3px #020711,0 0 0 6px #80e5ff,0 9px 0 5px #14223a,0 4px 38px #03102c8c;padding:22px 24px;font-family:'Courier New',monospace}
+#tideline-atlas .quiz{position:absolute;z-index:2;bottom:clamp(19px,6%,74px);width:min(540px,calc(100% - 34px));left:50%;transform:translateX(-50%);background:#101d33;box-shadow:0 0 0 3px #020711,0 0 0 6px var(--flag),0 9px 0 5px #14223a,0 4px 38px #03102c8c;padding:22px 24px;font-family:'Courier New',monospace}
 #tideline-atlas .readout{display:flex;align-items:center;gap:12px;margin:16px 0 0;min-height:18px}
 #tideline-atlas .quiz{--time-color:#80e5ff}
 #tideline-atlas .quiz[data-clock=low]{--time-color:#ffcf74}
@@ -68,8 +68,9 @@ body{min-width:300px}
 #tideline-atlas .quiz button{font-weight:bold;min-width:36px;min-height:38px;padding:6px;color:#accbe7;font-size:15px;display:inline-grid;place-items:center}
 #tideline-atlas .quiz button:hover{color:#ff90b4}
 #tideline-atlas .quiz .send,#tideline-atlas #advance{background:#80e5ff;color:#071425;padding:10px 16px;box-shadow:inset 0 -4px #51afcc}
-#tideline-atlas .quiz .send:hover,#tideline-atlas #advance:hover{background:#ff89ad;box-shadow:inset 0 -4px #db5a8b;color:#061227}
-#tideline-atlas #timeout{min-height:48px;display:flex;align-items:center;background:#0b162b;border-left:3px solid #ff755f;padding:10px 12px;color:#ecf6ff;font-size:16px;line-height:1.3}
+#tideline-atlas .quiz .send{background:var(--flag);box-shadow:inset 0 -4px #07142544}
+#tideline-atlas .quiz .send:hover{filter:brightness(1.12);color:#071425}
+#tideline-atlas #advance:hover{background:#ff89ad;box-shadow:inset 0 -4px #db5a8b;color:#061227}
 #tideline-atlas #catch{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;top:0;left:0}
 #tideline-atlas #message{margin:10px 0 0;color:#a7dafa;font-size:14px}
 #tideline-atlas #message:empty,#tideline-atlas .readout:not(:has(> :not([hidden]))){display:none}
@@ -81,7 +82,6 @@ body{min-width:300px}
  #tideline-atlas .quiz .send{padding:7px 12px}
  #tideline-atlas .readout{gap:9px;margin-top:12px}
  #tideline-atlas .quiz h1{font-size:20px;margin:0 0 12px}
- #tideline-atlas #timeout{font-size:14px;padding:8px}
 }
 
 </style>
@@ -100,7 +100,6 @@ body{min-width:300px}
    <svg viewBox="0 0 22 18" width="22" height="18" aria-hidden="true" fill="currentColor"><path d="M19 1h3v10H6l4 4-2 2-8-7 8-8 2 2-4 4h13z"/></svg>
   </button>
  </form>
- <div id="timeout" hidden aria-live="polite">Time’s up</div>
  <div class="readout">
    <span id="clock" role="timer" aria-label="Time left" hidden>
      <svg aria-hidden="true" viewBox="0 0 14 16" fill="currentColor" shape-rendering="crispEdges">
@@ -125,7 +124,7 @@ const glyph={
 A:[14,17,17,31,17,17,17],B:[30,17,17,30,17,17,30],C:[15,16,16,16,16,16,15],D:[30,17,17,17,17,17,30],E:[31,16,16,30,16,16,31],F:[31,16,16,30,16,16,16],G:[14,17,16,23,17,17,15],H:[17,17,17,31,17,17,17],I:[31,4,4,4,4,4,31],J:[7,2,2,2,2,18,12],K:[17,18,20,24,20,18,17],L:[16,16,16,16,16,16,31],M:[17,27,21,21,17,17,17],N:[17,25,25,21,19,19,17],O:[14,17,17,17,17,17,14],P:[30,17,17,30,16,16,16],Q:[14,17,17,17,21,18,13],R:[30,17,17,30,20,18,17],S:[15,16,16,14,1,1,30],T:[31,4,4,4,4,4,4],U:[17,17,17,17,17,17,14],V:[17,17,17,17,17,10,4],W:[17,17,17,21,21,27,17],X:[17,17,10,4,10,17,17],Y:[17,17,10,4,4,4,4],Z:[31,1,2,4,8,16,31],
 a:[0,0,14,1,15,17,15],b:[16,16,22,25,17,17,30],c:[0,0,15,16,16,16,15],d:[1,1,13,19,17,17,15],e:[0,0,14,17,31,16,15],f:[6,9,8,30,8,8,8],g:[0,0,15,17,17,15,1,14],h:[16,16,22,25,17,17,17],i:[4,0,12,4,4,4,14],j:[2,0,6,2,2,2,18,12],k:[16,16,18,20,24,20,18],l:[12,4,4,4,4,4,14],m:[0,0,26,21,21,17,17],n:[0,0,22,25,17,17,17],o:[0,0,14,17,17,17,14],p:[0,0,30,17,17,30,16,16],q:[0,0,15,17,17,15,1,1],r:[0,0,22,25,16,16,16],s:[0,0,15,16,14,1,30],t:[0,8,30,8,8,9,6],u:[0,0,17,17,17,19,13],v:[0,0,17,17,17,10,4],w:[0,0,17,17,21,21,10],x:[0,0,17,10,4,10,17],y:[0,0,17,17,17,15,1,14],z:[0,0,31,2,4,8,31],
 0:[14,17,19,21,25,17,14],1:[4,12,4,4,4,4,14],2:[14,17,1,2,4,8,31],3:[30,1,1,14,1,1,30],4:[2,6,10,18,31,2,2],5:[31,16,16,30,1,1,30],6:[14,16,16,30,17,17,14],7:[31,1,2,4,8,8,8],8:[14,17,17,14,17,17,14],9:[14,17,17,15,1,1,14],
-'·':[0,0,0,4,0,0,0],'.':[0,0,0,0,0,0,4],',':[0,0,0,0,0,0,4,8],':':[0,4,4,0,4,4,0],'#':[10,10,31,10,31,10,10],'-':[0,0,0,31],'+':[0,4,4,31,4,4],'?':[14,17,1,2,4,0,4],'∞':[0,0,10,21,21,10],'/':[1,1,2,4,8,16,16],'⟲':[0,14,17,16,21,9,6],'!':[4,4,4,4,4,0,4],'▸':[0,8,12,14,12,8]
+'’':[6,6,4,8],'·':[0,0,0,4,0,0,0],'.':[0,0,0,0,0,0,4],',':[0,0,0,0,0,0,4,8],':':[0,4,4,0,4,4,0],'#':[10,10,31,10,31,10,10],'-':[0,0,0,31],'+':[0,4,4,31,4,4],'?':[14,17,1,2,4,0,4],'∞':[0,0,10,21,21,10],'/':[1,1,2,4,8,16,16],'⟲':[0,14,17,16,21,9,6],'!':[4,4,4,4,4,0,4],'▸':[0,8,12,14,12,8]
 };
 const {round:r,floor,ceil,sin,cos,min,max,sqrt,abs,pow}=Math;
 const clip=(v,l,h)=>max(l,min(h,v));
@@ -189,7 +188,12 @@ function zonePosition(m){
 }
 const dropDuration=metres=>1700+metres*1.04;
 const revealDuration=2000;
-function catchOpacity(ms,still){
+function roundResult(answer,levels){
+  if(!answer)return {title:'Time’s up',tone:miss,metres:0};
+  const {name,tier,metres}=answer;
+  return {title:levels[tier].name,name,tier,tone:tones[tier],metres};
+}
+function resultOpacity(ms,still){
   if(ms==null)return 0;
   if(still)return 1;
   return smooth(ms/220)*smooth((revealDuration-ms)/230);
@@ -343,7 +347,7 @@ function scene(W,H,time,s,fill,g){
  const {waterline:y0,scroll,at:waterY}=waterView(s,H,horizon);
  const drop=s.drop,u=s.progress;
  const reveal=drop&&!s.still?smooth(u/.075)*(1-smooth((u-.73)/.09)):0;
- const result=catchOpacity(drop?.elapsed,s.still);
+ const result=resultOpacity(s.result?.elapsed,s.still);
  const caught=drop&&s.metres>=drop.to;
  function box(x,y,w,h,c){fill(r(x),r(y),r(x+w)-r(x),r(y+h)-r(y),c)}
  const heat=key=>s.warmth?.[key]??(hover===key?1:0);
@@ -371,15 +375,14 @@ function scene(W,H,time,s,fill,g){
     }
    }
  }
- // The reveal sits just below the settled hook, in the same scene as the catch.
- function showCatch(){
-   const {tier,name,levels,elapsed}=drop;
-   const rank=levels[tier].name.toUpperCase(),tone=tones[tier];
-   const gain='+'+format(levels[tier].metres);
+ // Both catches and missed questions appear below the lure.
+ function showResult(){
+   const {title,tier=0,name,tone,metres,elapsed}=s.result;
+   const rank=title.toUpperCase(),gain='+'+format(metres);
    const cx=r(W/2),cy=r(H*.505);
    const size=min(49,floor(H/17),floor((W-76)/rank.length));
    const step=size*.99,span=step*rank.length/2;
-   const nameY=cy+size*.87+19,metresY=nameY+clip(size,37,48);
+   const nameY=cy+size*.87+19,metresY=nameY+(name?clip(size,37,48):0);
    const beat=(delay,length)=>s.still?1:smooth((elapsed-delay)/length);
    const rise=beat(0,260);
    const shine=1-beat(140,310);
@@ -410,7 +413,7 @@ function scene(W,H,time,s,fill,g){
      }
    });
    // Use a system font for names so all accents in the answer bank survive.
-   const showName=beat(110,220);
+   const showName=name?beat(110,220):0;
    layer(showName,(1-showName)*10,()=>{
      const font=clip(r(size*.58),18,27);
      g.save();
@@ -811,8 +814,8 @@ function scene(W,H,time,s,fill,g){
    if(result)layer(result,0,()=>{
      box(0,0,W,H,'#020a1a99');
      const bloom=g.createRadialGradient(W/2,H*.36,0,W/2,H*.36,min(W*.66,H*.49));
-     bloom.addColorStop(0,alpha(tones[drop.tier],.16));
-     bloom.addColorStop(1,alpha(tones[drop.tier],0));
+     bloom.addColorStop(0,alpha(s.result.tone,.16));
+     bloom.addColorStop(1,alpha(s.result.tone,0));
      g.save();g.fillStyle=bloom;g.fillRect(0,0,W,H);g.restore()
    });
    const aim=W*.5+sin(t*.93)*min(10,W*.014);
@@ -864,7 +867,7 @@ function scene(W,H,time,s,fill,g){
    lure(-3,-.6,6,1.6,'#fff1c8');lure(-2,-2,1,1,'#ffffff');
    lure(0,4,1,4,'#ffca65');lure(1,8,3,1,'#ffe491');lure(4,5,1,3,'#ffe491');lure(3,6,1,1,'#ffe491');
    lure(3,4,2,2,'#ff927a');lure(4,4,2,1,'#ffd3ab');
-   if(result)layer(result,0,showCatch);
+   if(result)layer(result,0,showResult);
    if(reveal)for(let j=0;j<9;j++){
       const q=wrap(u*2+j*.144,1);
       const bx=cx+(j%2?1:-1)*k*(3+q*7+sin(t*5+j));
@@ -968,7 +971,7 @@ function scene(W,H,time,s,fill,g){
      const digits=mob?11.8:15.2;
      const bx=pad+1,by=mob?69:82;
      box(bx,by,meters.length*digits+18,35,'#08172cdd');
-     box(bx,by,3,35,caught?tones[drop.tier]:ice);
+     box(bx,by,3,35,colors[flag]);
      text(meters,bx+11,by+18,mob?14:18,digits,white,'left');
      // Keep the side gauge clear of the centered title on narrow screens.
      layer(1-result*(W<760?1:.57),0,()=>{
@@ -1029,7 +1032,7 @@ function scene(W,H,time,s,fill,g){
 const root=document.getElementById('tideline-atlas');
 const $=q=>root.querySelector(q);
 const screen=$('.ocean'),ctx=screen.getContext('2d',{alpha:false}),controls=$('.controls'),veil=$('.veil'),sheet=$('.panel');
-const S={warmth:{},best:readBest(),marks:[],round:1,metres:0,target:0,cast:0,drop:null,zone:-1,depth:0,flag:0,theme:0,hover:'',sound:true,still:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false,scan:true,auto:false,count:0,logs:[]};
+const S={warmth:{},best:readBest(),marks:[],round:1,metres:0,target:0,cast:0,drop:null,result:null,zone:-1,depth:0,flag:0,theme:0,hover:'',sound:true,still:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false,scan:true,auto:false,count:0,logs:[]};
 let timer=0,w=0,h=0,focusTarget='',last=0,begin=0,oldDepth=0,travelTime=0,nextChange=0,menu='',returnKey='',audioContext,frameId=0,clock=0,active=true;
 // Short synthesized effects. Track the sources so mute also cancels delayed splashes.
 const voices=new Set();
@@ -1112,6 +1115,11 @@ function effect(event,tier=0){
 }
 const moveLabel=key=>({start:'Start diving',float:'Free dive',guide:'Field guide',zones:'Ocean zones',log:'Logbook',style:'Colors',tune:'Settings',help:'How to play',exit:'End dive',privacy:'Privacy',menu:'Menu'})[key]||key;
 const quiz=$('.quiz'),field=$('#guess'),form=$('#guessForm'),advance=$('#advance'),message=$('#message');
+function setFlag(index){
+  S.flag=index;
+  quiz.style.setProperty('--flag',colors[index]);
+}
+setFlag(S.flag);
 let guideArt=[],lastArt=0;
 function appear(el,frames,duration,delay=0){
   if(S.still||!el?.animate)return;
@@ -1132,12 +1140,13 @@ if(window.ResizeObserver)new ResizeObserver(measureQuiz).observe(quiz);
 
 let run=null, busy=false, gameEpoch=0, nextTopic='architects', recent=null;
 const clockLabel=$('#clock'),remaining=$('#remaining'),bar=$('#timebar'),gauge=$('#timebar div');
-const timeoutLabel=$('#timeout'),catchStatus=$('#catch');
+const catchStatus=$('#catch');
 let countdownTask=0,arrivalTask=0,deadline=0;
-let serverEnd=0,timeoutAdvanceAt=0;
+let serverEnd=0;
 function clearClock(){
   clearTimeout(countdownTask);clearTimeout(arrivalTask);
-  deadline=serverEnd=timeoutAdvanceAt=0;
+  deadline=serverEnd=0;
+  S.result=null;
   catchStatus.textContent='';
   clockLabel.hidden=bar.hidden=true;
   delete quiz.dataset.clock;
@@ -1160,11 +1169,10 @@ function setAdvance(label){
 function timeUp(){
   deadline=0;
   S.marks[run.round-1]=miss;
-  form.hidden=true;timeoutLabel.hidden=false;
-  note('');effect('timeout');
-  // Briefly show the miss without letting a latency estimate trigger an early next.
-  timeoutAdvanceAt=max(performance.now()+1100,serverEnd);
-  requestDraw();onArrival();
+  quiz.hidden=form.hidden=true;
+  note('');
+  S.result=roundResult();
+  requestDraw();
 }
 function tickClock(){
   clearTimeout(countdownTask);
@@ -1192,41 +1200,40 @@ function syncClock(latency){
 }
 // Start the two-second reveal on the first visible frame after the camera settles.
 // The server keeps the next question unopened throughout the reveal.
-function revealCatch(drop,now){
+function revealResult(result,now){
   if(document.hidden||menu)return;
-  if(drop.revealAt==null){
-    drop.revealAt=now;
+  if(result.revealAt==null){
+    result.revealAt=now;
     travelTime=0;
-    const rank=drop.levels[drop.tier].name;
-    catchStatus.textContent=rank+' · '+drop.name+' · +'+format(drop.to-drop.from);
-    screen.setAttribute('aria-label',biomes[S.zone][0]+' · '+format(drop.to));
-    effect('reveal',drop.tier);
+    catchStatus.textContent=[result.title,result.name,'+'+format(result.metres)].filter(Boolean).join(' · ');
+    screen.setAttribute('aria-label',biomes[S.zone][0]+' · '+format(S.metres));
+    effect(result.name?'reveal':'timeout',result.tier);
     onArrival()
   }
-  drop.elapsed=now-drop.revealAt;
+  result.elapsed=now-result.revealAt;
 }
 // Suspend only the intermission while away. Active questions keep their deadline.
 function onArrival(){
   clearTimeout(arrivalTask);
   if(!S.playing||!run)return;
-  const drop=S.drop;
+  const result=S.result;
   if(menu||document.hidden){
-    if(drop?.revealAt!=null)drop.pausedAt??=performance.now();
+    if(result?.revealAt!=null)result.pausedAt??=performance.now();
     return;
   }
   const action=run.waiting?'ready':'next';
   let at;
   if(run.waiting)at=begin+(S.still?0:travelTime);
-  else if(run.answer){
-    if(drop?.revealAt==null)return;
-    if(drop.pausedAt!=null){
-      drop.revealAt+=performance.now()-drop.pausedAt;
-      drop.pausedAt=null;
+  else{
+    if(result?.revealAt==null)return;
+    if(result.pausedAt!=null){
+      result.revealAt+=performance.now()-result.pausedAt;
+      result.pausedAt=null;
     }
-    at=drop.revealAt+revealDuration;
+    at=result.dismissed?performance.now():result.revealAt+revealDuration;
+    // A latency estimate may put the local clock slightly ahead of the server.
+    if(!run.answer)at=max(at,serverEnd);
   }
-  else if(timeoutAdvanceAt)at=timeoutAdvanceAt;
-  else return;
   arrivalTask=setTimeout(()=>{
     if(!S.playing||!run||menu||document.hidden)return;
     send(action);
@@ -1249,14 +1256,15 @@ function note(value,status=''){
   message.dataset.result=status;
 }
 function startDrop(data){
-  const {name,tier,metres}=data.answer;
-  form.hidden=advance.hidden=timeoutLabel.hidden=true;
+  const {tier,metres}=data.answer;
+  form.hidden=advance.hidden=true;
   note('');
   S.logs[0].metres=data.depth;
   S.logs[0].deep=biomeAt(data.depth);
   record(data.depth);
   S.casting=false;S.cast=1;
-  S.drop={name,tier,levels:data.levels,from:data.depth-metres,to:data.depth,crossed:0};
+  S.result=roundResult(data.answer,data.levels);
+  S.drop={tier,levels:data.levels,from:data.depth-metres,to:data.depth,crossed:0};
   S.zone=biomeAt(data.depth);
   oldDepth=S.target;S.target=seaCamera(data.depth);
   begin=performance.now();travelTime=S.still?0:dropDuration(metres);
@@ -1270,7 +1278,6 @@ function paintQuiz(data){
     else onArrival();
     return
   }
-  timeoutLabel.hidden=true;
   form.hidden=false;
   advance.hidden=true;
   note('');
@@ -1289,7 +1296,7 @@ function beginGame(){
   S.count++;S.logs.unshift({id:S.count,deep:0,metres:0});S.logs.length=min(S.logs.length,6);
   S.hover='';focusTarget='';S.quizY=0;S.quizTarget=0;
   screen.setAttribute('aria-label','A fishing boat casts a lure.');
-  form.hidden=advance.hidden=timeoutLabel.hidden=true;
+  form.hidden=advance.hidden=true;
   note('');effect('tap');requestDraw();send('start');
 }
 const offline=true;
@@ -1535,7 +1542,7 @@ async function send(action){
     const data=await requestMove(action,payload,controller.signal);
     const latency=offline?0:(performance.now()-sentAt)/2;
     if(epoch!==gameEpoch)return;
-    const prior=run;
+    const prior=run,dismissed=S.result?.dismissed;
     if(!prior||prior.round!==data.round)clearClock();
     run=data;nextTopic=undefined;
     if(data.finished){
@@ -1547,10 +1554,10 @@ async function send(action){
     if(data.waiting){
       if(prior){
         S.drop=null;S.metres=data.depth;S.depth=S.target;oldDepth=S.target;
-        S.casting=false;S.cast=1;begin=performance.now();travelTime=S.still?0:260;
+        S.casting=false;S.cast=1;begin=performance.now();travelTime=S.still||dismissed?0:260;
       }
       field.value='';quiz.hidden=true;
-      form.hidden=advance.hidden=timeoutLabel.hidden=true;
+      form.hidden=advance.hidden=true;
       note('');requestDraw();onArrival();
       return;
     }
@@ -1569,7 +1576,7 @@ async function send(action){
       clearClock();quiz.hidden=false;
       $('#question').textContent='Dive paused';
       setAdvance(run?'Retry':'Start again');
-      form.hidden=timeoutLabel.hidden=true;
+      form.hidden=true;
     }
     note(err instanceof TypeError || controller.signal.aborted?'Connection lost':err.message,'error');
   }finally{
@@ -1640,7 +1647,7 @@ function show(key,focus=''){
   const entering=key!==menu;
   if(!menu)returnKey=document.activeElement?.dataset.action||key;
  menu=key;controls.inert=true;quiz.inert=true;veil.hidden=false;
- if(S.drop)onArrival();
+ if(S.result)onArrival();
  let title=moveLabel(key),body='';
  const row=(action,label,detail='',active=null)=>'<button class="row" data-action="'+action+'"'+(active===null?'':' aria-pressed="'+active+'"')+'>'+label+(detail?'<b>'+detail+'</b>':'')+'</button>';
  const tile=(key,text,symbol)=>'<button data-action="'+key+'">'+symbol+text+'</button>';
@@ -1718,13 +1725,39 @@ function act(key){
  else if(key==='prev')move(max(-1,S.zone-1));
  else if(/^go[0-4]$/.test(key))exitTo(+key[2]);
  else if(/^sky[0-2]$/.test(key)){S.theme=+key[3];show('style',key)}
- else if(/^flag[0-3]$/.test(key)){S.flag=+key[4];show('style',key)}
+ else if(/^flag[0-3]$/.test(key)){setFlag(+key[4]);show('style',key)}
  else show(key==='tune2'?'tune':key)
 }
 root.addEventListener('click',e=>{
  if(e.target===veil){closeSheet();return}
  const btn=e.target.closest('button');
  if(btn)act(btn.dataset.action)
+});
+// The form loses focus when it disappears. Listen on the document for the
+// next deliberate Enter, while keeping normal form and dialog controls intact.
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.defaultPrevented||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  if(!S.playing||menu||document.hidden)return;
+  if(e.repeat){e.preventDefault();return}
+  if(e.target.closest?.('button'))return;
+  if(!quiz.hidden){
+    if(e.target===field&&!field.value.trim())e.preventDefault();
+    return;
+  }
+  if(S.casting||run?.waiting){
+    e.preventDefault();
+    travelTime=0;
+    S.casting=false;S.cast=1;
+    requestDraw();onArrival();
+  }else if(S.result&&!busy){
+    e.preventDefault();
+    if(S.result.revealAt==null){
+      // Finish the actual drop on the next frame, including its depth and mark.
+      travelTime=0;requestDraw();
+    }else{
+      S.result.dismissed=true;onArrival()
+    }
+  }
 });
 root.addEventListener('keydown',e=>{
  if(e.key==='Escape'){e.preventDefault();if(menu)closeSheet();else if(S.zone>=0)exitTo(-1);return}
@@ -1758,7 +1791,6 @@ function update(now){
    if(f===1){
      if(!S.marks[S.round-1])effect('land',drop.tier);
      S.marks[S.round-1]=tones[drop.tier];
-     if(S.progress===1)revealCatch(drop,now);
    }else if(drop.crossed<drop.tier&&delta>=drop.levels[drop.crossed].metres){
      while(drop.crossed<drop.tier&&delta>=drop.levels[drop.crossed].metres)drop.crossed++;
      effect('cross',drop.crossed-1);
@@ -1768,6 +1800,7 @@ function update(now){
  }else{
    S.depth=camera(oldDepth,S.target,begin,S.still?0:travelTime,now)
  }
+ if(S.result&&(!S.drop||S.progress===1))revealResult(S.result,now);
  // Independent of the refresh rate, so controls feel the same at 60 and 120 Hz.
  if(S.hover)S.warmth[S.hover]??=0;
  for(const key in S.warmth){
