@@ -100,7 +100,7 @@ Kopiere [.env.example](.env.example) nach `.env`. Mit `TIDELINE_PORT` änderst d
 
 Die [nichtkommerzielle Tideline-Lizenz](LICENSE.md) erlaubt dir, das Spiel umzubenennen, den Code beliebig zu ändern, ein eigenes Backend anzubinden und das Spiel zu hosten und weiterzugeben. Behalte bei der Weitergabe den ursprünglichen Urhebervermerk und dieselbe Lizenz bei.
 
-**Das Original und alle abgeleiteten Versionen müssen kostenlos bleiben.** Ein dezenter Button zum **Unterstützen** ist erlaubt. Freiwillige Beiträge dürfen die Kosten für Entwicklung und Betrieb decken. Überschüsse bleiben für künftige Projektkosten reserviert. Gewinne, Werbung, Bezahlschranken und bezahlte Vorteile sind verboten. Wer nichts spendet, erhält dieselben Inhalte und Funktionen in gleicher Qualität. Nur der Spielfortschritt darf Inhalte freischalten, niemals eine Zahlung.
+**Das Original und alle abgeleiteten Versionen müssen kostenlos bleiben.** Ein dezenter Button zum **Unterstützen** ist erlaubt. Freiwillige Spenden gehören dir. Du darfst sie für beliebige Zwecke ausgeben, auch privat. Wer nichts spendet, muss dasselbe Spielerlebnis haben. Bezahlschranken, gekaufte Vorteile, künstliche Einschränkungen als Zahlungsanreiz und Werbeeinnahmen sind verboten. Spielfortschritt darf Inhalte freischalten, Geld niemals.
 
 ## Warum?
 

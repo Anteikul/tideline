@@ -100,7 +100,7 @@ Súbor [.env.example](.env.example) skopíruj do `.env`. Port zmeníš cez `TIDE
 
 Podľa [nekomerčnej licencie Tideline](LICENSE.md) môžeš hru premenovať, ľubovoľne meniť kód, pripojiť vlastný backend, hru prevádzkovať aj zdieľať. Pri šírení zachovaj pôvodný údaj o autorstve a rovnakú licenciu.
 
-**Originál aj každá upravená verzia musia zostať zadarmo.** Môžeš pridať nenápadné tlačidlo **Podporiť**. Dobrovoľné príspevky slúžia na vývoj a prevádzku hry. Prípadný prebytok zostáva na budúce náklady projektu. Na hre nesmieš zarábať ani ju financovať reklamou. Kto neprispeje, má rovnaký obsah, funkcie aj kvalitu hry. Ďalší obsah môže odomknúť postup v hre, nikdy platba.
+**Originál aj každá upravená verzia musia zostať zadarmo.** Môžeš pridať nenápadné tlačidlo **Podporiť**. Dobrovoľné dary sú tvoje a môžeš ich minúť na čokoľvek, pokojne aj na seba. Kto neprispeje, musí mať úplne rovnaký zážitok z hry. Platený prístup, výhody za peniaze, umelé obmedzenia motivujúce k platbe a zárobky z reklám sú zakázané. Obsah môžeš odomykať hraním, nikdy platením.
 
 ## Prečo?
 

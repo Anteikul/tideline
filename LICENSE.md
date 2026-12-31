@@ -21,9 +21,9 @@ They apply whether you distribute copies or host the game for others.
 
 ## Keep the game free
 
-You may not profit from Tideline or use it for commercial advantage or
-financial gain, including in the course of a for-profit business. The only
-exception for receiving money is voluntary support as defined below.
+Except for voluntary support as defined below, you may not profit from
+Tideline or use it for commercial advantage or financial gain, including
+in the course of a for-profit business.
 
 You may not
 
@@ -37,13 +37,21 @@ You may not
 These rules apply to direct and indirect payments, including payments
 collected through another party, a separate app or a custom backend.
 An independently written backend containing no Tideline code may have its
-own license. You may not use it to monetize a game covered by this license.
+own license. Connecting it changes neither the restrictions on paid
+access nor the permission to accept voluntary support.
 
 ## Voluntary support
 
 You may display a non-intrusive "Support" or "Donate" button or link and
-accept voluntary contributions. Players must be able to ignore it and use
-the entire game without paying or dismissing a payment prompt.
+accept genuinely voluntary donations. The recipient may keep the full
+amount and spend it on anything, including personal expenses. This license
+does not require the recipient to cover project costs, reinvest any money
+or account for how donations are spent. Receiving, keeping and using these
+donations does not count as commercial use or prohibited profit under this
+license.
+
+Players must be able to ignore the request and use the entire game without
+paying or dismissing a payment prompt.
 
 - Supporters and other players must have access to the same features,
   content, quality of service and gameplay on the same terms. Payment may
@@ -52,10 +60,8 @@ the entire game without paying or dismissing a payment prompt.
   offer extra questions, retries, shorter waits, priority access or any
   other upgrade in return for money. Game rules and unlocks based on play
   are fine when payment cannot change or bypass them.
-- Use contributions only to cover reasonable costs of developing,
-  maintaining and running the free project. Any surplus must remain
-  reserved for those costs. You may not keep or distribute it as personal
-  or business profit.
+- Calling a payment a "donation" does not make it voluntary if it buys
+  access, removes a restriction or changes the player's experience.
 
 ## Sharing copies and changes
 

@@ -160,7 +160,7 @@ One server process keeps anonymous games in memory. Restarting clears them. Sess
 
 The [Tideline Non-Commercial Software License](LICENSE.md) lets you rename the game, change any part of the code, connect your own backend, host it and share it. Keep the original copyright notice and the same license when distributing copies.
 
-**The original game and every fork must stay free.** You may offer an optional **Support** button to cover development and running costs. Keep any surplus for future project costs. No personal or business profit, ads, paywalls or paid perks. Players who never donate get the same experience. Progress can unlock content. Payment cannot.
+**The original game and every fork must stay free.** An unobtrusive **Support** button is fine. You can keep voluntary donations and spend them on anything, including yourself. Players who give nothing get exactly the same experience. No paywalls, paid perks, artificial limits to encourage payment or advertising revenue. Gameplay can unlock content. Money cannot.
 
 ## Why?
 

@@ -100,7 +100,7 @@ Skopiuj [.env.example](.env.example) do `.env`. Port zmienisz przez `TIDELINE_PO
 
 [Niekomercyjna licencja Tideline](LICENSE.md) pozwala zmienić nazwę gry, dowolnie modyfikować kod, podłączyć własny backend, hostować grę i ją udostępniać. Przy rozpowszechnianiu zachowaj oryginalną informację o prawach autorskich i tę samą licencję.
 
-**Oryginał i każda zmodyfikowana wersja muszą pozostać bezpłatne.** Możesz dodać dyskretny przycisk **Wesprzyj**. Dobrowolne wpłaty mogą pokrywać koszty rozwoju i utrzymania gry. Nadwyżka pozostaje na przyszłe wydatki projektu. Nie wolno czerpać zysków z gry, zarabiać na reklamach ani oferować płatnego dostępu czy korzyści. Osoby, które nic nie wpłacają, mają te same funkcje, treści i jakość gry. Dodatkowe treści można odblokować postępami w grze, nigdy płatnością.
+**Oryginał i każda zmodyfikowana wersja muszą pozostać bezpłatne.** Możesz dodać dyskretny przycisk **Wesprzyj**. Dobrowolne wpłaty należą do Ciebie i możesz je wydać na dowolny cel, również prywatny. Osoby, które nic nie wpłacą, muszą mieć takie same warunki gry. Zabronione są płatny dostęp, przywileje za opłatą, sztuczne ograniczenia zachęcające do płatności i zarabianie na reklamach. Treści można odblokować postępami w grze, nigdy płatnością.
 
 ## Dlaczego?
 
