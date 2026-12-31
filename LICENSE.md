@@ -1,31 +1,47 @@
-# Non-Commercial Software License
+# Tideline Non-Commercial Software License
 
 Copyright (c) 2026 Anteikul. All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to use,
-copy, modify, merge, publish, and distribute copies of the Software, subject
-to the following conditions:
+## What you may do
 
-1. **Non-Commercial Use Only:** You may not use, copy, modify, host, or
-   distribute the Software, or any derivative works thereof, for any commercial
-   purpose, financial gain, or commercial advantage. Commercial purposes
-   include, without limitation, selling the Software, offering it as part of a
-   paid product or hosted service (SaaS), using it in the course of a for-profit
-   business, or monetizing it via advertisements or paid subscriptions.
+You may use, run, host, copy, modify, translate, combine, publish and
+redistribute Tideline free of charge for non-commercial purposes under the
+conditions below. This includes running a free game for friends, a classroom
+or a community, making a fork and connecting your own backend.
 
-2. **Attribution & License Notice:** The above copyright notice and this
-   permission notice shall be included in all copies or substantial portions
-   of the Software.
+"Tideline" covers the code, offline build, artwork, question bank, translations
+and documentation in this repository to the extent that the copyright
+holders can license them. These conditions also apply to modified versions
+and substantial portions of Tideline. Third-party material remains subject
+to its own terms.
 
-3. **No Sublicensing:** You may not sublicense the Software under different
-   terms. Any distributed copies or derivative works must remain subject to
-   this same Non-Commercial Software License.
+## Keep it free
 
-4. **Disclaimer of Warranty & Liability:** THE SOFTWARE IS PROVIDED "AS IS",
-   WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
-   TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-   NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
-   LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
-   CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
-   SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+You may not use Tideline for commercial advantage or financial gain, including
+in the course of a for-profit business. In particular, you may not
+
+- sell, rent or license copies for a fee, even at cost
+- charge for hosting Tideline, access, play, extra rounds, features, content
+  or in-game items
+- bundle Tideline with a paid product, membership, subscription or service
+- monetize it through advertising, sponsorships or required donations.
+
+These limits apply even if payment goes through a separate backend or
+another party. An independently written backend that contains no Tideline
+code may have its own license. Connecting it does not permit you to charge
+for Tideline or a game built with Tideline.
+
+## Sharing copies and changes
+
+Keep this license and the copyright notice with all copies and substantial
+portions you distribute, including offline copies. Distribute modified
+versions of Tideline under these same terms. You may not sublicense Tideline
+under different terms.
+
+## Warranty and liability
+
+TO THE EXTENT PERMITTED BY APPLICABLE LAW, THE SOFTWARE IS PROVIDED "AS IS",
+WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY ARISING OUT OF OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.

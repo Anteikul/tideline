@@ -1,38 +1,48 @@
 <h1 align="center"><img src="public/fish.svg" width="32" height="32" alt=""> Tideline</h1>
 
 <p align="center">
-  <strong>Pět otázek. Na každou 15 sekund. Kam až dostaneš návnadu?</strong><br>
-  Vědomostní hra zdarma. Čím vzácnější odpověď, tím hlubší ponor.
+  <strong>Frontend pro vědomostní hru s vlastním backendem.</strong><br>
+  Ty určuješ otázky, uznávané odpovědi a jejich vzácnost. Tideline se postará o celý ponor.
 </p>
 
 <p align="center">
-  <a href="https://github.com/Anteikul/tideline/archive/refs/heads/main.zip"><strong>Stáhnout hru (ZIP)</strong></a> &nbsp;·&nbsp;
-  <a href="#vlastní-otázky">Vlastní otázky</a> &nbsp;·&nbsp;
+  <a href="#vlastní-backend"><strong>Vlastní backend</strong></a> &nbsp;·&nbsp;
+  <a href="#ukázka-bez-instalace">Vyzkoušet offline</a> &nbsp;·&nbsp;
   <a href="#docker-compose">Docker Compose</a> &nbsp;·&nbsp;
-  <a href="README.md">English</a>
+  <a href="#proč">Proč?</a> &nbsp;·&nbsp;
+  <a href="LICENSE.md">Licence</a>
 </p>
 
-![Tideline za denního světla. Rybářská loď na hladině, atlas a tlačítko Start diving.](docs/screenshots/surface.jpg)
+<p align="center">
+  <a href="README.md" title="English">🇬🇧</a> &nbsp; <a href="README.cs.md" title="Čeština">🇨🇿</a> &nbsp; <a href="README.sk.md" title="Slovenčina">🇸🇰</a> &nbsp; <a href="README.de.md" title="Deutsch">🇩🇪</a> &nbsp; <a href="README.pl.md" title="Polski">🇵🇱</a>
+</p>
 
-## Jo, da Vinci se počítá
+![Tideline za denního světla. Rybářská loď na hladině, atlas a tlačítko pro zahájení ponoru.](docs/screenshots/surface.jpg)
 
-> Nasral jsem se, že mi to nevzalo da Vinciho jako architekta, a proto jsem udělal stejný vizuál pro lidi, aby si mohli udělat svůj vlastní [Krillion](https://krillion.io/), kterej je lepší a kde po nich nikdo nechce prachy za vědomostní hru.
+## Vlastní backend
 
-První otázka po načtení Tideline zní **„Jmenuj známého architekta.“** Takhle v Tideline dopadnou dvě různé odpovědi na stejnou otázku.
+Pro vlastní hru ti stačí **frontend ze složky [public/](public/)**. Obsahuje herní obrazovku, animace, zvuky a atlas. Backend si napíšeš sám. Vybírá otázky, hlídá čas, vyhodnocuje odpovědi a počítá hloubku.
 
-| Leonardo da Vinci · Common · 200 m | Jan Letzel · Mythic · 2 200 m |
-| :---: | :---: |
-| [![Hra uznala da Vinciho. Vedle návnady v hloubce 200 m plave klaun.](docs/screenshots/davinci.jpg)](docs/screenshots/davinci.jpg) | [![Jan Letzel poslal návnadu do zóny Midnight v hloubce 2 200 m.](docs/screenshots/mythic.jpg)](docs/screenshots/mythic.jpg) |
+Na svém webu zpřístupni obsah `public/` v kořeni a na stejné doméně obsluž dvě volání API.
 
-## Hraní bez instalace
+| Požadavek | Co udělá tvůj backend |
+| --- | --- |
+| `POST /api/start` | Založí ponor a vrátí první stav hry. Čas ještě neběží. |
+| `POST /api/play` | Podle akce `ready`, `answer` nebo `next` otevře otázku, vyhodnotí odpověď nebo posune hru dál. Vrátí aktuální stav. |
+
+**Vlastní server bez úprav hry** připojíš přes `TIDELINE_BACKEND_URL` v souboru `.env`. Nastav třeba `TIDELINE_BACKEND_URL=http://quiz:8080/api` a spusť `docker compose up --build --wait`. Adresa musí být dostupná z kontejneru. Prázdná hodnota zapne ukázkový backend v Node.js. Pro samostatný frontend můžeš nastavit `tideline-api` v [index.html](public/index.html). Formát zpráv včetně `locale` a příklad odpovědi najdeš v [návodu k API](docs/backend.md). Pro jiné rozhraní uprav [backend.mjs](public/backend.mjs).
+
+Přibalený [ukázkový server](server.mjs) a **Tideline.html** slouží k vyzkoušení hry. Pro vlastní backend je nepotřebuješ.
+
+## Ukázka bez instalace
 
 1. [Stáhni ZIP](https://github.com/Anteikul/tideline/archive/refs/heads/main.zip) a rozbal ho.
 2. Otevři v prohlížeči **Tideline.html**. Stačí si nechat tenhle jeden soubor.
-3. Klikni na **Start diving**, napiš `da Vinci` a stiskni <kbd>Enter</kbd>.
+3. Vlaječkou vpravo nahoře vyber jazyk. Stiskni <kbd>Enter</kbd> pro zahájení ponoru. Napiš odpověď a znovu stiskni <kbd>Enter</kbd>.
 
-Hra funguje i bez internetu. V offline verzi zůstávají odpovědi na tvém zařízení. Ani k provozu vlastního serveru nepotřebuješ účet ve hře, AI, API klíč nebo databázi. Rozhraní je anglicky, spoustu odpovědí můžeš napsat česky.
+Ukázka funguje bez internetu a odpovědi zůstávají na tvém zařízení. Obě ukázkové verze fungují bez účtu, AI, API klíčů a databáze. Tideline se řídí jazykem prohlížeče a pamatuje si tvou volbu. Všech pět jazyků sdílí databázi odpovědí. Za `Praha`, `Prague`, `Prag` i `Praga` získáš stejnou hloubku.
 
-## Jak hrát
+## Jak se hraje ukázka
 
 Při každém ponoru dostaneš pět různých témat. Na každou otázku stačí jedna správná odpověď. Návnada při sestupu míjí barevné čáry. Šipka vpravo ukazuje, ve které z pěti zón se nacházíš. Políčka nahoře se zbarví podle vzácnosti odpovědí.
 
@@ -42,30 +52,32 @@ Při každém ponoru dostaneš pět různých témat. Na každou otázku stačí
 
 **Enter** odešle odpověď. Při nahození nebo sestupu dokončí animaci, na vyhodnocení tě posune dál. Prázdnou otázku jím nepřeskočíš.
 
-Chybnou odpověď můžeš přepsat, dokud běží čas. Ten se nezastaví ani v menu. Po každé otázce na dvě sekundy uvidíš výsledek. Když nestihneš odpovědět, ukáže se **Time’s up** a **+0 m**. Návnada zůstane na místě. Na další otázku máš opět celých 15 sekund. Po páté uvidíš přehled ponoru.
+Chybnou odpověď můžeš přepsat, dokud běží čas. Ten se nezastaví ani v menu. Po každé otázce na dvě sekundy uvidíš výsledek. Když nestihneš odpovědět, ukáže se **Čas vypršel** a **+0 m**. Návnada zůstane na místě. Na další otázku máš opět celých 15 sekund. Po páté uvidíš přehled ponoru.
 
-| Čas vypršel · pořád 2 200 m | Field Guide · 5 z 10 objevených tvorů |
+| Čas vypršel · pořád 2 200 m | Atlas · 5 z 10 objevených tvorů |
 | :---: | :---: |
 | [![Čas u druhé otázky vypršel. Návnada zůstává v hloubce 2 200 m.](docs/screenshots/timeout.jpg)](docs/screenshots/timeout.jpg) | [![Pět objevených tvorů a pět siluet s hloubkou potřebnou k odemčení.](docs/screenshots/guide.jpg)](docs/screenshots/guide.jpg) |
 
-Tvora v atlasu odemkneš, když se díky odpovědím dostaneš do jeho hloubky. V **Free Dive** a **Ocean Zones** si můžeš moře prohlédnout bez změny sbírky. Pokud máš povolené místní úložiště, prohlížeč si pamatuje nejhlubší ponor. Obnovením stránky se smaže rozehraná hra a deník.
+Tvora v atlasu odemkneš, když se díky odpovědím dostaneš do jeho hloubky. V režimech **Volný ponor** a **Zóny oceánu** si můžeš moře prohlédnout bez změny sbírky. Pokud máš povolené místní úložiště, prohlížeč si pamatuje nejhlubší ponor. Obnovením stránky se smaže rozehraná hra a deník.
 
-Barva vlajky určuje i barvu rámečku otázky, tlačítka pro odeslání a čárky u hloubkoměru. Ikonou reproduktoru vypneš všechny zvuky. V nastavení **Reduce motion** můžeš vypnout animaci sestupu.
+Barva vlajky určuje i barvu rámečku otázky, tlačítka pro odeslání a čárky u hloubkoměru. Ikonou reproduktoru vypneš všechny zvuky. V nastavení **Omezit pohyb** můžeš vypnout animaci sestupu.
 
-## Vlastní otázky
+## Vlastní otázky v ukázce
 
 Udělej si fork repozitáře a otevři [bank.mjs](bank.mjs). Každé téma má vlastní ID, otázku a šest řádků odpovědí. **Vzácnost určuje řádek.** Když třeba přesuneš Evu Jiřičnou ze třetího řádku na pátý, získáš za ni 1 600 metrů místo 700.
 
 | Řádek | Vzácnost | Příklad | Sestup |
 | ---: | --- | --- | ---: |
-| 1 | Common | Leonardo da Vinci | 200 m |
-| 2 | Uncommon | Jan Kaplický | 400 m |
-| 3 | Rare | Eva Jiřičná | 700 m |
-| 4 | Epic | Josef Zítek | 1 100 m |
-| 5 | Legendary | Dušan Jurkovič | 1 600 m |
-| 6 | Mythic | Jan Letzel | 2 200 m |
+| 1 | Běžná | Leonardo da Vinci | 200 m |
+| 2 | Neobvyklá | Jan Kaplický | 400 m |
+| 3 | Vzácná | Eva Jiřičná | 700 m |
+| 4 | Epická | Josef Zítek | 1 100 m |
+| 5 | Legendární | Dušan Jurkovič | 1 600 m |
+| 6 | Mýtická | Jan Letzel | 2 200 m |
 
 Různé odpovědi odděluj znakem `|`, varianty stejné odpovědi lomítkem. Zápis `Leonardo da Vinci/da Vinci|Zaha Hadid/Hadid` tak definuje dva architekty. Hra zobrazí první zápis každého jména. Při hledání ignoruje velikost písmen, mezery, interpunkci a diakritiku. Nech ve hře alespoň pět témat a v každém řádku aspoň jednu odpověď.
+
+Překlady otázek a textů jsou v [locales.mjs](public/locales.mjs). Přeložené odpovědi a jejich další varianty patří do [answers.mjs](answers.mjs). Klíčem je ID tématu a původní název odpovědi.
 
 Po úpravách si vytvoř nový soubor **Tideline.html**. Ve složce projektu s Node.js 22 nebo novějším spusť sestavení a testy.
 
@@ -79,7 +91,7 @@ Kamarádům stačí poslat samotný **Tideline.html**. Pokud hru provozuješ na 
 
 ## Docker Compose
 
-Použij Docker s Compose v2 nebo Docker Desktop. Pokud už máš rozbalený ZIP, stačí ve složce projektu spustit poslední příkaz.
+Ukázkový backend i frontend můžeš spustit společně. Použij Docker s Compose v2 nebo Docker Desktop. Pokud už máš rozbalený ZIP, stačí ve složce projektu spustit poslední příkaz.
 
 ```sh
 git clone https://github.com/Anteikul/tideline.git
@@ -132,3 +144,17 @@ node server.mjs
 Hru otevřeš na [http://127.0.0.1:3187](http://127.0.0.1:3187). Chování serveru a volitelné ověřování odpovědí popisuje [anglický návod](README.md).
 
 </details>
+
+## Licence
+
+Podle [nekomerční licence Tideline](LICENSE.md) můžeš hru zdarma používat, upravovat, hostovat a sdílet se stejnou licencí a uvedením autora. Hra i upravené verze musí zůstat bezplatné. Placený přístup, předplatné, reklamy i zpoplatnění přes vlastní backend jsou zakázané.
+
+## Proč?
+
+> Nasral jsem se, že mi to nevzalo da Vinciho jako architekta, a proto jsem udělal stejný vizuál pro lidi, aby si mohli udělat svůj vlastní [Krillion](https://krillion.io/), kterej je lepší a kde po nich nikdo nechce prachy za vědomostní hru.
+
+Proto se v ukázce jako první ptám na známého architekta. Zkus `da Vinci` a při dalším načtení `Jan Letzel`. Obě odpovědi platí. Jak hluboko tě každá z nich dostane, si ve vlastní verzi určíš sám.
+
+| Leonardo da Vinci · Běžná · 200 m | Jan Letzel · Mýtická · 2 200 m |
+| :---: | :---: |
+| [![Hra uznala da Vinciho. Vedle návnady v hloubce 200 m plave klaun.](docs/screenshots/davinci.jpg)](docs/screenshots/davinci.jpg) | [![Jan Letzel poslal návnadu do zóny Půlnoc v hloubce 2 200 m.](docs/screenshots/mythic.jpg)](docs/screenshots/mythic.jpg) |

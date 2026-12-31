@@ -1,6 +1,8 @@
 services:
   tideline:
     build: .
+    environment:
+      TIDELINE_BACKEND_URL: "${TIDELINE_BACKEND_URL:-}"
     ports:
       - "${BIND_ADDRESS:-127.0.0.1}:${TIDELINE_PORT:-3187}:3187"
     restart: unless-stopped

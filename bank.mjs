@@ -1,5 +1,5 @@
 // Six rarity rows per topic: Common, Uncommon, Rare, Epic, Legendary, Mythic. A slash introduces an alias.
-// Keep entries concise, in English or Czech. Case, punctuation and accents are ignored.
+// Localized spellings live in answers.mjs. Case, punctuation and accents are ignored.
 export const bank = [
   ['architects','Name a famous architect.',
   `Leonardo da Vinci/da Vinci/Leonardo di ser Piero da Vinci|Antoni Gaudí/Gaudi/Antonio Gaudi/Antoni Gaudí i Cornet|Zaha Hadid/Hadid|Frank Lloyd Wright/Wright/Frank L Wright|Michelangelo/Michelangelo Buonarroti

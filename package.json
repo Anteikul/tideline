@@ -2,8 +2,9 @@
   "name": "tideline-word-dive",
   "version": "1.0.0",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE.md",
   "type": "module",
-  "description": "A self-hosted pixel-art word game with a local answer catalog.",
+  "description": "A multilingual pixel-art trivia frontend with an optional Node.js game server.",
   "engines": {
     "node": ">=22"
   },

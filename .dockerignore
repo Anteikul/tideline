@@ -3,6 +3,8 @@
 !server.mjs
 !game.mjs
 !bank.mjs
+!answers.mjs
+!LICENSE.md
 !public/
 !public/**
 !tests/

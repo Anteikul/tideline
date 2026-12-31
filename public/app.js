@@ -1,5 +1,22 @@
+import { locales } from './locales.mjs';
+import { requestMove } from './backend.mjs';
+
 (()=>{
 'use strict';
+const offline=false;
+const languageKey='tideline.locale';
+function detectLanguage(){
+  try{
+    const saved=localStorage.getItem(languageKey);
+    if(Object.hasOwn(locales,saved))return saved;
+  }catch{}
+  for(const name of navigator.languages || [navigator.language]){
+    const code=name?.split('-')[0].toLowerCase();
+    if(Object.hasOwn(locales,code))return code;
+  }
+  return 'en';
+}
+let language=detectLanguage(),ui=locales[language];
 
 const glyph={
 A:[14,17,17,31,17,17,17],B:[30,17,17,30,17,17,30],C:[15,16,16,16,16,16,15],D:[30,17,17,17,17,17,30],E:[31,16,16,30,16,16,31],F:[31,16,16,30,16,16,16],G:[14,17,16,23,17,17,15],H:[17,17,17,31,17,17,17],I:[31,4,4,4,4,4,31],J:[7,2,2,2,2,18,12],K:[17,18,20,24,20,18,17],L:[16,16,16,16,16,16,31],M:[17,27,21,21,17,17,17],N:[17,25,25,21,19,19,17],O:[14,17,17,17,17,17,14],P:[30,17,17,30,16,16,16],Q:[14,17,17,17,21,18,13],R:[30,17,17,30,20,18,17],S:[15,16,16,14,1,1,30],T:[31,4,4,4,4,4,4],U:[17,17,17,17,17,17,14],V:[17,17,17,17,17,10,4],W:[17,17,17,21,21,27,17],X:[17,17,10,4,10,17,17],Y:[17,17,10,4,4,4,4],Z:[31,1,2,4,8,16,31],
@@ -7,6 +24,23 @@ a:[0,0,14,1,15,17,15],b:[16,16,22,25,17,17,30],c:[0,0,15,16,16,16,15],d:[1,1,13,
 0:[14,17,19,21,25,17,14],1:[4,12,4,4,4,4,14],2:[14,17,1,2,4,8,31],3:[30,1,1,14,1,1,30],4:[2,6,10,18,31,2,2],5:[31,16,16,30,1,1,30],6:[14,16,16,30,17,17,14],7:[31,1,2,4,8,8,8],8:[14,17,17,14,17,17,14],9:[14,17,17,15,1,1,14],
 '’':[6,6,4,8],'·':[0,0,0,4,0,0,0],'.':[0,0,0,0,0,0,4],',':[0,0,0,0,0,0,4,8],':':[0,4,4,0,4,4,0],'#':[10,10,31,10,31,10,10],'-':[0,0,0,31],'+':[0,4,4,31,4,4],'?':[14,17,1,2,4,0,4],'∞':[0,0,10,21,21,10],'/':[1,1,2,4,8,16,16],'⟲':[0,14,17,16,21,9,6],'!':[4,4,4,4,4,0,4],'▸':[0,8,12,14,12,8]
 };
+// Pixel accents sit above or below the seven-row Latin alphabet.
+const accents={'\u0301':[2,4],'\u030c':[10,4],'\u0308':[10,0],'\u030a':[4,10,4],'\u0307':[4,0],'\u0302':[4,10]};
+for(const char of 'ÁČĎÉĚÍĹĽŇÓÔŘŠŤÚŮÝŽÄÖÜĄĆĘŁŃŚŹŻáčďéěíĺľňóôřšťúůýžäöüąćęłńśźż'){
+  const [base,mark]=char.normalize('NFD');
+  if(char==='Ł'||char==='ł'){
+    glyph[char]=char==='Ł'?[8,8,14,24,8,8,15]:[12,4,6,12,4,4,14];
+    continue;
+  }
+  const rows=glyph[base].slice();
+  if(base==='i')rows[0]=0;
+  if(mark==='\u0328')rows.push(2,3);
+  const extra=accents[mark]||[];
+  const offset=base===base.toUpperCase()?extra.length:Math.max(0,extra.length-2);
+  glyph[char]=[...extra,...rows.slice(extra.length-offset)];
+  glyph[char].offset=offset;
+}
+glyph['ß']=[12,18,18,20,18,18,22];
 const {round:r,floor,ceil,sin,cos,min,max,sqrt,abs,pow}=Math;
 const clip=(v,l,h)=>max(l,min(h,v));
 const wrap=(v,length)=>v-floor(v/length)*length;
@@ -46,18 +80,12 @@ function layout(W,H){
  const width=min(600,W-36),x=(W-width)/2;
  const ht=short?47:mob?58:66,bottom=mob?H-39:H-min(88,H*.091),bar=mob?58:32;
  const primary=bottom-bar-ht-12,secondary=primary-ht-26;
- const horizon=r(min(H*.55,secondary-(short?60:mob?84:103)));
+ const horizon=r(min(H*.55,secondary-(short&&!mob?60:mob?89:103)));
  const pad=clip((W-1080)/2,10,180), guide=min(340,width-(W<370?4:20));
  return {mob,short,width,x,ht,bottom,bar,primary,secondary,horizon,pad,guide}
 }
 
-const biomes=[
- ['Sunlight',28,'Sunlight reaches the reef. Pick a creature to read its field note.'],
- ['Twilight',550,'The last blue light fades as glowing animals rise through the water.'],
- ['Midnight',2100,'In total darkness, a single point of light can be a lure.'],
- ['Abyss',4700,'Fine specks of marine snow drift down to the abyssal plain.'],
- ['Trenches',7700,'The ocean floor drops away into a deep, narrow trench.']
-];
+const biomes=[28,550,2100,4700,7700].map(depth=>['',depth,'']);
 // A single record is enough to reconstruct the field guide on any visit.
 const thresholds=[28,300,550,1200,2100,3200,4700,6000,7700,9000];
 const tones=['#d0deef','#69efbb','#55dfff','#bd9aff','#ffcf59','#ff75c7'];
@@ -70,7 +98,7 @@ function zonePosition(m){
 const dropDuration=metres=>1700+metres*1.04;
 const revealDuration=2000;
 function roundResult(answer,levels){
-  if(!answer)return {title:'Time’s up',tone:miss,metres:0};
+  if(!answer)return {title:ui.timeout,tone:miss,metres:0};
   const {name,tier,metres}=answer;
   return {title:levels[tier].name,name,tier,tone:tones[tier],metres};
 }
@@ -103,7 +131,7 @@ function waterView(s,H,horizon){
   return {waterline,scroll,at};
 }
 const miss='#ff755f';
-const format=m=>m.toLocaleString('en-US')+' m';
+const format=m=>m.toLocaleString(language)+' m';
 const recordKey='tideline.bestDepth.v1';
 function readBest(){
   try{
@@ -123,28 +151,29 @@ function seaCamera(m){
   const z=biomeAt(m),floorM=biomes[z][1],end=biomes[z+1]?.[1]??11000;
   return z+1+(z===4?.36:.85)*clip((m-floorM)/(end-floorM),0,1);
 }
-const animals=[
- ['Clownfish','The waving tentacles of an anemone shelter this bright little fish.','#ff9045','#c7483a','#fff6d0',[
+const artwork=[
+ ['#ff9045','#c7483a','#fff6d0',[
  '       bbbbbb','      baaawaab','    bbawaawaawbb    bbb','  bbaaawaawaaawbwo bbaa',' baawaawaawaaawbwwbaaaa','baokawwaaaawaawaawwaabb','baakawaabbawaawaaawaabb','baaaawabbbawaawbaabaaaa',' baawaawaawaaawbbb bbaa','  bowwwwaawaawb     bbb','    bbbwwawbb','       bbabb','         bb']],
- ['Green turtle','Its front flippers act like wings, propelling it through the water.','#8fd6aa','#308080','#d9e991',[
+ ['#8fd6aa','#308080','#d9e991',[
  '         aaaa','         aabba','        bbbbbbb','       bawbawbabb','  aaa bwwabbawawbb',' aakaabbabwaabababb',' aaaaaawbbabbbbabbbb','  wwwwaaawwwwwwawwaaa','      aabbbwwwbb  baaa','      baaab   ba   bb','       baaab','        baab','         bb']],
- ['Lanternfish','Rows of tiny lights under its belly blend into the glow from above.','#55c4e7','#216298','#d6fffc',[
+ ['#55c4e7','#216298','#d6fffc',[
  '         bb','        baab','    abbbbbbbbb         a','  aaaabbaaabbbbbb    baa',' abwwaabbbbbbabbbbbbbaa',' abkwaabaaabbbbaabbbbb','aabbbaabbbbabbbabbbbbaa',' aaawaawwbawwbawbb   baa','   waawawawbbaabb      a','        ab  baab','              bb']],
- ['Moon jelly','Its translucent bell contracts in pulses, pushing water behind it.','#d69afd','#7e61ce','#ffdafa',[
+ ['#d69afd','#7e61ce','#ffdafa',[
  '      aaaaaa','    aawwwwaaaa','   awwaabaabbaa','  awabaawwaabaab',' aabawaabbaawwaba',' aaaaabwwwwbaaaaa','bbaaaabbaabbaaaabb',' babbababbababbab','  b  a abba a  b','  a  b  aa   b a','   a b a  a  b','   a  a   a b','    b a  a   a','      b   a','          b']],
- ['Anglerfish','The end of its fishing rod glows thanks to light-producing bacteria.','#987bd9','#4f418e','#8affff',[
+ ['#987bd9','#4f418e','#8affff',[
  '     bbbbb','    b     b','   b      b','  www    aaabb','  www  aaaaabbb   b','   w aaaaaaaaaabbab   b','   aaaaawkaaaabbbb  bab','  aaabbakkaabbbabbbaabb',' bbbbbbbbbbbbbbbbbaaabb','  w w  wbbbabbbbbb baab','        bbbaabbb    bab',' w w w wbbbbbbb       b','aaaaaaaaaaabbb','  bbbbbbbbbb']],
- ['Dumbo octopus','This small octopus steers with two fins that look like flapping ears.','#ff927e','#cd577d','#ffdfc5',[
+ ['#ff927e','#cd577d','#ffdfc5',[
  '  aa    aaaaaa    aa',' aaa  aawwwaaaaa  aaa',' aaaaawwaaaaaaaabaaaa','  baaawaaaaaaaaaabbb','    aaaaaaaaaaaabb','    aawkaaaaakwaab','    aakkaaaaakkaab','    baaabbaabbaabb','    bbbaaaabaabbbb','  aabbbaabbaabbbaaaa',' babbaaabbaabbaabbaba','  b aabb aa babbaa b','   abb  abba  bbaa','     b   bb   b']],
- ['Tripod fish','Long fin rays lift this fish above the seabed and into the current.','#89daee','#4286b7','#ffe3ad',[
+ ['#89daee','#4286b7','#ffe3ad',[
  '         aaaa','       bbbaabbb','   abbbababbbabbb    ba',' aawkaaaabbbbbbbbbbbbaaa','aaaaaaaabaaaaabbbbbba',' bbbwwwbbabbbbb   ba baa','      b  b        b','     a   a         a','     a    a         a','    b     b         b','    b      b         b','   a       a          b','   a        b          a','  w         w          w']],
- ['Sea cucumber','It sifts through soft sediment for tiny scraps of food.','#f1a3b6','#b96191','#ffdacc',[
+ ['#f1a3b6','#b96191','#ffdacc',[
  '         a     a','      a  ab   ab  a','     aabaaabaaabaabb','   baaawwwaaaaaaaaabb','abbaaawawaaaaaaabaabbb',' aabaaabaaaaabaaabbbbb',' aabbaabbabbbbabbbbbb','ab bbbbbbbbbbbbbb b','   bb  b  ab  bb','          b']],
- ['Snailfish','A soft, jelly-like body gives this fish its pale, translucent look.','#ffbdc3','#dc8694','#fff4d8',[
+ ['#ffbdc3','#dc8694','#fff4d8',[
  '     aaaaa','   aawwwwwaa','  awwaaaaaaabaa',' aaokaaaaaaaaaabaa','aawkaaaabbbaaaaaaaba   a','aaaaaaaabbabaaaaaaabaaba',' baaawwaabaaabbbbaaaaabb','  bwwwwaabbab    bbbbaaa','    bbbaaabbb          a','        bb']],
- ['Amphipod','These little crustaceans gather around food that sinks into trenches.','#ffae79','#c86360','#ffe5b6',[
+ ['#ffae79','#c86360','#ffe5b6',[
  'a',' a   aaaaaaaa','  a awabbaabaaa','   awoaabawbaaba','aaakawabaawbaabba',' abaaawabbbbaabbab','b   babbbbbbb aaab','    bb a a b  aabb','   b  b b  a  aabb','     a   a  aabab','           aawabb','        aaawabb','      aabbabb','      b  aa']]
 ];
+const animals=artwork.map(sprite=>['','',...sprite]);
 // Pose each sprite in its own pixel grid, with joints anchored to the body.
 // The field guide and the ocean share the same poses.
 const sprites=animals.map(([, ,a,b,w,rows])=>({
@@ -246,7 +275,7 @@ function scene(W,H,time,s,fill,g){
    for(let j=0;j<str.length;j++){
     const rows=glyph[str[j]];
     if(!rows)continue;
-    const px=ox+j*step,py=cy-size/2+phase*sin(t*1.92+j*.61);
+    const px=ox+j*step,py=cy-size/2-(rows.offset||0)*u+phase*sin(t*1.92+j*.61);
     for(let i=0;i<rows.length;i++){
      let start=-1;
      for(let k=0;k<=5;k++){
@@ -655,7 +684,7 @@ function scene(W,H,time,s,fill,g){
            text('?',xx,yy,14,12,slate);
          }else image(n,xx,yy,k,!i);
          if(s.playing||!known)return;
-         layer(1-smooth((abs(gap)-.035)/.19),0,()=>text(tag,xx,yy+9*k+12,10.5,7.4,hover===target?pink:white));
+         layer(1-smooth((abs(gap)-.035)/.19),0,()=>text(tag,xx,yy+9*k+12,10.5,min(7.4,max(65,min(xx,W-xx)*2-12)/tag.length),hover===target?pink:white));
        });
        if(known&&z===zone&&visible>.65&&!s.drop)hit(target,tag,xx-k*12.7,yy-k*8,k*25.4,k*18+24);
      }
@@ -781,11 +810,11 @@ function scene(W,H,time,s,fill,g){
  function arrow(x,y,dir,c){
    for(let j=0;j<8;j++)box(x-8+j,y+(j*2-7)*dir,16-j*2,2,c)
  }
- tool('menu','Open menu',pad+1,17);
+ tool('menu',ui.menu,pad+1,17);
  const toolY=mob?70:84;
- tool('audio',sound?'Mute sound':'Enable sound',W-pad-35,toolY,sound?'audio':'mute');
- tool('tune','Open settings',W-pad-35,toolY+42);
- tool('style','Customize the ocean',W-pad-35,toolY+84);
+ tool('audio',sound?ui.mute:ui.unmute,W-pad-35,toolY,sound?'audio':'mute');
+ tool('tune',ui.tune,W-pad-35,toolY+42);
+ tool('style',ui.appearance,W-pad-35,toolY+84);
  const home=s.playing?1-smooth(s.cast/.18):1-smooth(depth/.42);
  interactive=zone<0&&!s.playing;
  layer(home,(1-home)*-52,()=>{
@@ -794,35 +823,36 @@ function scene(W,H,time,s,fill,g){
    const title=(dx,dy,col)=>text('TIDELINE',mid+dx,titleY+dy,sz,adv,col,'center',sz*.059);
    title(mob?-3:-4,3,'#ff6090');title(mob?3:4,-3,'#4de3ff');title(0,0,'#f1f7ff');
    let sub=titleY+sz*.76+(mob?24:30),caption=sub+(mob?38:44);
-   const subSize=clip(W*.032,12,16),subStep=min(19.2,W*.045);
-   text('THE WORD DIVE',mid,sub+2,subSize,subStep,theme?'#213a65':'#4782a0');
-   text('THE WORD DIVE',mid,sub,subSize,subStep,theme?ice:'#58d5ec');
-   const bodyCol=theme===2?'#f8efff':theme===1?'#402854':'#455e84';
-   text('5 questions · 15s each',mid,caption,mob?11:12,mob?8.3:10.2,bodyCol);
-   const howY=secondary-(short?39:mob?62:68),privacyY=secondary-(short?39:34);
-   const left=short?x+132:x;
-   text('▸ HOW TO PLAY',x,howY,10,7.6,hover==='help'?ice:'#c0d5ed','left');
-   hit('help','How to play',x-4,howY-14,130,28);
-   text('Privacy',left,privacyY,10,6.6,hover==='privacy'?ice:'#b7cde4','left');
-   box(left,privacyY+7,44,1,'#b7cde4');hit('privacy','Privacy',left-3,privacyY-12,54,24);
-   text('Display settings',left+66,privacyY,10,6.6,hover==='tune2'?ice:'#b7cde4','left');
-   hit('tune2','Display settings',left+61,privacyY-12,114,24);
-   big('guide','View marine field guide',x,secondary,guide,ht,true);
+   const subSize=clip(W*.032,12,16),subStep=min(19.2,W*.045,(W-96)/ui.subtitle.length);
+   text(ui.subtitle.toUpperCase(),mid,sub+2,subSize,subStep,theme?'#213a65':'#4782a0');
+   text(ui.subtitle.toUpperCase(),mid,sub,subSize,subStep,theme?ice:'#58d5ec');
+   const bodyCol=theme===2?'#f8efff':theme===1?'#402854':'#334f74';
+   text(ui.caption,mid,caption,mob?11:12,mob?8.3:10.2,bodyCol);
+   const howY=secondary-(short&&!mob?39:62),privacyY=secondary-(short&&!mob?39:34);
+   const left=short&&!mob?x+132:x,displayX=left+ui.privacy.length*6.6+20;
+   text('▸ '+ui.help.toUpperCase(),x,howY,10,7.6,hover==='help'?ice:'#c0d5ed','left');
+   hit('help',ui.help,x-4,howY-14,130,28);
+   text(ui.privacy,left,privacyY,10,6.6,hover==='privacy'?ice:'#b7cde4','left');
+   box(left,privacyY+7,ui.privacy.length*6.6,1,'#b7cde4');
+   hit('privacy',ui.privacy,left-3,privacyY-12,ui.privacy.length*6.6+9,24);
+   text(ui.display,displayX,privacyY,10,6.6,hover==='tune2'?ice:'#b7cde4','left');
+   hit('tune2',ui.display,displayX-5,privacyY-12,ui.display.length*6.6+10,24);
+   big('guide',ui.guide,x,secondary,guide,ht,true);
    const ct=secondary+ht/2;
    image(0,x+27,ct+sin(t*1.7)*1.8,1.45+heat('guide')*.12);
-   text('FIELD GUIDE',x+53,ct,mob?14:16,min(15.1,(guide-153)/11),hover==='guide'?ice:white,'left');
-   box(x+guide-87,ct-2,5,5,ice);
-   text(thresholds.filter(d=>s.best>=d).length+'/10 found',x+guide-9,ct,9,6.7,'#b2c7df','right');
+   text(ui.guide.toUpperCase(),x+53,ct,mob?14:16,min(15.1,(guide-169)/ui.guide.length),hover==='guide'?ice:white,'left');
+   box(x+guide-54-ui.found.length*6.7,ct-2,5,5,ice);
+   text(thresholds.filter(d=>s.best>=d).length+'/10 '+ui.found,x+guide-9,ct,9,6.7,'#b2c7df','right');
    box(x+10,secondary-17,149,21,dark);box(x+13,secondary-14,143,15,ice);
-   text('ATLAS · FIELD NOTES',x+84,secondary-6.5,8,7,'#0c2940');
-   big('start','Start diving',x,primary,width,ht);
-   const yy=primary+ht/2,step=clip((width-104)/12,10,15),col=hover==='start'?ice:white;
-   text('START DIVING',mid,yy,mob?14:16,step,col);
-   const drift=sin(t*3.1)*(2.1+heat('start')*1.8);
-   arrow(mid-step*6-26,yy+drift,1,col);arrow(mid+step*6+26,yy+drift,1,col);
+   text(ui.atlas.toUpperCase(),x+84,secondary-6.5,8,7,'#0c2940');
+   big('start',ui.start,x,primary,width,ht);
+   const yy=primary+ht/2,label=ui.start.toUpperCase(),step=min((width-92)/label.length,15),col=hover==='start'?ice:white;
+   text(label,mid,yy,mob?14:16,step,col);
+   const drift=sin(t*3.1)*(2.1+heat('start')*1.8),offset=step*label.length/2+26;
+   arrow(mid-offset,yy+drift,1,col);arrow(mid+offset,yy+drift,1,col);
    let sizes=mob?[.30,.35,.35].map(n=>floor((width-16)*n)):[99,117,112],u=mob?x:x+width-348;
-   text('DIVE #'+String(s.count+1).padStart(3,'0'),x,bottom-(mob?49:16),9,7.4,slate,'left');
-   ['LOGBOOK ⟲','OCEAN ZONES','FREE DIVE ∞'].forEach((a,i)=>{tab(['log','zones','float'][i],a,u,bottom-32,sizes[i]);u+=sizes[i]+(mob?8:10)});
+   text(ui.dive.toUpperCase()+' #'+String(s.count+1).padStart(3,'0'),x,bottom-(mob?49:16),9,7.4,slate,'left');
+   [ui.log.toUpperCase()+' ⟲',ui.zones.toUpperCase(),ui.float.toUpperCase()+' ∞'].forEach((a,i)=>{tab(['log','zones','float'][i],a,u,bottom-32,sizes[i]);u+=sizes[i]+(mob?8:10)});
  });
  interactive=zone>=0;
  const display=clip(r(depth)-1,0,4);
@@ -892,7 +922,7 @@ function scene(W,H,time,s,fill,g){
      const a=display===i,cy=H*.33+H*.077*i;
      box(ruler-4,cy-4,9,9,a?pink:'#6486a8');
      text(String(i+1),ruler-15,cy,9,7.5,a?white:'#84a6c4','right');
-     hit('go'+i,'Visit '+biomes[i][0],ruler-33,cy-20,44,40)
+     hit('go'+i,biomes[i][0],ruler-33,cy-20,44,40)
    }
    const marker=H*(.33+.077*clip(depth-1,0,4));
    box(ruler-6,marker-1,13,3,pink);
@@ -903,10 +933,11 @@ function scene(W,H,time,s,fill,g){
      if(s.best>=thresholds[display*2])text(biomes[display][0].toUpperCase(),W/2,cy,mob?20:26,mob?18:23,white);
    });
    let bw=min(260,width-120),by=H-86;
-   big('next',zone===4?'End dive':'Go deeper',(W-bw)/2,by,bw,48);
-   text(zone===4?'END DIVE':'GO DEEPER',W/2,by+24,14,12,white);
-   tab('prev',zone===0?'TOP':'UP',(W-bw)/2-56,by+8,40);
-   tab('auto',s.auto?'STOP':'AUTO',(W+bw)/2+16,by+8,45)
+   big('next',zone===4?ui.exit:ui.deeper,(W-bw)/2,by,bw,48);
+   const label=(zone===4?ui.exit:ui.deeper).toUpperCase();
+   text(label,W/2,by+24,14,min(12,(bw-15)/label.length),white);
+   tab('prev',(zone===0?ui.top:ui.up).toUpperCase(),(W-bw)/2-56,by+8,40);
+   tab('auto',s.auto?ui.stop.toUpperCase():'AUTO',(W+bw)/2+16,by+8,45)
  });
  return hits
 }
@@ -994,13 +1025,31 @@ function effect(event,tier=0){
     }
   }catch{ /* Sound is optional on devices without Web Audio. */ }
 }
-const moveLabel=key=>({start:'Start diving',float:'Free dive',guide:'Field guide',zones:'Ocean zones',log:'Logbook',style:'Colors',tune:'Settings',help:'How to play',exit:'End dive',privacy:'Privacy',menu:'Menu'})[key]||key;
+const moveLabel=key=>ui[key]||key;
+const languageButton=$('#language');
+function applyLanguage(code){
+  language=code;ui=locales[code];
+  document.documentElement.lang=code;
+  document.title='Tideline · '+ui.subtitle;
+  document.querySelector('meta[name=description]').content=ui.description;
+  languageButton.textContent=ui.flag;
+  languageButton.title=ui.language+' · '+ui.native;
+  languageButton.setAttribute('aria-label',languageButton.title);
+  screen.setAttribute('aria-label',ui.surface);
+  quiz.setAttribute('aria-label',ui.subtitle);
+  field.placeholder=ui.answer;
+  $('.send').setAttribute('aria-label',ui.submit);
+  $('#clock').setAttribute('aria-label',ui.time);
+  ui.biomes.forEach(([name,description],i)=>{biomes[i][0]=name;biomes[i][2]=description});
+  ui.animals.forEach(([name,description],i)=>{animals[i][0]=name;animals[i][1]=description});
+}
 const quiz=$('.quiz'),field=$('#guess'),form=$('#guessForm'),advance=$('#advance'),message=$('#message');
 function setFlag(index){
   S.flag=index;
   quiz.style.setProperty('--flag',colors[index]);
 }
 setFlag(S.flag);
+applyLanguage(language);
 let guideArt=[],lastArt=0;
 function appear(el,frames,duration,delay=0){
   if(S.still||!el?.animate)return;
@@ -1149,7 +1198,7 @@ function startDrop(data){
   S.zone=biomeAt(data.depth);
   oldDepth=S.target;S.target=seaCamera(data.depth);
   begin=performance.now();travelTime=S.still?0:dropDuration(metres);
-  screen.setAttribute('aria-label','The lure is descending.');
+  screen.setAttribute('aria-label',ui.sink);
   effect('sink');requestDraw()
 }
 function paintQuiz(data){
@@ -1176,27 +1225,16 @@ function beginGame(){
   begin=performance.now();travelTime=S.still?0:1550;
   S.count++;S.logs.unshift({id:S.count,deep:0,metres:0});S.logs.length=min(S.logs.length,6);
   S.hover='';focusTarget='';S.quizY=0;S.quizTarget=0;
-  screen.setAttribute('aria-label','A fishing boat casts a lure.');
+  screen.setAttribute('aria-label',ui.cast);
   form.hidden=advance.hidden=true;
   note('');effect('tap');requestDraw();send('start');
 }
-// BEGIN HOSTED TRANSPORT
-const offline=false;
-async function requestMove(action,payload,signal){
-  const res=await fetch(action==='start'?'/api/start':'/api/play',{
-    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal
-  });
-  const data=await res.json();
-  if(!res.ok)throw Object.assign(new Error(data.error||'Connection lost'),{status:res.status});
-  return data;
-}
-// END HOSTED TRANSPORT
 async function send(action){
   if(busy||!S.playing)return;
   if(action==='answer'&&(run?.answer||!deadline||Date.now()>=deadline)){tickClock();return}
   busy=true;
   const epoch=gameEpoch;
-  const payload=action==='start'?{first:nextTopic}:{id:run.id,revision:run.revision,action,text:action==='answer'?field.value:undefined};
+  const payload=action==='start'?{first:nextTopic,locale:language}:{id:run.id,revision:run.revision,action,text:action==='answer'?field.value:undefined};
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);
   quiz.setAttribute('aria-busy','true');
   try{
@@ -1236,11 +1274,12 @@ async function send(action){
     if(err.status===410)run=null;
     if(!run||run.waiting||run.answer||action==='next'){
       clearClock();quiz.hidden=false;
-      $('#question').textContent='Dive paused';
-      setAdvance(run?'Retry':'Start again');
+      $('#question').textContent=ui.paused;
+      setAdvance(run?ui.retry:ui.again);
       form.hidden=true;
     }
-    note(err instanceof TypeError || controller.signal.aborted?'Connection lost':err.message,'error');
+    const issue=({400:action==='answer'?ui.invalid:ui.error,410:ui.expired,429:ui.slow})[err.status];
+    note(issue||(err instanceof TypeError||controller.signal.aborted?ui.lost:ui.error),'error');
   }finally{
     clearTimeout(timeout);
     if(epoch===gameEpoch){
@@ -1266,6 +1305,7 @@ function reposition(list){
   let el=triggers.get(a.key);
   if(!el){
     el=document.createElement('button');el.className='hot';el.dataset.action=a.key;el.type='button';
+    if(a.key==='start')el.setAttribute('aria-keyshortcuts','Enter');
     const setOver=()=>{S.hover=a.key;requestDraw()};
     const endOver=()=>{if(S.hover===a.key){S.hover='';requestDraw()}};
     el.addEventListener('pointerenter',setOver);el.addEventListener('focus',setOver);
@@ -1294,17 +1334,19 @@ function move(z,auto=false){
  if((prev<0||S.logs[0]?.metres!==undefined)&&z>=0){S.count++;S.logs.unshift({id:S.count,deep:z});S.logs.length=min(S.logs.length,6)}
  if(z>=0)S.logs[0].deep=max(S.logs[0].deep,z);
  S.zone=z;
- screen.setAttribute('aria-label',z===-1?'Tideline. A fishing boat on the ocean.':biomes[z][0]+' zone. '+biomes[z][2]);
+ screen.setAttribute('aria-label',z===-1?ui.surface:biomes[z][0]+'. '+biomes[z][2]);
  requestDraw()
 }
 function closeSheet(restore=true){
  if(!menu)return;
  menu='';guideArt=[];veil.hidden=true;quiz.inert=false;controls.inert=false;S.hover='';
  nextChange=performance.now()+8200;last=0;
- if(restore)triggers.get(returnKey)?.focus({preventScroll:true});
+ if(restore)(returnKey==='language'?languageButton:triggers.get(returnKey))?.focus({preventScroll:true});
  onArrival();tickClock();
  requestDraw()
 }
+// The recap is rendered as HTML. Names can come from an independent server.
+const escapeName=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 function show(key,focus=''){
   const entering=key!==menu;
   if(!menu)returnKey=document.activeElement?.dataset.action||key;
@@ -1319,46 +1361,49 @@ function show(key,focus=''){
    title=format(recent.depth);
    body=recent.history.map((item,i)=>{
      const a=item.answer;
-     return '<div class="recap" style="--tone:'+(a?tones[a.tier]:miss)+'">'+(a?a.name:'Time’s up')+
+     return '<div class="recap" style="--tone:'+(a?tones[a.tier]:miss)+'">'+(a?escapeName(a.name):ui.timeout)+
        '<b>'+(a?'+'+format(a.metres):'—')+'</b></div>'
    }).join('');
    const finds=thresholds.flatMap((m,i)=>m>S.priorBest&&m<=recent.depth?[art(i)]:[]);
    if(finds.length)body+='<div class="unlock">'+finds.join('')+'</div>';
-   body+=row('guide','Field guide',thresholds.filter(m=>m<=S.best).length+'/10')+row('start','Play again')
+   body+=row('guide',ui.guide,thresholds.filter(m=>m<=S.best).length+'/10')+row('start',ui.again)
  }else if(key==='menu'){
    let labels=[S.zone===-1?'start':'exit','float','guide','zones','log','style','tune','help'];
    body=grid(labels.map((a,i)=>tile(a,moveLabel(a),'<span aria-hidden="true">'+['↕','∞','▤','⠿','⟲','◒','⚙','?'][i]+'</span>')));
-   body+=row('privacy','Privacy')
+   body+=row('privacy',ui.privacy)
+ }else if(key==='language'){
+   body='<div class="languages">'+Object.entries(locales).map(([code,item])=>
+     '<button type="button" lang="'+code+'" title="'+item.native+'" aria-label="'+item.native+
+     '" aria-pressed="'+(code===language)+'" data-action="lang-'+code+'">'+item.flag+'</button>').join('')+'</div>';
  }else if(key==='tune'){
-   for(const [k,text] of [['sound','Sound'],['still','Reduce motion'],['scan','CRT scanlines']]){
-    body+=row('switch-'+k,text,'<em>'+(S[k]?'ON':'OFF')+'</em>',S[k])
+   for(const k of ['sound','still','scan']){
+    body+=row('switch-'+k,ui[k],'<em>'+(S[k]?ui.on:ui.off)+'</em>',S[k])
    }
-   body+=row('style','Sky and flag colors')
+   body+=row('style',ui.colors)
  }else if(key==='style'){
-   title='Appearance';
-   body='<p>Sky</p>'+['Daylight','Sunset','Moonlight'].map((a,i)=>row('sky'+i,a,'<i class="swatch" style="background:'+(i===2?'#80a8ef':palettes[i][0])+'"></i>',S.theme===i)).join('');
-   body+='<p>Flag</p>'+grid(colors.map((c,i)=>'<button data-action="flag'+i+'" aria-pressed="'+(i===S.flag)+'"><i class="swatch" style="background:'+c+'"></i>'+['Coral','Gold','Mint','Lilac'][i]+'</button>'))
+   title=ui.appearance;
+   body='<p>'+ui.sky+'</p>'+ui.skies.map((a,i)=>row('sky'+i,a,'<i class="swatch" style="background:'+(i===2?'#80a8ef':palettes[i][0])+'"></i>',S.theme===i)).join('');
+   body+='<p>'+ui.boatFlag+'</p>'+grid(colors.map((c,i)=>'<button data-action="flag'+i+'" aria-pressed="'+(i===S.flag)+'"><i class="swatch" style="background:'+c+'"></i>'+ui.flags[i]+'</button>'))
  }else if(key==='help'){
-   body='<p>Five questions. One answer each. You have 15 seconds per question, even with the menu open.</p><p>Rarer answers sink your lure deeper. Reach a creature’s depth to unlock its field note.</p><p>Free Dive lets you explore without unlocking new species.</p>'+row(S.playing?'close':'start',S.playing?'Resume':'Start diving')
+   body=ui.how.map(p=>'<p>'+p+'</p>').join('')+row(S.playing?'close':'start',S.playing?ui.resume:ui.start)
  }else if(key==='privacy'){
-   body='<p>Only your deepest catch is saved in this browser. Your log and settings reset on reload.</p>'+(offline?'<p>Answers stay on this device.</p>':'<p>The game server checks your guesses locally and keeps your dive in memory for up to 31 minutes after your last move.</p>')
+   body='<p>'+ui.saved+'</p><p>'+(offline?ui.local:ui.hosted)+'</p>'
  }else if(key==='zones'){
    body=biomes.map(([n,d],i)=>row('go'+i,n,format(d),S.zone===i)).join('')
  }else if(key==='guide'){
-   title='Field guide';
    body=grid(animals.map(([n],i)=>S.best>=thresholds[i]?
       '<button class="species" data-action="fish'+i+'">'+art(i)+n+'</button>':
-      '<div class="locked" aria-label="Locked at '+format(thresholds[i])+'">'+art(i)+format(thresholds[i])+'</div>'))
+      '<div class="locked" aria-label="'+ui.locked+' '+format(thresholds[i])+'">'+art(i)+format(thresholds[i])+'</div>'))
  }else if(key==='log'){
-   body=S.logs.length?S.logs.map(a=>row('go'+a.deep,'Dive #'+String(a.id).padStart(3,'0'),format(a.metres??biomes[a.deep][1]))).join(''):'<p>No dives yet.</p>';
-   body+=row('start','New dive')
+   body=S.logs.length?S.logs.map(a=>row('go'+a.deep,ui.dive+' #'+String(a.id).padStart(3,'0'),format(a.metres??biomes[a.deep][1]))).join(''):'<p>'+ui.noDives+'</p>';
+   body+=row('start',ui.newDive)
  }else if(key.startsWith('fish')){
    const i=Number(key.slice(4)),z=floor(i/2);
    if(!animals[i]||S.best<thresholds[i])return show('guide');
    title=animals[i][0];body=art(i,true)+'<div class="eyebrow">'+format(thresholds[i])+'</div><p>'+animals[i][1]+'</p>';
-   body+=row(S.playing?'close':'go'+z,S.zone===z||S.playing?'Back to the dive':'Visit this zone')+row('guide','All species')
+   body+=row(S.playing?'close':'go'+z,S.zone===z||S.playing?ui.back:ui.visit)+row('guide',ui.species)
  }
- sheet.innerHTML='<button class="close" data-action="close" aria-label="Close dialog">×</button><div class="eyebrow">Tideline</div><h2>'+title+'</h2>'+body;
+ sheet.innerHTML='<button class="close" data-action="close" aria-label="'+ui.close+'">×</button><div class="eyebrow">Tideline</div><h2>'+title+'</h2>'+body;
  sheet.setAttribute('aria-label',title);
   guideArt=Array.from(sheet.querySelectorAll('[data-art]'));
   for(const el of guideArt)paint(el,S.still?0:clock);
@@ -1378,7 +1423,12 @@ function act(key){
    let k=key.slice(7);S[k]=!S[k];$('.lines').hidden=!S.scan;effect('tap');show('tune',key);return
  }
  if(key!=='start')effect(key==='next'?'sink':'tap');
- if(key==='close')closeSheet();
+ if(key.startsWith('lang-')&&menu==='language'&&Object.hasOwn(locales,key.slice(5))){
+   applyLanguage(key.slice(5));
+   try{localStorage.setItem(languageKey,language)}catch{}
+   closeSheet(false);focusTarget='start';requestDraw()
+ }
+ else if(key==='close')closeSheet();
  else if(key==='exit')exitTo(-1);
  else if(key==='start')beginGame();
  else if(key==='float')exitTo(0,true);
@@ -1399,9 +1449,13 @@ root.addEventListener('click',e=>{
 // next deliberate Enter, while keeping normal form and dialog controls intact.
 document.addEventListener('keydown',e=>{
   if(e.key!=='Enter'||e.defaultPrevented||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
-  if(!S.playing||menu||document.hidden)return;
+  if(menu||document.hidden)return;
   if(e.repeat){e.preventDefault();return}
-  if(e.target.closest?.('button'))return;
+  if(e.target.closest?.('button,a,input:not(#guess),textarea,select,[contenteditable]'))return;
+  if(!S.playing){
+    if(S.zone===-1){e.preventDefault();beginGame()}
+    return;
+  }
   if(!quiz.hidden){
     if(e.target===field&&!field.value.trim())e.preventDefault();
     return;
@@ -1480,6 +1534,8 @@ function update(now){
     ctx.fillRect(x,y,width,height)
  },ctx);
  reposition(current);
+ const hideLanguages=!!S.playing||S.zone!==-1;
+ if(languageButton.hidden!==hideLanguages)languageButton.hidden=hideLanguages;
  if(focusTarget&&triggers.has(focusTarget)){
    triggers.get(focusTarget).focus({preventScroll:true});focusTarget='';S.hover=''
  }

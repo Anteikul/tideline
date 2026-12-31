@@ -1,4 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto';
+import { locales } from './public/locales.mjs';
+import { answerNames } from './answers.mjs';
 import { bank } from './bank.mjs';
 
 export const normalize = value => value.normalize('NFKD').toLowerCase()
@@ -19,7 +21,9 @@ function compile([id, question, rows]) {
   tiers.forEach((row, i) => {
     for (const entry of row.trim().split('|')) {
       const names = entry.split('/').map(name => name.trim());
-      const item = { name: names[0], tier: i };
+      const translations = answerNames[id]?.[names[0]] ?? {};
+      const item = { name: names[0], tier: i, translations };
+      for (const variants of Object.values(translations)) names.push(...variants.split('/'));
       answers.push(item);
       for (const name of names) {
         const key = normalize(name);
@@ -85,7 +89,7 @@ function snapshot(s,now) {
   const waiting=!!current && s.deadline===null;
   return {id:s.id, revision:s.revision, depth:s.depth, round:s.index+1, total:s.rounds.length,
     waiting,remainingMs:timeLeft(s,now),question:waiting?undefined:current?.question,
-    answer:s.answer,levels,
+    answer:s.answer,levels:s.levels,locale:s.locale,
     finished:!current, history:s.history.slice()};
 }
 export const lifetime = 30*60*1000;
@@ -95,11 +99,17 @@ export function createGameStore({reviewer=null, clock=Date.now, limit=2000}={}) 
     const now=clock();
     for(const [id,g] of games) if(g.expires<=now) games.delete(id);
   }
-  function start(first) {
+  function start(first, locale='en') {
+    const lang=typeof locale==='string' && Object.hasOwn(locales,locale) ? locale : 'en';
+    const words=locales[lang];
     requireValue(!first || catalog.some(t=>t.id===first),400,'Unknown topic.');
     if (games.size>=limit) sweep();
     requireValue(games.size<limit,503,'All dive slots are occupied. Try again shortly.');
-    const game={id:randomUUID(),revision:0,rounds:pickTopics(first),index:0,answer:null,
+    const rounds=pickTopics(first).map(topic=>({
+      ...topic, question: lang==='en' ? topic.question : words.questions[topic.id] || topic.question
+    }));
+    const game={id:randomUUID(),revision:0,rounds,index:0,answer:null,locale:lang,
+      levels:levels.map((level,i)=>({...level,name:words.levels[i]})),
       deadline:null,history:[],depth:0,expires:clock()+lifetime};
     games.set(game.id,game);
     return snapshot(game,clock());
@@ -130,7 +140,8 @@ export function createGameStore({reviewer=null, clock=Date.now, limit=2000}={}) 
       const check=await resolveAnswer(topic,text,reviewer);
       if (s.revision!==revision) return {...snapshot(s,clock()),status:'sync'};
       if (check.status!=='accepted') return {...snapshot(s,clock()),status:'unknown'};
-      const {name,tier}=check.answer;
+      const {tier,translations}=check.answer;
+      const name=translations[s.locale]?.split('/')[0] || check.answer.name;
       const metres=levels[tier].metres;
       s.answer={name,tier,metres,remainingMs:remaining};
       s.depth+=metres;

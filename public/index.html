@@ -8,12 +8,13 @@
 <meta name="description" content="Cast your line and find unusual answers to discover life in the deep.">
 <link rel="icon" href="/fish.svg">
 <link rel="stylesheet" href="/style.css">
-<script src="/app.js" defer></script>
+<meta name="tideline-api" content="/api">
+<script type="module" src="/app.js"></script>
 </head>
 <body>
 <main id="tideline-atlas" aria-label="Tideline">
 <canvas class="ocean" role="img" aria-label="Tideline. A fishing boat on the ocean."></canvas>
-<div class="controls"></div>
+<div class="controls"><button type="button" id="language" data-action="language" aria-haspopup="dialog" aria-label="Language"></button></div>
 <div id="catch" role="status" aria-atomic="true"></div>
 <section class="quiz" aria-label="Word dive" hidden>
  <h1 id="question"></h1>

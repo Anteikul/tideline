@@ -1,6 +1,6 @@
 FROM node:24-alpine AS base
 WORKDIR /app
-COPY server.mjs game.mjs bank.mjs ./
+COPY server.mjs game.mjs bank.mjs answers.mjs LICENSE.md ./
 COPY public/ public/
 USER node
 

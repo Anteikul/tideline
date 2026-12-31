@@ -1,40 +1,48 @@
 <h1 align="center"><img src="public/fish.svg" width="32" height="32" alt=""> Tideline</h1>
 
 <p align="center">
-  <strong>Five questions. Fifteen seconds each. How deep can you go?</strong><br>
-  A free pixel art trivia game. Rarer answers take your lure deeper.
+  <strong>A pixel art trivia frontend for your own backend.</strong><br>
+  You choose the questions, decide which answers count and set their rarity. Tideline animates the dive.
 </p>
 
 <p align="center">
-  <a href="https://github.com/Anteikul/tideline/archive/refs/heads/main.zip"><strong>Download game (ZIP)</strong></a> &nbsp;·&nbsp;
-  <a href="#make-your-own">Make your own</a> &nbsp;·&nbsp;
+  <a href="#connect-your-backend"><strong>Connect your backend</strong></a> &nbsp;·&nbsp;
+  <a href="#offline-demo">Try it offline</a> &nbsp;·&nbsp;
   <a href="#docker-compose">Docker Compose</a> &nbsp;·&nbsp;
-  <a href="README.cs.md">Česky</a>
+  <a href="#why">Why?</a> &nbsp;·&nbsp;
+  <a href="LICENSE.md">License</a>
+</p>
+
+<p align="center">
+  <a href="README.md" title="English">🇬🇧</a> &nbsp; <a href="README.cs.md" title="Čeština">🇨🇿</a> &nbsp; <a href="README.sk.md" title="Slovenčina">🇸🇰</a> &nbsp; <a href="README.de.md" title="Deutsch">🇩🇪</a> &nbsp; <a href="README.pl.md" title="Polski">🇵🇱</a>
 </p>
 
 ![Tideline title screen with a fishing boat, the Field Guide and Start diving.](docs/screenshots/surface.jpg)
 
-## Yes, da Vinci counts
+## Connect your backend
 
-I got pissed off when [Krillion](https://krillion.io/) wouldn't take da Vinci as an architect. So I built Tideline. Make your own version, fix the answers that annoy you and let people play for free.
+To build your own game, take **just the frontend in [public/](public/)**. It handles the interface, animations, sound and Field Guide. You write the backend that picks questions, enforces the timer, checks answers and calculates depth.
 
-> Nasral jsem se, že mi to nevzalo da Vinciho jako architekta, a proto jsem udělal stejný vizuál pro lidi, aby si mohli udělat svůj vlastní Krillion, kterej je lepší a kde po nich nikdo nechce prachy za vědomostní hru.
+Serve the contents of `public/` at your site’s root and handle two JSON requests on the same origin.
 
-The first question after a reload is **“Name a famous architect.”** Here are two answers to that exact question.
+| Request | What your backend does |
+| --- | --- |
+| `POST /api/start` | Create a dive and return the initial game state. Leave the timer stopped. |
+| `POST /api/play` | Handle `ready` to open a question, `answer` to check a guess or `next` to advance. Return the updated game state. |
 
-| Leonardo da Vinci · Common · 200 m | Jan Letzel · Mythic · 2,200 m |
-| :---: | :---: |
-| [![Da Vinci is accepted. A clownfish swims beside the lure at 200 m.](docs/screenshots/davinci.jpg)](docs/screenshots/davinci.jpg) | [![Jan Letzel takes the lure to the Midnight zone at 2,200 m.](docs/screenshots/mythic.jpg)](docs/screenshots/mythic.jpg) |
+**Connect your own service without editing the game** by setting `TIDELINE_BACKEND_URL` in the Compose `.env` file. For example, set `TIDELINE_BACKEND_URL=http://quiz:8080/api` and run `docker compose up --build --wait`. Use an address reachable from the container. Leave it empty for the Node.js demo. Static hosts can set `tideline-api` in [index.html](public/index.html). See the [API guide](docs/backend.md) for language codes, JSON examples and the round lifecycle. Adapt [backend.mjs](public/backend.mjs) for other protocols.
 
-## Play offline
+The [example server](server.mjs) and **Tideline.html** are optional demos. You can use the frontend independently of both.
+
+## Offline demo
 
 1. [Download the ZIP](https://github.com/Anteikul/tideline/archive/refs/heads/main.zip) and extract it.
 2. Open **Tideline.html** in a browser. You can keep just that file.
-3. Choose **Start diving**, type `da Vinci` and press <kbd>Enter</kbd>.
+3. Choose a language with the flag at the top right. Press <kbd>Enter</kbd> to start, type your answer and press <kbd>Enter</kbd> again.
 
-The file includes the game, artwork and answer bank. Guesses stay on your device. Both the offline and server editions work without an account, AI, API keys or a database. The interface is in English and the game accepts many Czech answers too.
+The file includes the game, artwork and answer bank. Guesses stay on your device. Both demos work without an account, AI, API keys or a database. Tideline follows your browser language and remembers your selection. All five languages share one answer bank. For example, `Prague`, `Praha`, `Prag` and `Praga` all count for the same depth.
 
-## How to play
+## How to play the demo
 
 Each dive draws five different topics. One accepted answer sends the lure down past the colored lines. The arrow on the right tracks your depth across five ocean zones. The five squares at the top record your results.
 
@@ -54,7 +62,7 @@ Reach a creature’s depth in a quiz to unlock it. **Free Dive** and **Ocean Zon
 
 The boat flag sets the color of the question border, submit button and depth marker. The speaker mutes all locally generated sound effects. **Reduce motion** shows the result without the descent animation.
 
-## Make your own
+## Customize the demo questions
 
 Fork the repository and edit [bank.mjs](bank.mjs). Each topic has an ID, a prompt and six lines of answers. **The line sets the rarity.** Move an architect to a different line and you change how far the lure drops.
 
@@ -69,6 +77,8 @@ Fork the repository and edit [bank.mjs](bank.mjs). Each topic has an ID, a promp
 
 Use `|` between different answers and `/` between aliases. For example, `Leonardo da Vinci/da Vinci|Zaha Hadid/Hadid` defines two architects. The first spelling of each is displayed. The game ignores case, spacing, punctuation and accents. Keep at least five topics and at least one answer per line.
 
+Edit the translated prompts and UI in [locales.mjs](public/locales.mjs). Add localized answers and aliases to [answers.mjs](answers.mjs), keyed by topic ID and canonical answer.
+
 After changing the bank, web assets or game logic, use Node.js 22 or newer in the project root to rebuild the offline file and test a round.
 
 ```sh
@@ -81,7 +91,7 @@ Share **Tideline.html** with your friends. If you host the game, restart the Nod
 
 ## Docker Compose
 
-Install Docker Engine with Compose v2 or Docker Desktop. If you already extracted the ZIP, run only the last command inside the extracted folder.
+To run the example backend and frontend together, install Docker Engine with Compose v2 or Docker Desktop. If you already extracted the ZIP, run only the last command inside the extracted folder.
 
 ```sh
 git clone https://github.com/Anteikul/tideline.git
@@ -131,7 +141,7 @@ node --test tests/*.test.mjs
 node server.mjs
 ```
 
-The server listens on `127.0.0.1:3187`. Set `HOST` or `PORT` in the process environment to change it. The Compose variables control the Docker host binding only.
+The server listens on `127.0.0.1:3187`. Set `HOST` or `PORT` in the process environment to change it. In Compose, `BIND_ADDRESS` and `TIDELINE_PORT` control the host binding.
 
 </details>
 
@@ -143,5 +153,26 @@ Send `POST /api/start` to create a dive. Send actions to `POST /api/play` with t
 One server process keeps anonymous games in memory. Restarting clears them. Sessions expire after 30 minutes without a successful move. The limit is 600 request units per source address per minute. Starting a game costs ten units and other calls cost one. Clients behind the same reverse proxy share a limit.
 
 `makeServer({reviewer})` accepts an optional async function receiving `{category, text, signal}`. It can map an unknown guess to an existing entry in that topic. The server assigns rarity and depth. Errors and timeouts leave the guess unrecognized. By default no external service receives guesses. See [the reviewer test](tests/game.test.mjs) and review data handling before connecting an external service.
+
+</details>
+
+## License
+
+The [Tideline Non-Commercial Software License](LICENSE.md) allows free non-commercial use, hosting, changes and redistribution with the same license and copyright notice. Keep the game and its forks free. Paid access, subscriptions, ads and charges routed through a separate backend are prohibited.
+
+## Why?
+
+I got pissed off when [Krillion](https://krillion.io/) wouldn’t accept Leonardo da Vinci as an architect. I wanted to keep the look of the dive and have a say in which answers counted. I built Tideline so anyone could plug in their own backend, make a better version and let people play for free.
+
+That’s why the demo opens with **“Name a famous architect.”** Try `da Vinci`, then reload and try `Jan Letzel`. Both count. On your own backend, you decide how deep each one goes.
+
+| Leonardo da Vinci · Common · 200 m | Jan Letzel · Mythic · 2,200 m |
+| :---: | :---: |
+| [![Da Vinci is accepted. A clownfish swims beside the lure at 200 m.](docs/screenshots/davinci.jpg)](docs/screenshots/davinci.jpg) | [![Jan Letzel takes the lure to the Midnight zone at 2,200 m.](docs/screenshots/mythic.jpg)](docs/screenshots/mythic.jpg) |
+
+<details>
+<summary>V originále česky</summary>
+
+> Nasral jsem se, že mi to nevzalo da Vinciho jako architekta, a proto jsem udělal stejný vizuál pro lidi, aby si mohli udělat svůj vlastní Krillion, kterej je lepší a kde po nich nikdo nechce prachy za vědomostní hru.
 
 </details>

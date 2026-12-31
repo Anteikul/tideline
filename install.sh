@@ -21,7 +21,7 @@ ssh_cmd=(ssh -p "$port" -o ConnectTimeout=10 -o StrictHostKeyChecking=ask "$targ
     echo "A Compose project named tideline already exists." >&2
     exit 1
   fi'
-COPYFILE_DISABLE=1 tar -czf - .dockerignore .env.example compose.yaml Dockerfile public tests bank.mjs game.mjs server.mjs README.md package.json |
+COPYFILE_DISABLE=1 tar -czf - .dockerignore .env.example compose.yaml Dockerfile public tests LICENSE.md bank.mjs answers.mjs game.mjs server.mjs README.md package.json |
   "${ssh_cmd[@]}" 'set -eu
     umask 022
     mkdir /opt/tideline

@@ -72,3 +72,11 @@ body{min-width:300px}
  #tideline-atlas .readout{gap:9px;margin-top:12px}
  #tideline-atlas .quiz h1{font-size:20px;margin:0 0 12px}
 }
+#tideline-atlas #language,#tideline-atlas .languages button{background:#101f36;color:#eaf3ff;border:2px solid #071427;box-shadow:inset 0 0 0 2px #394d63;font:21px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+#tideline-atlas #language{position:absolute;top:15px;right:clamp(9px,50% - 541px,179px);z-index:1;width:40px;height:32px}
+#tideline-atlas .languages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#tideline-atlas .languages button{height:48px;font-size:clamp(19px,6cqw,26px)}
+#tideline-atlas #language:is(:hover,:focus-visible),#tideline-atlas .languages button:is(:hover,:focus-visible,[aria-pressed=true]){outline:2px solid #ff799f}
+#tideline-atlas .panel,#tideline-atlas .quiz h1{overflow-wrap:anywhere;min-width:0}
+#tideline-atlas .panel h2{hyphens:auto}
+@container(max-width:355px){#tideline-atlas .panel{padding:16px}#tideline-atlas .tiles button{letter-spacing:0;font-size:11px}}
