@@ -1,3 +1,4 @@
+/*! Anteikul/tideline | urn:uuid:238fb66c-f7a3-481d-b08b-a994f2cd89b8 */
 import { locales } from './locales.mjs';
 import { requestMove } from './backend.mjs';
 
@@ -91,7 +92,7 @@ const thresholds=[28,300,550,1200,2100,3200,4700,6000,7700,9000];
 const tones=['#d0deef','#69efbb','#55dfff','#bd9aff','#ffcf59','#ff75c7'];
 const waterColors=['#9ce8ff','#55bbfb','#7b91ef','#a791e5','#d983c4'];
 // Each zone has its own scale, so short surface dives still move the pointer.
-function zonePosition(m){
+function depthToOceanZonePosition(m){
   const z=biomeAt(m), start=z?biomes[z][1]:0, end=biomes[z+1]?.[1]??11000;
   return z+clip((m-start)/(end-start),0,1);
 }
@@ -112,7 +113,7 @@ const castDepth=.34;
 const screenHeightsPerMetre=.00113;
 // Let the lure fall through the first 200 m in a stationary view. On a
 // longer drop the camera trails it, then settles after the lines fade out.
-function diveCamera(drop,u){
+function lureCameraDepthMetres(drop,u){
   const distance=(drop.to-drop.from)*dropProgress(u);
   const excess=max(0,distance-200);
   const pan=excess*excess/(excess+84);
@@ -121,7 +122,7 @@ function diveCamera(drop,u){
 // The surface and every submerged object use the same vertical translation.
 // A level's absolute depth stays fixed for the duration of a question.
 function waterView(s,H,horizon){
-  const metres=s.playing?(s.drop?diveCamera(s.drop,s.progress):s.metres):0;
+  const metres=s.playing?(s.drop?lureCameraDepthMetres(s.drop,s.progress):s.metres):0;
   const scale=H*screenHeightsPerMetre;
   const approach=s.playing?min(s.depth,castDepth):s.depth;
   const scroll=r(H*.81*approach+metres*scale);
@@ -892,7 +893,7 @@ function scene(W,H,time,s,fill,g){
        const bottom=min(H*.71,H-(mob?244:260));
        const band=max(29,(bottom-top)/biomes.length);
        const here=biomeAt(s.metres);
-       const pointer=r(top+band*zonePosition(s.metres));
+       const pointer=r(top+band*depthToOceanZonePosition(s.metres));
        box(rail-4,top-4,11,band*biomes.length+8,'#051225de');
        for(let i=0;i<biomes.length;i++){
          const y=r(top+i*band),cy=r(y+band*.5);
@@ -1502,7 +1503,7 @@ function update(now){
    const f=dropProgress(S.progress);
    S.metres=S.drop.from+(S.drop.to-S.drop.from)*f;
    const drop=S.drop,delta=S.metres-drop.from;
-   const pan=(diveCamera(drop,S.progress)-drop.from)/(drop.to-drop.from);
+   const pan=(lureCameraDepthMetres(drop,S.progress)-drop.from)/(drop.to-drop.from);
    S.depth=oldDepth+(S.target-oldDepth)*pan;
    if(f===1){
      if(!S.marks[S.round-1])effect('land',drop.tier);

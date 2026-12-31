@@ -5,14 +5,16 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#091428">
+<meta name="dcterms.source" content="urn:uuid:238fb66c-f7a3-481d-b08b-a994f2cd89b8">
 <title>Tideline · Word Dive</title>
 <meta name="description" content="Cast your line and find unusual answers to discover life in the deep.">
-<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj4KPHBhdGggZmlsbD0iIzEwMWQzMyIgZD0iTTAgMGgxNnYxNkgweiIvPgo8cGF0aCBmaWxsPSIjZmY5MDYyIiBkPSJNMSA2aDJWNWgyVjRoNXYyaDJ2MWgxVjZoMnY1aC0ydi0xaC0ydjFIOXYxSDR2LTFIMnYtMUgxeiIvPgo8cGF0aCBmaWxsPSIjZmZmYmRmIiBkPSJNNSA0aDJ2OEg1ek05IDVoMXY2SDl6Ii8+PHBhdGggZmlsbD0iIzA5MTMyNSIgZD0iTTIgN2gydjJIMnoiLz4KPC9zdmc+">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj4KPG1ldGFkYXRhPgogIDxyZGY6UkRGIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyIgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIj4KICAgIDxyZGY6RGVzY3JpcHRpb24gcmRmOmFib3V0PSIiIGRjOmNyZWF0b3I9IkFudGVpa3VsIj4KICAgICAgPGRjOnNvdXJjZSByZGY6cmVzb3VyY2U9InVybjp1dWlkOjIzOGZiNjZjLWY3YTMtNDgxZC1iMDhiLWE5OTRmMmNkODliOCIvPgogICAgPC9yZGY6RGVzY3JpcHRpb24+CiAgPC9yZGY6UkRGPgo8L21ldGFkYXRhPgo8cGF0aCBmaWxsPSIjMTAxZDMzIiBkPSJNMCAwaDE2djE2SDB6Ii8+CjxwYXRoIGZpbGw9IiNmZjkwNjIiIGQ9Ik0xIDZoMlY1aDJWNGg1djJoMnYxaDFWNmgydjVoLTJ2LTFoLTJ2MUg5djFINHYtMUgydi0xSDF6Ii8+CjxwYXRoIGZpbGw9IiNmZmZiZGYiIGQ9Ik01IDRoMnY4SDV6TTkgNWgxdjZIOXoiLz48cGF0aCBmaWxsPSIjMDkxMzI1IiBkPSJNMiA3aDJ2MkgyeiIvPgo8L3N2Zz4=">
 <style>
+/*! Anteikul/tideline | urn:uuid:238fb66c-f7a3-481d-b08b-a994f2cd89b8 */
 html,body{background:#071427;color:#e7f3ff;margin:0;padding:0}
 body{min-width:300px}
 
-#tideline-atlas {position:relative; isolation:isolate; display:block; width:100%; overflow:hidden; background:#071427; color:#e7f3ff; font:16px/1.5 'Courier New',monospace; touch-action:manipulation; container-type:inline-size}
+#tideline-atlas {--atlas-focus-coral:#ff799f; position:relative; isolation:isolate; display:block; width:100%; overflow:hidden; background:#071427; color:#e7f3ff; font:16px/1.5 'Courier New',monospace; touch-action:manipulation; container-type:inline-size}
 #tideline-atlas * {box-sizing:border-box}
 #tideline-atlas .ocean{display:block;width:100%;height:auto;image-rendering:pixelated}
 #tideline-atlas button{color:inherit;background:none;border:0;padding:0;margin:0;font:inherit;cursor:pointer;touch-action:manipulation;letter-spacing:inherit;-webkit-tap-highlight-color:transparent}
@@ -30,7 +32,7 @@ body{min-width:300px}
 #tideline-atlas .tiles button,#tideline-atlas .row{background:#0d182e;outline:2px solid #23354e;box-shadow:inset 0 0 0 2px #070d1d;color:#b7cde8;display:flex;align-items:center;text-transform:uppercase;font:14px/1.25 'Courier New',monospace;letter-spacing:1px;transition:color .14s, outline-color .14s}
 #tideline-atlas .tiles button{flex-direction:column;gap:8px;justify-content:center;min-height:74px;padding:8px 3px}
 #tideline-atlas .row{min-height:50px;justify-content:space-between;text-align:left;width:100%;padding:12px;gap:10px;margin-top:12px}
-#tideline-atlas .panel button:is(:hover,:focus-visible,[aria-pressed=true]){color:#ff799f;outline:2px solid currentColor}
+#tideline-atlas .panel button:is(:hover,:focus-visible,[aria-pressed=true]){color:var(--atlas-focus-coral);outline:2px solid currentColor}
 #tideline-atlas .row b{font-weight:normal;color:#85e7ff;white-space:nowrap}
 #tideline-atlas .row em{display:block;background:#263957;color:#c4d6ff;min-width:52px;font-style:normal;text-align:center;padding:6px;box-shadow:0 0 0 3px #070e20}
 #tideline-atlas .row[aria-pressed=true] em{background:#7ee7ff;color:#071427}
@@ -43,7 +45,7 @@ body{min-width:300px}
 #tideline-atlas .locked::before,#tideline-atlas .locked::after{content:"?";font:bold 18px/1 monospace;color:#84a5c9;position:absolute;top:19px;left:15%}
 #tideline-atlas .locked::after{top:11px;left:auto;right:13%;font-size:14px}
 #tideline-atlas .tiles button.species{color:#def6ff;gap:4px;outline-color:#32647b;background:linear-gradient(180deg,#19374c,#0d182e)}
-#tideline-atlas .tiles button.species:is(:hover,:focus-visible){outline-color:#ff799f}
+#tideline-atlas .tiles button.species:is(:hover,:focus-visible){outline-color:var(--atlas-focus-coral)}
 #tideline-atlas .panel .unlock{display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap;margin:15px 0}
 #tideline-atlas .panel .unlock canvas{width:52px;height:38px}
 #tideline-atlas .panel .recap{display:flex;align-items:center;gap:10px;border-bottom:1px solid #293d59;padding:10px 0;color:#e3efff;font-size:15px}
@@ -87,7 +89,7 @@ body{min-width:300px}
 #tideline-atlas #language{position:absolute;top:15px;right:clamp(9px,50% - 541px,179px);z-index:1;width:40px;height:32px}
 #tideline-atlas .languages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 #tideline-atlas .languages button{height:48px;font-size:clamp(19px,6cqw,26px)}
-#tideline-atlas #language:is(:hover,:focus-visible),#tideline-atlas .languages button:is(:hover,:focus-visible,[aria-pressed=true]){outline:2px solid #ff799f}
+#tideline-atlas #language:is(:hover,:focus-visible),#tideline-atlas .languages button:is(:hover,:focus-visible,[aria-pressed=true]){outline:2px solid var(--atlas-focus-coral)}
 #tideline-atlas .panel,#tideline-atlas .quiz h1{overflow-wrap:anywhere;min-width:0}
 #tideline-atlas .panel h2{hyphens:auto}
 @container(max-width:355px){#tideline-atlas .panel{padding:16px}#tideline-atlas .tiles button{letter-spacing:0;font-size:11px}}
@@ -707,6 +709,7 @@ const locales = {
   },
 };
 
+/*! Anteikul/tideline | urn:uuid:238fb66c-f7a3-481d-b08b-a994f2cd89b8 */
 
 
 
@@ -1249,7 +1252,7 @@ const thresholds=[28,300,550,1200,2100,3200,4700,6000,7700,9000];
 const tones=['#d0deef','#69efbb','#55dfff','#bd9aff','#ffcf59','#ff75c7'];
 const waterColors=['#9ce8ff','#55bbfb','#7b91ef','#a791e5','#d983c4'];
 // Each zone has its own scale, so short surface dives still move the pointer.
-function zonePosition(m){
+function depthToOceanZonePosition(m){
   const z=biomeAt(m), start=z?biomes[z][1]:0, end=biomes[z+1]?.[1]??11000;
   return z+clip((m-start)/(end-start),0,1);
 }
@@ -1270,7 +1273,7 @@ const castDepth=.34;
 const screenHeightsPerMetre=.00113;
 // Let the lure fall through the first 200 m in a stationary view. On a
 // longer drop the camera trails it, then settles after the lines fade out.
-function diveCamera(drop,u){
+function lureCameraDepthMetres(drop,u){
   const distance=(drop.to-drop.from)*dropProgress(u);
   const excess=max(0,distance-200);
   const pan=excess*excess/(excess+84);
@@ -1279,7 +1282,7 @@ function diveCamera(drop,u){
 // The surface and every submerged object use the same vertical translation.
 // A level's absolute depth stays fixed for the duration of a question.
 function waterView(s,H,horizon){
-  const metres=s.playing?(s.drop?diveCamera(s.drop,s.progress):s.metres):0;
+  const metres=s.playing?(s.drop?lureCameraDepthMetres(s.drop,s.progress):s.metres):0;
   const scale=H*screenHeightsPerMetre;
   const approach=s.playing?min(s.depth,castDepth):s.depth;
   const scroll=r(H*.81*approach+metres*scale);
@@ -2050,7 +2053,7 @@ function scene(W,H,time,s,fill,g){
        const bottom=min(H*.71,H-(mob?244:260));
        const band=max(29,(bottom-top)/biomes.length);
        const here=biomeAt(s.metres);
-       const pointer=r(top+band*zonePosition(s.metres));
+       const pointer=r(top+band*depthToOceanZonePosition(s.metres));
        box(rail-4,top-4,11,band*biomes.length+8,'#051225de');
        for(let i=0;i<biomes.length;i++){
          const y=r(top+i*band),cy=r(y+band*.5);
@@ -2660,7 +2663,7 @@ function update(now){
    const f=dropProgress(S.progress);
    S.metres=S.drop.from+(S.drop.to-S.drop.from)*f;
    const drop=S.drop,delta=S.metres-drop.from;
-   const pan=(diveCamera(drop,S.progress)-drop.from)/(drop.to-drop.from);
+   const pan=(lureCameraDepthMetres(drop,S.progress)-drop.from)/(drop.to-drop.from);
    S.depth=oldDepth+(S.target-oldDepth)*pan;
    if(f===1){
      if(!S.marks[S.round-1])effect('land',drop.tier);
