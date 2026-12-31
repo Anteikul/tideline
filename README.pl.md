@@ -109,3 +109,14 @@ Stąd pierwsze pytanie o architekturę. Wpisz `da Vinci`, a po odświeżeniu `Ja
 | Leonardo da Vinci · Pospolita · 200 m | Jan Letzel · Mityczna · 2 200 m |
 | :---: | :---: |
 | [![Błazenek przy przynęcie na głębokości 200 m.](docs/screenshots/davinci.jpg)](docs/screenshots/davinci.jpg) | [![Dzięki odpowiedzi Jan Letzel przynęta dociera na 2 200 m.](docs/screenshots/mythic.jpg)](docs/screenshots/mythic.jpg) |
+
+## Jak pomóc w rozwoju projektu
+
+**Gra odrzuciła poprawną odpowiedź?** [Zgłoś błąd](https://github.com/Anteikul/tideline/issues/new) i podaj treść pytania, język gry oraz dokładną pisownię odpowiedzi. Przy innych błędach opisz, jak je odtworzyć i jaki powinien być wynik.
+
+Aby zaproponować poprawkę, pytanie lub tłumaczenie, [utwórz fork repozytorium](https://github.com/Anteikul/tideline/fork) i nową gałąź na podstawie `main`.
+
+1. Pytania i poziomy rzadkości znajdziesz w [bank.mjs](bank.mjs), tłumaczenia odpowiedzi w [answers.mjs](answers.mjs), a teksty interfejsu i tłumaczenia pytań w [locales.mjs](public/locales.mjs).
+2. W Node.js 22 lub nowszym uruchom `node server.mjs` i sprawdź zmianę na [localhost:3187](http://127.0.0.1:3187).
+3. Jeśli zmiana dotyczy też gry offline, uruchom `node build-offline.mjs` i dołącz zaktualizowany plik `Tideline.html`. Następnie uruchom `node build-offline.mjs --check` i `node --test tests/*.test.mjs`.
+4. Wyślij gałąź na GitHub i [otwórz pull request](https://github.com/Anteikul/tideline/compare) do `main`. Krótko opisz zmianę i sposób jej sprawdzenia. Przy zmianach wyglądu przyda się zrzut ekranu.

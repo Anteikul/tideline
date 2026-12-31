@@ -169,3 +169,14 @@ That’s why the demo opens with **“Name a famous architect.”** Try `da Vinc
 | Leonardo da Vinci · Common · 200 m | Jan Letzel · Mythic · 2,200 m |
 | :---: | :---: |
 | [![Da Vinci is accepted. A clownfish swims beside the lure at 200 m.](docs/screenshots/davinci.jpg)](docs/screenshots/davinci.jpg) | [![Jan Letzel takes the lure to the Midnight zone at 2,200 m.](docs/screenshots/mythic.jpg)](docs/screenshots/mythic.jpg) |
+
+## How to contribute
+
+**Did Tideline reject a valid answer?** [Open an issue](https://github.com/Anteikul/tideline/issues/new) with the question, the language you played in and the exact answer you typed. For other bugs, include the steps to reproduce them and what you expected to happen.
+
+To contribute a fix, a question or a translation, [fork the repository](https://github.com/Anteikul/tideline/fork) and create a branch from `main`.
+
+1. Edit [bank.mjs](bank.mjs) for questions and rarity, [answers.mjs](answers.mjs) for localized answers or [locales.mjs](public/locales.mjs) for interface text and translated questions.
+2. With Node.js 22 or newer, run `node server.mjs` and try your change at [localhost:3187](http://127.0.0.1:3187).
+3. If your change affects offline play, run `node build-offline.mjs` and include the updated `Tideline.html`. Run `node build-offline.mjs --check` and `node --test tests/*.test.mjs`.
+4. Push your branch and [open a pull request](https://github.com/Anteikul/tideline/compare) against `main`. Describe what changed and how you tested it. A screenshot helps with visual changes.

@@ -109,3 +109,14 @@ Deshalb geht es in der ersten Frage um Architektur. Probier `da Vinci` und nach 
 | Leonardo da Vinci · Häufig · 200 m | Jan Letzel · Mythisch · 2.200 m |
 | :---: | :---: |
 | [![Ein Clownfisch neben dem Köder in 200 m Tiefe.](docs/screenshots/davinci.jpg)](docs/screenshots/davinci.jpg) | [![Mit Jan Letzel erreicht der Köder 2.200 m.](docs/screenshots/mythic.jpg)](docs/screenshots/mythic.jpg) |
+
+## So kannst du mitmachen
+
+**Hat Tideline eine richtige Antwort abgelehnt?** [Melde den Fehler](https://github.com/Anteikul/tideline/issues/new) mit der Frage, der Spielsprache und dem genauen Wortlaut deiner Eingabe. Beschreibe bei anderen Fehlern, wie sie sich reproduzieren lassen und was du erwartet hast.
+
+Für eine Korrektur, eine neue Frage oder eine Übersetzung kannst du [einen Fork erstellen](https://github.com/Anteikul/tideline/fork) und von `main` einen neuen Branch abzweigen.
+
+1. Fragen und Seltenheitsstufen findest du in [bank.mjs](bank.mjs), übersetzte Antworten in [answers.mjs](answers.mjs) und die Texte der Oberfläche sowie übersetzte Fragen in [locales.mjs](public/locales.mjs).
+2. Starte mit Node.js 22 oder neuer `node server.mjs` und teste deine Änderung auf [localhost:3187](http://127.0.0.1:3187).
+3. Betrifft die Änderung auch die Offline-Version, führe `node build-offline.mjs` aus und nimm die aktualisierte Datei `Tideline.html` in den Commit auf. Prüfe danach alles mit `node build-offline.mjs --check` und `node --test tests/*.test.mjs`.
+4. Lade den Branch auf GitHub hoch und [öffne einen Pull Request](https://github.com/Anteikul/tideline/compare) für `main`. Beschreibe kurz die Änderung und deine Tests. Bei visuellen Änderungen hilft ein Screenshot.

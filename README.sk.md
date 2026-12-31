@@ -109,3 +109,14 @@ Preto sa prvá otázka týka architektúry. Skús `da Vinci` a po obnovení str�
 | Leonardo da Vinci · Bežná · 200 m | Jan Letzel · Mýtická · 2 200 m |
 | :---: | :---: |
 | [![Pri návnade v hĺbke 200 m pláva klaun očkatý.](docs/screenshots/davinci.jpg)](docs/screenshots/davinci.jpg) | [![Jan Letzel poslal návnadu do hĺbky 2 200 m.](docs/screenshots/mythic.jpg)](docs/screenshots/mythic.jpg) |
+
+## Ako prispieť
+
+**Neuznala ti hra správnu odpoveď?** [Nahlás chybu](https://github.com/Anteikul/tideline/issues/new) a pridaj znenie otázky, jazyk hry a presný text odpovede. Pri iných chybách opíš, ako ich zopakovať a čo sa malo stať.
+
+Ak chceš niečo opraviť, pridať otázku alebo vylepšiť preklad, [vytvor si fork](https://github.com/Anteikul/tideline/fork) a z vetvy `main` vytvor novú vetvu.
+
+1. Otázky a vzácnosť odpovedí upravíš v [bank.mjs](bank.mjs), preklady odpovedí v [answers.mjs](answers.mjs) a texty rozhrania aj preklady otázok v [locales.mjs](public/locales.mjs).
+2. S Node.js 22 alebo novším spusti `node server.mjs` a vyskúšaj zmenu na [localhost:3187](http://127.0.0.1:3187).
+3. Ak sa zmena týka aj offline hry, spusti `node build-offline.mjs` a prilož aktualizovaný súbor `Tideline.html`. Potom spusti `node build-offline.mjs --check` a `node --test tests/*.test.mjs`.
+4. Nahraj vetvu na GitHub a [otvor pull request](https://github.com/Anteikul/tideline/compare) do `main`. Stručne opíš zmenu a spôsob overenia. Pri vizuálnych úpravách pomôže snímka obrazovky.
