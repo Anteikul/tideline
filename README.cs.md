@@ -6,7 +6,7 @@ Loď nahodí návnadu. Na každou z pěti otázek stačí **jedna správná odpo
 
 Na odpověď máš **15 sekund** od zobrazení otázky. V menu čas běží dál. Když se spleteš, můžeš odpověď do vypršení času opravit. Když čas vyprší, návnada zůstane na místě. Hra krátce označí nezodpovězenou otázku a sama přejde na další. Po páté otázce se zobrazí výsledky.
 
-Při sestupu míjí návnada barevné čáry. Jejich rozestupy odpovídají metrům v tabulce. Šipka vpravo ukazuje, ve které z pěti zón se návnada nachází. Políčka nahoře se zbarví podle vzácnosti odpovědi. Křížek znamená, že vypršel čas. Po úlovku se další otázka otevře automaticky. Na každou novou otázku máš znovu celých 15 sekund.
+Při sestupu míjí návnada barevné čáry. Jejich rozestupy odpovídají metrům v tabulce. Šipka vpravo ukazuje, ve které z pěti zón se návnada nachází. Políčka nahoře se zbarví podle vzácnosti odpovědi. Křížek znamená, že vypršel čas. Jakmile se návnada zastaví, na dvě sekundy se ukáže vzácnost odpovědi, její znění a počet získaných metrů. Pak se automaticky otevře další otázka s plnými 15 sekundami.
 
 Zvuky nahození, šplouchnutí, navijáku, bublinek, odpočtu i odpovědí vytváří prohlížeč. Všechny můžeš vypnout ikonou reproduktoru.
 

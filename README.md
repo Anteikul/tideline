@@ -6,9 +6,9 @@ Cast a line from a fishing boat and see how deep you can go in five questions. E
 
 ## How to play
 
-You have **15 seconds** per question. The clock starts after the cast or descent and keeps running in menus. Enter one answer. A wrong guess lets you try again until time runs out. If time runs out, the lure stays at its current depth. The game briefly marks the missed question and automatically opens the next question or the final results.
+You have **15 seconds** per question. The clock starts when the question opens and keeps running in menus. Enter one answer. A wrong guess lets you try again until time runs out. If time runs out, the lure stays at its current depth. The game briefly marks the missed question and automatically opens the next question or the final results.
 
-During a descent, the colored lines pass the lure at distances set by the answer bank. The arrow on the right tracks the lure through five zones. Each square at the top takes the color of the answer or shows a cross for a timeout. The next question opens automatically after a catch. Each new question gets the full 15 seconds.
+During a descent, the colored lines pass the lure at distances set by the answer bank. The arrow on the right tracks the lure through five zones. Each square at the top takes the color of the answer or shows a cross for a timeout. Once the lure settles, the game shows the rarity, accepted answer and metres gained for two seconds. The next question then opens automatically with a full 15 seconds.
 
 The sound control mutes the cast, splash, reel, bubbles, clock and answer effects together. The browser generates them locally using Web Audio.
 
@@ -87,7 +87,7 @@ After changing the answer bank, game logic or web assets, run `node build-offlin
 
 ## Server sessions
 
-The server checks rarity, depth and the arrival time of each submitted answer. Send `/api/start` to create a dive, then send the `ready` action to `/api/play` after the cast. The server reveals the prompt and starts a fixed 15-second clock. One accepted answer locks the question. Use `next` after a descent or timeout, then `ready` to open the following question. Each anonymous game expires after 30 minutes without a successful move. All game state is in memory and restarts clear it. This version is designed for one server process. The safety limit of 600 request units per source address per minute is shared by clients behind the same reverse proxy. Starting a game costs ten units. All other API calls cost one.
+The server checks rarity, depth and the arrival time of each submitted answer. Send `/api/start` to create a dive, then send the `ready` action to `/api/play` after the cast. The server reveals the prompt and starts a fixed 15-second clock. One accepted answer locks the question. Use `next` after the catch reveal or timeout, then `ready` to open the following question. Each anonymous game expires after 30 minutes without a successful move. All game state is in memory and restarts clear it. This version is designed for one server process. The safety limit of 600 request units per source address per minute is shared by clients behind the same reverse proxy. Starting a game costs ten units. All other API calls cost one.
 
 ## Optional future reviewer
 

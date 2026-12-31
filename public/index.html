@@ -14,6 +14,7 @@
 <main id="tideline-atlas" aria-label="Tideline">
 <canvas class="ocean" role="img" aria-label="Tideline. A fishing boat on the ocean."></canvas>
 <div class="controls"></div>
+<div id="catch" role="status" aria-atomic="true"></div>
 <section class="quiz" aria-label="Word dive" hidden>
  <h1 id="question"></h1>
  <form id="guessForm" autocomplete="off">
@@ -22,7 +23,7 @@
    <svg viewBox="0 0 22 18" width="22" height="18" aria-hidden="true" fill="currentColor"><path d="M19 1h3v10H6l4 4-2 2-8-7 8-8 2 2-4 4h13z"/></svg>
   </button>
  </form>
- <div id="catch" hidden aria-live="polite"><span></span><strong></strong></div>
+ <div id="timeout" hidden aria-live="polite">Time’s up</div>
  <div class="readout">
    <span id="clock" role="timer" aria-label="Time left" hidden>
      <svg aria-hidden="true" viewBox="0 0 14 16" fill="currentColor" shape-rendering="crispEdges">

@@ -45,7 +45,6 @@ body{min-width:300px}
 #tideline-atlas .quiz{--time-color:#80e5ff}
 #tideline-atlas .quiz[data-clock=low]{--time-color:#ffcf74}
 #tideline-atlas .quiz[data-clock=urgent]{--time-color:#ff81a2}
-#tideline-atlas .quiz[data-clock=done]{--time-color:var(--tone)}
 #tideline-atlas #clock{display:inline-flex;align-items:center;gap:6px;color:var(--time-color);font:bold 16px/1 'Courier New',monospace;font-variant-numeric:tabular-nums}
 #tideline-atlas #clock svg{width:14px;height:16px}
 #tideline-atlas #timebar{height:7px;flex:1;background:#283c56;mask-image:repeating-linear-gradient(90deg,black 0 calc(6.66667% - 2px),transparent calc(6.66667% - 2px) 6.66667%)}
@@ -59,12 +58,8 @@ body{min-width:300px}
 #tideline-atlas .quiz button:hover{color:#ff90b4}
 #tideline-atlas .quiz .send,#tideline-atlas #advance{background:#80e5ff;color:#071425;padding:10px 16px;box-shadow:inset 0 -4px #51afcc}
 #tideline-atlas .quiz .send:hover,#tideline-atlas #advance:hover{background:#ff89ad;box-shadow:inset 0 -4px #db5a8b;color:#061227}
-#tideline-atlas #catch{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0b162b;border-left:3px solid var(--tone);padding:10px 12px;color:#ecf6ff;font-size:16px;line-height:1.3}
-#tideline-atlas #catch span{overflow-wrap:anywhere}
-#tideline-atlas .quiz[data-clock=done]{bottom:10%;width:max-content;max-width:calc(100% - 44px);padding:0;background:#091528ed;box-shadow:0 0 0 3px #030b18,0 6px 0 2px #07132677;pointer-events:none}
-#tideline-atlas .quiz[data-clock=done] :is(h1,.readout){display:none}
-#tideline-atlas .quiz[data-clock=done] #catch{padding:12px 18px;gap:20px;border-left-width:4px;background:none;font-weight:bold}
-#tideline-atlas #catch strong{font-size:15px;color:var(--tone);white-space:nowrap}
+#tideline-atlas #timeout{min-height:48px;display:flex;align-items:center;background:#0b162b;border-left:3px solid #ff755f;padding:10px 12px;color:#ecf6ff;font-size:16px;line-height:1.3}
+#tideline-atlas #catch{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;top:0;left:0}
 #tideline-atlas #message{margin:10px 0 0;color:#a7dafa;font-size:14px}
 #tideline-atlas #message:empty,#tideline-atlas .readout:not(:has(> :not([hidden]))){display:none}
 #tideline-atlas #message[data-result=error]{color:#ff9ab3}
@@ -74,8 +69,6 @@ body{min-width:300px}
  #tideline-atlas .quiz{padding:16px;bottom:25px}
  #tideline-atlas .quiz .send{padding:7px 12px}
  #tideline-atlas .readout{gap:9px;margin-top:12px}
- #tideline-atlas .quiz[data-clock=done] #catch{padding:9px 10px;gap:10px}
  #tideline-atlas .quiz h1{font-size:20px;margin:0 0 12px}
- #tideline-atlas #catch{font-size:14px;padding:8px}
- #tideline-atlas #catch strong{font-size:13px}
+ #tideline-atlas #timeout{font-size:14px;padding:8px}
 }
