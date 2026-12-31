@@ -68,7 +68,29 @@ function zonePosition(m){
   return z+clip((m-start)/(end-start),0,1);
 }
 const dropDuration=metres=>1700+metres*1.04;
-const dropProgress=u=>smooth((u-.08)/.65);
+const dropProgress=u=>smooth((u-.08)/.58);
+const castDepth=.34;
+const screenHeightsPerMetre=.00113;
+// Let the lure fall through the first 200 m in a stationary view. On a
+// longer drop the camera trails it, then settles after the lines fade out.
+function diveCamera(drop,u){
+  const distance=(drop.to-drop.from)*dropProgress(u);
+  const excess=max(0,distance-200);
+  const pan=excess*excess/(excess+84);
+  return drop.from+pan+(distance-pan)*smooth((u-.82)/.18);
+}
+// The surface and every submerged object use the same vertical translation.
+// A level's absolute depth stays fixed for the duration of a question.
+function waterView(s,H,horizon){
+  const metres=s.playing?(s.drop?diveCamera(s.drop,s.progress):s.metres):0;
+  const scale=H*screenHeightsPerMetre;
+  const approach=s.playing?min(s.depth,castDepth):s.depth;
+  const scroll=r(H*.81*approach+metres*scale);
+  const waterline=horizon-scroll;
+  const origin=max(H*.34,horizon-H*.81*castDepth+52);
+  const at=m=>origin+H*.81*castDepth+m*scale-scroll;
+  return {waterline,scroll,at};
+}
 const miss='#ff755f';
 const format=m=>m.toLocaleString('en-US')+' m';
 const recordKey='tideline.bestDepth.v1';
@@ -86,7 +108,7 @@ function record(m){
 const biomeAt=m=>biomes.reduce((z,[,d],i)=>m>=d?i:z,0);
 // Compress the long distances below the shelf without losing the surface cast.
 function seaCamera(m){
-  if(m<=0)return .34;
+  if(m<=0)return castDepth;
   const z=biomeAt(m),floorM=biomes[z][1],end=biomes[z+1]?.[1]??11000;
   return z+1+(z===4?.36:.85)*clip((m-floorM)/(end-floorM),0,1);
 }
@@ -192,7 +214,9 @@ function scene(W,H,time,s,fill,g){
  const {mob,short,width,x,ht,bottom,bar,primary,secondary,horizon,pad,guide}=layout(W,H);
  const {theme,hover,zone,depth,flag,sound}=s, t=s.still?0:time, p=palettes[theme], hits=[];
  const unit=mob?1.6:clip(W/470,1.9,3.8);
- const y0=r(horizon-depth*H*.81);
+ const {waterline:y0,scroll,at:waterY}=waterView(s,H,horizon);
+ const drop=s.drop,u=s.progress;
+ const reveal=drop?(s.still?1:smooth(u/.075)*(1-smooth((u-.73)/.09))):0;
  function box(x,y,w,h,c){fill(r(x),r(y),r(x+w)-r(x),r(y+h)-r(y),c)}
  const heat=key=>s.warmth?.[key]??(hover===key?1:0);
  function layer(opacity,dy,draw){
@@ -353,6 +377,32 @@ function scene(W,H,time,s,fill,g){
    }
  }
 
+ // Draw the marks inside the water, behind shoals, particles and reefs.
+ if(reveal)layer(reveal,0,()=>{
+   const left=mob?14:pad+18,right=W-pad-(mob?104:120);
+   const size=mob?10:12,step=mob?7:9;
+   for(const [i,level] of drop.levels.entries()){
+     const mark=drop.from+level.metres;
+     const yy=r(waterY(mark));
+     if(yy<max(102,L+12)||yy>H+size+4)continue;
+     const arrived=i===drop.tier&&s.metres>=mark;
+     const passed=s.metres>mark;
+     const c=tones[i],light=arrived?1:passed?.43:.82;
+     const weight=light*smooth((yy-max(102,L+12))/50);
+     const pulse=arrived?1-smooth((u-.66)/.09):0;
+     const edge=mob?22:54;
+     for(let j=left-edge;j<right;j+=10){
+       const fade=weight*smooth((j-left+edge)/edge)*smooth((right-j)/edge);
+       const width=arrived?10:6;
+       if(arrived)box(j,yy-3,width,7,alpha(c,fade*(.08+.16*pulse)));
+       box(j,yy,width,arrived?2:1,alpha(c,fade*(arrived?.96:.77)));
+     }
+     const title=level.name.toUpperCase(),labelY=yy-size-2;
+     const labelX=max(left,r(W*.14));
+     text(title,labelX+1,labelY+2,size,step,alpha(dark,.88*weight),'left');
+     text(title,labelX,labelY,size,step,alpha(c,weight),'left');
+   }
+ });
  // Fish travel in shoals. Position is a function of elapsed time and camera depth.
  for(let j=0;j<5;j++){
    const dir=j%2===0?1:-1,speed=11+j*3.3;
@@ -360,7 +410,7 @@ function scene(W,H,time,s,fill,g){
    for(let i=0;i<(mob?5:9);i++){
      const [a,b,c,e]=dust[j*9+i],k=unit*(.43+.58*e);
      const xx=(dir===1?lead:W-lead)-dir*(a*96+i*6)+sin(t*.93+i)*6;
-     const yy=wrap(H*(.63+j*.184)-depth*H*(.24+j*.075)+37*b+cos(t*.8+i)*3,H+40)-20;
+     const yy=wrap(H*(.63+j*.184)-scroll/.81*(.24+j*.075)+37*b+cos(t*.8+i)*3,H+40)-20;
      if(yy<L+9||xx<-24||xx>W+24)continue;
      const col=alpha('#01091c',(.26+c*.36)*smooth((yy-L-9)/22));
      const flick=.56+abs(sin(t*(4.7+c*2)+i))*.64;
@@ -378,7 +428,7 @@ function scene(W,H,time,s,fill,g){
  }
  dust.forEach(([a,b,c,e],i)=>{
    const isBubble=i<21&&c>.17;
-   const travel=H*depth*(.33+c*.76);
+   const travel=scroll*(.33+c*.76)/.81;
    const speed=isBubble?15+e*16:i%4===0?-3:2+3.1*e;
    const xx=W*a+sin(t*(isBubble?1.1:.51)+23*b)*(.45+c)*8;
    const yy=wrap(b*(H+24)-t*speed-travel,H+24)-12;
@@ -569,49 +619,13 @@ function scene(W,H,time,s,fill,g){
  }
  if(s.playing){
    const aim=W*.5+sin(t*.93)*min(10,W*.014);
-   const startY=max(H*.34,y0+52);
-   const drop=s.drop,u=s.progress;
-   const reveal=drop?(s.still?1:smooth(u/.09)*(1-smooth((u-.88)/.12))):0;
-   // The line first pays out, then the camera follows the lure through the water.
-   // The same metre scale positions every threshold, including those off screen.
-   const travelled=drop?s.metres-drop.from:0;
-   const pxPerMetre=H*.00113;
-   const sink=H*.21*(1-Math.exp(-travelled*pxPerMetre/(H*.21)));
-   const follow=s.still?0:smooth((u-.82)/.18);
+   const baitY=waterY(s.metres);
    const flight=clip((cast-.28)/.46,0,1),settle=smooth((cast-.74)/.26);
    const xx=tipX+(aim-tipX)*flight;
    const water=y0+wave(xx);
    const hookY=tipY+(water-tipY)*flight-4*flight*(1-flight)*min(H*.14,120)+
-      (startY-water)*settle+sink*(1-follow)+
+      (baitY-water)*settle+
       sin(t*2.22)*3.1*settle*(1-reveal);
-   if(reveal){
-     const left=mob?14:pad+18,right=ruler-(mob?94:110);
-     layer(reveal,0,()=>{
-       box(0,0,W,H,'#03102352');
-       for(const [i,level] of drop.levels.entries()){
-         const yy=r(hookY+(level.metres-travelled)*pxPerMetre);
-         if(yy<120||yy>H+17)continue;
-         const lit=i===drop.tier&&travelled>=level.metres;
-         const passed=travelled>level.metres;
-         const c=tones[i],weight=(lit?1:passed?.43:.82)*smooth((yy-120)/56);
-         const step=mob?7:9,size=mob?10:12;
-         const title=level.name.toUpperCase();
-         const span=right-left;
-         if(lit){
-           const shine=1-smooth((u-.73)/.14);
-           box(left,yy-5,span,11,alpha(c,.1+.17*shine));
-           box(left,yy-1,span,3,c);
-         }else{
-           for(let j=left;j<right;j+=11)box(j,yy,min(6,right-j),2,alpha(c,weight*.78));
-         }
-         const col=alpha(c,weight);
-         const labelX=left+5,labelY=yy-size-3;
-         box(left,yy-size-10,title.length*step+10,size+8,alpha(dark,.73*weight));
-         text(title,labelX,labelY,size,step,col,'left');
-         box(left-2,yy-2,5,5,col);box(right-3,yy-2,5,5,col);
-       }
-     })
-   }
    // A slack parabola in the air straightens into a drifting underwater line.
    const k=clip(W/435,1.9,3.8);
    const lineX=tipX+(xx-tipX)*smooth(clip((10-y0)/100,0,1));
@@ -1037,10 +1051,8 @@ function paintQuiz(data){
   landed.hidden=true;
   form.hidden=false;
   advance.hidden=true;
-  if(data.status==='unknown'){
-    note('Try again','error');effect('wrong');
-    appear(field,[{translate:'0 0'},{translate:'-4px 0'},{translate:'3px 0'},{translate:'0 0'}],240)
-  }else note('');
+  note('');
+  if(data.status==='unknown')effect('wrong');
   if(!menu&&data.remainingMs>0){
     field.focus({preventScroll:true});
     if(data.status==='unknown')field.select()
@@ -1065,7 +1077,7 @@ async function requestMove(action,payload,signal){
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal
   });
   const data=await res.json();
-  if(!res.ok)throw Object.assign(new Error(data.error||'Try again.'),{status:res.status});
+  if(!res.ok)throw Object.assign(new Error(data.error||'Connection lost'),{status:res.status});
   return data;
 }
 // END HOSTED TRANSPORT
@@ -1298,8 +1310,9 @@ function update(now){
  if(S.drop){
    const f=dropProgress(S.progress);
    S.metres=S.drop.from+(S.drop.to-S.drop.from)*f;
-   S.depth=oldDepth+(S.target-oldDepth)*f;
    const drop=S.drop,delta=S.metres-drop.from;
+   const pan=(diveCamera(drop,S.progress)-drop.from)/(drop.to-drop.from);
+   S.depth=oldDepth+(S.target-oldDepth)*pan;
    if(f===1){
      if(!S.marks[S.round-1])effect('land',drop.tier);
      S.marks[S.round-1]=tones[drop.tier];
