@@ -147,7 +147,9 @@ Hru otevřeš na [http://127.0.0.1:3187](http://127.0.0.1:3187). Chování serve
 
 ## Licence
 
-Podle [nekomerční licence Tideline](LICENSE.md) můžeš hru zdarma používat, upravovat, hostovat a sdílet se stejnou licencí a uvedením autora. Hra i upravené verze musí zůstat bezplatné. Placený přístup, předplatné, reklamy i zpoplatnění přes vlastní backend jsou zakázané.
+Podle [nekomerční licence Tideline](LICENSE.md) můžeš hru přejmenovat, libovolně změnit kód, připojit vlastní backend, hru provozovat i sdílet. Při šíření zachovej původní údaj o autorství a stejnou licenci.
+
+**Originál i každá upravená verze musí zůstat zdarma.** Můžeš přidat nenápadné tlačítko **Podpořit**. Dobrovolné příspěvky slouží na vývoj a provoz hry. Případný přebytek zůstává na budoucí náklady projektu. Na hře nesmíš vydělávat ani ji financovat reklamou. Kdo nepřispěje, má stejný obsah, funkce i kvalitu hry. Další obsah může odemknout postup ve hře, nikdy platba.
 
 ## Proč?
 

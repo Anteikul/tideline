@@ -98,7 +98,9 @@ Kopiere [.env.example](.env.example) nach `.env`. Mit `TIDELINE_PORT` änderst d
 
 ## Lizenz
 
-Die [nichtkommerzielle Tideline-Lizenz](LICENSE.md) erlaubt kostenlose Nutzung, Änderungen, Hosting und Weitergabe unter derselben Lizenz mit Urhebervermerk. Auch abgewandelte Versionen müssen kostenlos bleiben. Bezahlzugänge, Abos, Werbung und Gebühren über ein eigenes Backend sind untersagt.
+Die [nichtkommerzielle Tideline-Lizenz](LICENSE.md) erlaubt dir, das Spiel umzubenennen, den Code beliebig zu ändern, ein eigenes Backend anzubinden und das Spiel zu hosten und weiterzugeben. Behalte bei der Weitergabe den ursprünglichen Urhebervermerk und dieselbe Lizenz bei.
+
+**Das Original und alle abgeleiteten Versionen müssen kostenlos bleiben.** Ein dezenter Button zum **Unterstützen** ist erlaubt. Freiwillige Beiträge dürfen die Kosten für Entwicklung und Betrieb decken. Überschüsse bleiben für künftige Projektkosten reserviert. Gewinne, Werbung, Bezahlschranken und bezahlte Vorteile sind verboten. Wer nichts spendet, erhält dieselben Inhalte und Funktionen in gleicher Qualität. Nur der Spielfortschritt darf Inhalte freischalten, niemals eine Zahlung.
 
 ## Warum?
 

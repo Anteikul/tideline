@@ -158,7 +158,9 @@ One server process keeps anonymous games in memory. Restarting clears them. Sess
 
 ## License
 
-The [Tideline Non-Commercial Software License](LICENSE.md) allows free non-commercial use, hosting, changes and redistribution with the same license and copyright notice. Keep the game and its forks free. Paid access, subscriptions, ads and charges routed through a separate backend are prohibited.
+The [Tideline Non-Commercial Software License](LICENSE.md) lets you rename the game, change any part of the code, connect your own backend, host it and share it. Keep the original copyright notice and the same license when distributing copies.
+
+**The original game and every fork must stay free.** You may offer an optional **Support** button to cover development and running costs. Keep any surplus for future project costs. No personal or business profit, ads, paywalls or paid perks. Players who never donate get the same experience. Progress can unlock content. Payment cannot.
 
 ## Why?
 
