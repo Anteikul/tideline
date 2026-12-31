@@ -151,9 +151,9 @@ Podle [nekomerční licence Tideline](LICENSE.md) můžeš hru zdarma používat
 
 ## Proč?
 
-> Nasral jsem se, že mi to nevzalo da Vinciho jako architekta, a proto jsem udělal stejný vizuál pro lidi, aby si mohli udělat svůj vlastní [Krillion](https://krillion.io/), kterej je lepší a kde po nich nikdo nechce prachy za vědomostní hru.
+Tideline vznikl poté, co [Krillion](https://krillion.io/) neuznal Leonarda da Vinciho jako architekta. S Tideline si může každý vytvořit vlastní bezplatný kvíz a sám určit, které odpovědi platí.
 
-Proto se v ukázce jako první ptám na známého architekta. Zkus `da Vinci` a při dalším načtení `Jan Letzel`. Obě odpovědi platí. Jak hluboko tě každá z nich dostane, si ve vlastní verzi určíš sám.
+Proto se první otázka v ukázce týká architektury. Zkus `da Vinci` a při dalším načtení `Jan Letzel`. Obě odpovědi platí. Jak hluboko tě každá z nich dostane, si ve vlastní verzi určíš sám.
 
 | Leonardo da Vinci · Běžná · 200 m | Jan Letzel · Mýtická · 2 200 m |
 | :---: | :---: |

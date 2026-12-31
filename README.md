@@ -169,10 +169,3 @@ That’s why the demo opens with **“Name a famous architect.”** Try `da Vinc
 | Leonardo da Vinci · Common · 200 m | Jan Letzel · Mythic · 2,200 m |
 | :---: | :---: |
 | [![Da Vinci is accepted. A clownfish swims beside the lure at 200 m.](docs/screenshots/davinci.jpg)](docs/screenshots/davinci.jpg) | [![Jan Letzel takes the lure to the Midnight zone at 2,200 m.](docs/screenshots/mythic.jpg)](docs/screenshots/mythic.jpg) |
-
-<details>
-<summary>V originále česky</summary>
-
-> Nasral jsem se, že mi to nevzalo da Vinciho jako architekta, a proto jsem udělal stejný vizuál pro lidi, aby si mohli udělat svůj vlastní Krillion, kterej je lepší a kde po nich nikdo nechce prachy za vědomostní hru.
-
-</details>
