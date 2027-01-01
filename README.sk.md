@@ -23,6 +23,8 @@
 
 Na vlastnú hru ti stačí **frontend v priečinku [public/](public/)**. Obsahuje rozhranie, animácie, zvuky a atlas. Tvoj backend vyberá otázky, stráži čas, kontroluje odpovede a počíta hĺbku. [Server v Node.js](server.mjs) a offline verzia sú voliteľné ukážky.
 
+**Hľadáš príklad?** [tideline-backend](https://github.com/Anteikul/tideline-backend) je malý backend v Pythone bez balíčkov na inštaláciu. Jedným príkazom ho spustíš aj s hrou a vlastné otázky pridáš v jedinom súbore.
+
 Obsah `public/` sprístupni v koreni webu. Hra potrebuje dve volania JSON.
 
 | Požiadavka | Úloha servera |

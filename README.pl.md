@@ -23,6 +23,8 @@
 
 Do własnej gry wystarczy **frontend z katalogu [public/](public/)**. Znajdziesz tam interfejs, animacje, dźwięki i atlas. Twój backend wybiera pytania, pilnuje czasu, sprawdza odpowiedzi i oblicza głębokość. [Serwer Node.js](server.mjs) oraz plik offline to opcjonalne wersje demonstracyjne.
 
+**Szukasz przykładu?** [tideline-backend](https://github.com/Anteikul/tideline-backend) to mały backend w Pythonie bez dodatkowych pakietów. Jedno polecenie uruchamia go razem z grą, a własne pytania dodasz w jednym pliku.
+
 Umieść zawartość `public/` w głównym katalogu witryny. Frontend wysyła dwa rodzaje żądań w formacie JSON.
 
 | Żądanie | Zadanie serwera |

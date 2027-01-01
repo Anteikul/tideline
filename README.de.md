@@ -23,6 +23,8 @@
 
 Für dein eigenes Spiel brauchst du **nur das Frontend in [public/](public/)**. Es enthält die Bedienoberfläche, Animationen, Geräusche und den Artenatlas. Dein Backend wählt Fragen aus, überwacht die Zeit, prüft Antworten und berechnet die Tiefe. Der [Node.js-Server](server.mjs) und die Offline-Datei sind optionale Demos.
 
+**Suchst du ein Beispiel?** [tideline-backend](https://github.com/Anteikul/tideline-backend) ist ein kleines Backend in Python ohne zusätzliche Pakete. Ein Befehl startet es zusammen mit dem Spiel, eigene Fragen kommen in eine einzige Datei.
+
 Stelle den Inhalt von `public/` im Stammverzeichnis der Website bereit. Das Frontend sendet zwei Arten von JSON-Anfragen.
 
 | Anfrage | Aufgabe des Servers |

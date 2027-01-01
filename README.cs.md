@@ -23,6 +23,8 @@
 
 Pro vlastní hru ti stačí **frontend ze složky [public/](public/)**. Obsahuje herní obrazovku, animace, zvuky a atlas. Backend si napíšeš sám. Vybírá otázky, hlídá čas, vyhodnocuje odpovědi a počítá hloubku.
 
+**Hledáš příklad?** [tideline-backend](https://github.com/Anteikul/tideline-backend) je malý backend v Pythonu bez balíčků k instalaci. Jedním příkazem ho spustíš i s hrou a vlastní otázky přidáš v jediném souboru.
+
 Na svém webu zpřístupni obsah `public/` v kořeni a na stejné doméně obsluž dvě volání API.
 
 | Požadavek | Co udělá tvůj backend |

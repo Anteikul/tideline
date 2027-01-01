@@ -4,6 +4,7 @@ Take the contents of [public/](../public/) for the frontend. The browser handles
 
 ## Choose a connection
 
+- **Example backend** — [tideline-backend](https://github.com/Anteikul/tideline-backend) implements everything below in one Python file. Run it with this frontend, then replace the questions or rules with your own.
 - **Bundled Node.js server** — run `node server.mjs` with Node.js 22+ for a playable reference implementation. No credentials or external services are required.
 - **Your server behind Node.js** — put `TIDELINE_BACKEND_URL=http://quiz:8080/api` in the Compose `.env` and run `docker compose up --build --wait`. Replace the example with an address reachable from the container. For plain Node, set the variable in the process environment. The browser keeps using `/api`. Node forwards JSON only to the configured base plus `/start` or `/play`. Leave the setting empty to restore the demo. Check `GET /healthz` for `mode` equal to `local` or `proxy`. This checks the frontend server only.
 - **Static host** — serve `public/` at the site root with a JavaScript MIME type for `.mjs`. Route `/api` to your own service or set the `tideline-api` meta tag in [index.html](../public/index.html) to your API base. For a different origin, use HTTPS and allow that frontend origin, POST, OPTIONS and Content-Type in CORS. Keep secrets on the server. For other wire formats, adapt [requestMove](../public/backend.mjs). The standalone `Tideline.html` always runs offline.

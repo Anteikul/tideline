@@ -23,6 +23,8 @@
 
 To build your own game, take **just the frontend in [public/](public/)**. It handles the interface, animations, sound and Field Guide. You write the backend that picks questions, enforces the timer, checks answers and calculates depth.
 
+**Looking for an example?** [tideline-backend](https://github.com/Anteikul/tideline-backend) is a small backend in Python with no packages to install. One command starts it together with this game, and you add your own questions in a single file.
+
 Serve the contents of `public/` at your site’s root and handle two JSON requests on the same origin.
 
 | Request | What your backend does |
