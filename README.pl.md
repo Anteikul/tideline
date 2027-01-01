@@ -2,7 +2,8 @@
 
 <p align="center">
   <strong>Frontend do quizu w stylu pixel art z własnym backendem.</strong><br>
-  Ty wybierasz pytania, ustalasz poprawne odpowiedzi i ich rzadkość. Tideline zajmuje się animacją zanurzenia.
+  Ty wybierasz pytania, ustalasz poprawne odpowiedzi i ich rzadkość. Tideline zajmuje się animacją zanurzenia.<br>
+  Niezależna gra inspirowana grą <a href="https://krillion.io/">Krillion</a>.
 </p>
 
 <p align="center">

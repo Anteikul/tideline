@@ -2,7 +2,8 @@
 
 <p align="center">
   <strong>A pixel art trivia frontend for your own backend.</strong><br>
-  You choose the questions, decide which answers count and set their rarity. Tideline animates the dive.
+  You choose the questions, decide which answers count and set their rarity. Tideline animates the dive.<br>
+  An independent game inspired by <a href="https://krillion.io/">Krillion</a>.
 </p>
 
 <p align="center">

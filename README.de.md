@@ -2,7 +2,8 @@
 
 <p align="center">
   <strong>Ein Pixelart-Frontend für dein Quiz mit eigenem Backend.</strong><br>
-  Du wählst die Fragen, legst gültige Antworten fest und bestimmst ihre Seltenheit. Tideline animiert den Tauchgang.
+  Du wählst die Fragen, legst gültige Antworten fest und bestimmst ihre Seltenheit. Tideline animiert den Tauchgang.<br>
+  Ein unabhängiges Spiel, inspiriert von <a href="https://krillion.io/">Krillion</a>.
 </p>
 
 <p align="center">

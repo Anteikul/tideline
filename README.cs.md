@@ -2,7 +2,8 @@
 
 <p align="center">
   <strong>Frontend pro vědomostní hru s vlastním backendem.</strong><br>
-  Ty určuješ otázky, uznávané odpovědi a jejich vzácnost. Tideline se postará o celý ponor.
+  Ty určuješ otázky, uznávané odpovědi a jejich vzácnost. Tideline se postará o celý ponor.<br>
+  Nezávislá hra inspirovaná hrou <a href="https://krillion.io/">Krillion</a>.
 </p>
 
 <p align="center">
