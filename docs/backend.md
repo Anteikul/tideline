@@ -61,7 +61,7 @@ The final snapshot may carry a `recap` that fills in the screen after the dive. 
 }
 ```
 
-- **Comparison** — `deeper` is the percentage of today's dives that ended shallower. `depths` counts them in 23 steps of 500 m from 0 to 11,000 m. The curve appears when `depths` is present. Leave out `deeper` for the first dive of the day.
+- **Comparison** — `deeper` is the percentage of today's dives that ended shallower. `depths` counts them in 23 steps of 500 m from 0 to 11,000 m. The frontend draws them as one bell curve around their average. It appears when `depths` is present. Leave out `deeper` for the first dive of the day.
 - **Same catches** — `same` says how many other dives had the same answer in each round, or null for a miss.
 - **More answers** — `answers` has five items, one per round, each with all six tiers from the most common. Send the total `count` and the `names`, ideally all of them. The browser lists them from the rarest, with a filter and search. The example above is shortened.
 
