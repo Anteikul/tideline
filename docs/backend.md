@@ -48,4 +48,25 @@ Return HTTP 200 and a full snapshot on each successful call. This example follow
 - **Advance** — push `{"question":"…","answer":null,"timedOut":true}` for a miss, or the accepted answer object with `timedOut: false`. Reset the current answer to null. The round is always history length plus one. After the fifth result, return round 6, five history items, `finished: true`, `waiting: false` and `remainingMs: null`.
 - **Retries** — increment the revision for each state change. On a stale revision return the current snapshot with `status: "sync"`. Reject premature advances. Use HTTP 400 for invalid input, 409 for conflicting actions, 410 for expired games and 429 for rate limits. Include a JSON error object.
 
+## Optional recap
+
+The final snapshot may carry a `recap` that fills in the screen after the dive. Every field is optional, and the frontend leaves out what you don't send.
+
+```json
+"recap": {
+  "deeper": 79,
+  "depths": [0, 2, 5, 9, 12, 8, 6, 3, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  "same": [12, 0, 3, null, 5],
+  "answers": [[{"count": 3, "names": ["Cappuccino", "Espresso"]}]],
+  "nextMs": 51718000
+}
+```
+
+- **Comparison** — `deeper` is the percentage of today's dives that ended shallower. `depths` counts them in 23 steps of 500 m from 0 to 11,000 m. The curve appears when both are present.
+- **Same catches** — `same` says how many other dives had the same answer in each round, or null for a miss.
+- **More answers** — `answers` has five items, one per round, each with all six tiers from the most common. Send the total `count` and up to 20 `names` per tier. The example above is shortened.
+- **Countdown** — `nextMs` is the time until new questions.
+
+`/start` includes `"replay": true` when this browser has already finished a dive today, so you can leave repeated dives out of the comparison.
+
 See [game.mjs](../game.mjs) for the example engine, [the client checks](../public/backend.mjs) for the accepted snapshot shape and [integration tests](../tests/integration.test.mjs) for a full dive over HTTP.

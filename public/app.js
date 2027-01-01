@@ -145,6 +145,25 @@ function record(m){
   S.best=max(m,S.best,readBest());
   try{localStorage.setItem(recordKey,String(S.best))}catch{}
 }
+const logKey='tideline.log.v1';
+const dayName=(ago=0)=>{const d=new Date();d.setDate(d.getDate()-ago);return d.toLocaleDateString('sv')};
+function readLog(){
+  try{
+    const {dives,total,streak,day}=JSON.parse(localStorage.getItem(logKey));
+    if([dives,total,streak].every(n=>Number.isSafeInteger(n)&&n>=0)&&dives)return {dives,total,streak,day};
+  }catch{}
+  return {dives:0,total:0,streak:0,day:''}
+}
+function logDive(m){
+  const old=readLog(),today=dayName();
+  const streak=old.day===today?old.streak:old.day===dayName(1)?old.streak+1:1;
+  const log={dives:old.dives+1,total:old.total+m,streak,day:today};
+  try{localStorage.setItem(logKey,JSON.stringify(log))}catch{}
+  return log
+}
+// A whole dive is ranked halfway between five catches of one rarity and five of the next.
+const rankStarts=levels=>levels.map((l,i)=>i?r((levels[i-1].metres+l.metres)*2.5):0);
+const rankOf=(m,levels)=>rankStarts(levels).findLastIndex(start=>m>=start);
 const biomeAt=m=>biomes.reduce((z,[,d],i)=>m>=d?i:z,0);
 // Compress the long distances below the shelf without losing the surface cast.
 function seaCamera(m){
@@ -1235,7 +1254,7 @@ async function send(action){
   if(action==='answer'&&(run?.answer||!deadline||Date.now()>=deadline)){tickClock();return}
   busy=true;
   const epoch=gameEpoch;
-  const payload=action==='start'?{first:nextTopic,locale:language}:{id:run.id,revision:run.revision,action,text:action==='answer'?field.value:undefined};
+  const payload=action==='start'?{first:nextTopic,locale:language,replay:readLog().day===dayName()}:{id:run.id,revision:run.revision,action,text:action==='answer'?field.value:undefined};
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);
   quiz.setAttribute('aria-busy','true');
   try{
@@ -1247,7 +1266,7 @@ async function send(action){
     if(!prior||prior.round!==data.round)clearClock();
     run=data;nextTopic=undefined;
     if(data.finished){
-      recent=data;
+      recent={...data,at:performance.now()};S.log=logDive(data.depth);
       leaveQuiz();move(-1);show('results');return;
     }
     S.round=data.round;
@@ -1346,8 +1365,77 @@ function closeSheet(restore=true){
  onArrival();tickClock();
  requestDraw()
 }
-// The recap is rendered as HTML. Names can come from an independent server.
+// Names and questions can come from an independent server.
 const escapeName=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const fillIn=(s,value)=>s.replace('{0}',value);
+const heading=(label,detail='')=>'<h3>'+label+(detail?'<small>'+detail+'</small>':'')+'</h3>';
+// How many dives ended at each depth, blurred into one smooth hill.
+function depthCurve(depths,mine){
+  const at=m=>depths.reduce((sum,n,i)=>sum+n*Math.exp(-(((m-i*500)/850)**2)/2),0);
+  const xs=Array.from({length:89},(_,i)=>i*125),top=max(...xs.map(at));
+  const points=xs.map(m=>m/110+','+(100-at(m)/top*94).toFixed(2)).join(' ');
+  return '<div class="curve" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,100 L'+points+' L100,100Z"/><polyline points="'+points+'"/></svg>'+
+    '<i class="mine" style="left:'+mine/110+'%;height:'+at(mine)/top*94+'%"></i>'+
+    [0,2000,4000,6000,8000,10000].filter(m=>abs(m-mine)>1150).map(m=>'<span style="left:'+m/110+'%">'+m.toLocaleString(language)+'</span>').join('')+
+    '<span class="you" style="left:'+mine/110+'%">'+ui.recap.you+'</span></div>'
+}
+// Five lures side by side. The rarer the catch, the longer the line.
+function divePath(history,levels,art){
+  const end=levels[5].metres;
+  return '<div class="path" aria-hidden="true">'+[0,...levels.map(l=>l.metres)].map(m=>'<i style="top:'+m/end*100+'%"><span>'+m.toLocaleString(language)+'</span></i>').join('')+
+    history.map(({answer:a},i)=>'<div class="lure'+(a?'':' lost')+'" style="--i:'+i+';--tone:'+(a?tones[a.tier]:miss)+';height:'+(a?a.metres/end*100:0)+'%">'+(a?art(a.tier):'')+'</div>').join('')+
+    history.map((_,i)=>'<b style="--i:'+i+'">'+(i+1)+'</b>').join('')+'</div>'
+}
+function recapView({depth,history,levels,recap={}},art,row){
+  const t=ui.recap,rank=rankOf(depth,levels),starts=rankStarts(levels),log=S.log;
+  let body='<div class="total"><canvas data-digits aria-hidden="true"></canvas><div><b>m</b><em style="--tone:'+tones[rank]+'">'+escapeName(depth>S.priorBest?t.record:levels[rank].name)+'</em></div>'+art(rank)+'</div>';
+  if(recap.depths?.some(Boolean)&&recap.deeper!==undefined)body+=depthCurve(recap.depths,depth)+'<p class="deeper">'+fillIn(t.deeper,recap.deeper)+'</p>';
+  body+=heading(t.path,t.pathNote)+divePath(history,levels,art);
+  body+=heading(t.scale)+'<ol class="ranks">'+starts.map((start,i)=>
+    '<li style="--tone:'+tones[i]+'"'+(i===rank?' aria-current="true"':'')+'>'+art(i)+'<b>'+start.toLocaleString(language)+(i<5?'–'+(starts[i+1]-1).toLocaleString(language):'+')+'</b><span>'+t.ranks[i]+'</span></li>').join('')+'</ol>';
+  body+='<button class="fill" data-action="copy">'+t.copy+'</button><button class="fill again" data-action="start">'+ui.again+'</button>';
+  body+=heading(t.catches,recap.answers?t.catchesNote:'')+'<ol class="catches">'+history.map(({question,answer:a},i)=>{
+    const same=a&&recap.same?.[i],tag=recap.answers?'button':'div';
+    return '<li style="--tone:'+(a?tones[a.tier]:miss)+'"><'+tag+(recap.answers?' data-action="open'+i+'" aria-expanded="false"':'')+' class="catch"><i>'+(i+1)+'</i>'+(a?art(a.tier):'<u></u>')+
+      '<span><small>'+escapeName(question)+'</small>'+(a?escapeName(a.name):ui.timeout)+
+      (Number.isInteger(same)?'<small class="same">'+(same?fillIn(t.same,same.toLocaleString(language)):t.only)+'</small>':'')+'</span><b>'+(a?'+'+format(a.metres):'—')+'</b></'+tag+'>'+
+      (recap.answers?'<dl hidden>'+recap.answers[i].map(({count,names},tier)=>count?'<dt style="--tone:'+tones[tier]+'">'+escapeName(levels[tier].name)+' <small>'+count.toLocaleString(language)+'</small></dt><dd>'+names.map(escapeName).join(' · ')+(count>names.length?' …':'')+'</dd>':'').join('')+'</dl>':'')+'</li>'
+  }).join('')+'</ol>';
+  const finds=thresholds.flatMap((m,i)=>m>S.priorBest&&m<=depth?[art(i)]:[]);
+  body+=heading(ui.log)+'<dl class="totals">'+[log.dives,log.streak,format(r(log.total/log.dives)),format(S.best)].map((value,i)=>'<div><dt>'+t.stats[i]+'</dt><dd>'+value.toLocaleString(language)+'</dd></div>').join('')+'</dl>';
+  if(recap.nextMs)body+='<p class="next" data-next></p>';
+  if(finds.length)body+='<div class="unlock">'+finds.join('')+'</div>';
+  return body+row('guide',ui.guide,thresholds.filter(m=>m<=S.best).length+'/10')+row('close',ui.close)
+}
+// Counts up like a depth gauge, drawn with the same pixel digits as the ocean.
+function paintTotal(now){
+  const el=sheet.querySelector('[data-digits]'),u=S.still?1:smooth((now-recent.at)/1100);
+  const text=String(r(recent.depth*u)).padStart(String(recent.depth).length,'0');
+  if(el.dataset.digits===text)return;
+  el.dataset.digits=text;el.width=text.length*6-1;el.height=7;
+  const g=el.getContext('2d');g.fillStyle=white;
+  [...text].forEach((c,i)=>glyph[c].forEach((bits,y)=>{for(let x=0;x<5;x++)if(bits>>(4-x)&1)g.fillRect(i*6+x,y,1,1)}))
+}
+function paintNext(){
+  const el=menu==='results'&&sheet.querySelector('[data-next]');
+  if(!el)return;
+  const s=max(0,floor((recent.recap.nextMs-(performance.now()-recent.at))/1000));
+  el.textContent=fillIn(ui.recap.next,[s/3600,s/60%60,s%60].map(n=>String(floor(n)).padStart(2,'0')).join(':'));
+  setTimeout(paintNext,1000)
+}
+async function copyResult(button){
+  const squares=recent.history.map(({answer:a})=>a?['⬜','🟩','🟦','🟪','🟨','🟥'][a.tier]:'⬛').join('');
+  const text=['Tideline · '+format(recent.depth),squares,offline?'':location.origin].filter(Boolean).join('\n');
+  try{await navigator.clipboard.writeText(text)}
+  catch{
+    // Clipboard access needs HTTPS. A selected field works everywhere else.
+    const area=document.createElement('textarea');area.value=text;sheet.append(area);area.select();
+    const done=document.execCommand('copy');area.remove();button.focus({preventScroll:true});
+    if(!done)return
+  }
+  button.textContent=ui.recap.copied;
+  setTimeout(()=>{button.textContent=ui.recap.copy},1800)
+}
 function show(key,focus=''){
   const entering=key!==menu;
   if(!menu)returnKey=document.activeElement?.dataset.action||key;
@@ -1360,14 +1448,7 @@ function show(key,focus=''){
  const grid=els=>'<div class="tiles">'+els.join('')+'</div>';
  if(key==='results'){
    title=format(recent.depth);
-   body=recent.history.map((item,i)=>{
-     const a=item.answer;
-     return '<div class="recap" style="--tone:'+(a?tones[a.tier]:miss)+'">'+(a?escapeName(a.name):ui.timeout)+
-       '<b>'+(a?'+'+format(a.metres):'—')+'</b></div>'
-   }).join('');
-   const finds=thresholds.flatMap((m,i)=>m>S.priorBest&&m<=recent.depth?[art(i)]:[]);
-   if(finds.length)body+='<div class="unlock">'+finds.join('')+'</div>';
-   body+=row('guide',ui.guide,thresholds.filter(m=>m<=S.best).length+'/10')+row('start',ui.again)
+   body=recapView(recent,art,row)
  }else if(key==='menu'){
    let labels=[S.zone===-1?'start':'exit','float','guide','zones','log','style','tune','help'];
    body=grid(labels.map((a,i)=>tile(a,moveLabel(a),'<span aria-hidden="true">'+['↕','∞','▤','⠿','⟲','◒','⚙','?'][i]+'</span>')));
@@ -1404,12 +1485,19 @@ function show(key,focus=''){
    title=animals[i][0];body=art(i,true)+'<div class="eyebrow">'+format(thresholds[i])+'</div><p>'+animals[i][1]+'</p>';
    body+=row(S.playing?'close':'go'+z,S.zone===z||S.playing?ui.back:ui.visit)+row('guide',ui.species)
  }
- sheet.innerHTML='<button class="close" data-action="close" aria-label="'+ui.close+'">×</button><div class="eyebrow">Tideline</div><h2>'+title+'</h2>'+body;
+ const recapped=key==='results';
+ veil.classList.toggle('deep',recapped);sheet.classList.toggle('still',S.still);
+ sheet.innerHTML='<button class="close" data-action="close" aria-label="'+ui.close+'">×</button><div class="eyebrow">Tideline</div>'+(recapped?'<p class="done">'+ui.recap.done+'</p>':'<h2>'+title+'</h2>')+body;
  sheet.setAttribute('aria-label',title);
   guideArt=Array.from(sheet.querySelectorAll('[data-art]'));
   for(const el of guideArt)paint(el,S.still?0:clock);
+  if(recapped){
+    // Only the large catches keep moving. The lists below stay still.
+    guideArt=guideArt.filter(el=>!el.closest('ol'));
+    paintTotal(performance.now());paintNext()
+  }
   if(entering)appear(sheet,[{opacity:.42,translate:'0 13px'},{opacity:1,translate:'0 0'}],205);
- sheet.scrollTop=0;(sheet.querySelector('[data-action="'+focus+'"]')||sheet.querySelector('button')).focus({preventScroll:true});
+ sheet.scrollTop=veil.scrollTop=0;(sheet.querySelector('[data-action="'+focus+'"]')||sheet.querySelector('button')).focus({preventScroll:true});
  requestDraw()
 }
 function act(key){
@@ -1424,6 +1512,11 @@ function act(key){
    let k=key.slice(7);S[k]=!S[k];$('.lines').hidden=!S.scan;effect('tap');show('tune',key);return
  }
  if(key!=='start')effect(key==='next'?'sink':'tap');
+ if(key==='copy'){copyResult(sheet.querySelector('[data-action=copy]'));return}
+ if(key.startsWith('open')){
+   const btn=sheet.querySelector('[data-action='+key+']'),open=btn.getAttribute('aria-expanded')!=='true';
+   btn.setAttribute('aria-expanded',open);btn.nextElementSibling.hidden=!open;return
+ }
  if(key.startsWith('lang-')&&menu==='language'&&Object.hasOwn(locales,key.slice(5))){
    applyLanguage(key.slice(5));
    try{localStorage.setItem(languageKey,language)}catch{}
@@ -1540,6 +1633,7 @@ function update(now){
  if(focusTarget&&triggers.has(focusTarget)){
    triggers.get(focusTarget).focus({preventScroll:true});focusTarget='';S.hover=''
  }
+ if(menu==='results'&&recent)paintTotal(now);
  if(menu&&now-lastArt>50){for(const el of guideArt)paint(el,S.still?0:clock);lastArt=now}
  if(!S.still&&(!menu||guideArt.length||S.progress<1))requestDraw();
  else if(!menu&&S.auto&&S.still){clearTimeout(timer);timer=setTimeout(requestDraw,max(50,nextChange-now+10))}

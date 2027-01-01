@@ -13,6 +13,22 @@ export async function requestMove(action, payload, signal) {
   return data;
 }
 
+// Everything in the recap is optional. See docs/backend.md.
+function validRecap(recap) {
+  if (recap === undefined) return true;
+  const count = n => Number.isInteger(n) && n >= 0;
+  const list = (items, length, valid) => items === undefined ||
+    Array.isArray(items) && items.length === length && items.every(valid);
+  return recap !== null && typeof recap === 'object' &&
+    (recap.deeper === undefined || count(recap.deeper) && recap.deeper <= 100) &&
+    (recap.nextMs === undefined || count(recap.nextMs)) &&
+    list(recap.depths, 23, count) &&
+    list(recap.same, 5, n => n === null || count(n)) &&
+    list(recap.answers, 5, tiers => list(tiers ?? null, 6, tier => count(tier?.count) &&
+      Array.isArray(tier.names) && tier.names.length <= 20 &&
+      tier.names.every(name => typeof name === 'string' && name.length <= 90)));
+}
+
 // Keep malformed responses out of the animation loop and the local record.
 export function checkSnapshot(s) {
   const validAnswer = a => a === null || (
@@ -30,6 +46,7 @@ export function checkSnapshot(s) {
       typeof s.waiting !== 'boolean' || !validAnswer(s.answer) ||
       !s.history.every(item => item && validAnswer(item.answer)) ||
       (s.finished || s.waiting ? s.answer !== null : typeof s.question !== 'string' || !s.question.trim()) ||
+      !validRecap(s.recap) ||
       (!s.finished && (!Number.isFinite(s.remainingMs) || s.remainingMs < 0 || s.remainingMs > 15000)) ||
       s.depth !== s.history.reduce((m,item) => m + (item.answer?.metres ?? 0), s.answer?.metres ?? 0)) {
     throw new Error('Invalid game state');
