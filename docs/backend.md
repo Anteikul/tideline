@@ -57,16 +57,20 @@ The final snapshot may carry a `recap` that fills in the screen after the dive. 
   "deeper": 79,
   "depths": [0, 2, 5, 9, 12, 8, 6, 3, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   "same": [12, 0, 3, null, 5],
-  "answers": [[{"count": 3, "names": ["Cappuccino", "Espresso"]}]],
-  "nextMs": 51718000
+  "answers": [[{"count": 3, "names": ["Cappuccino", "Espresso"]}]]
 }
 ```
 
 - **Comparison** — `deeper` is the percentage of today's dives that ended shallower. `depths` counts them in 23 steps of 500 m from 0 to 11,000 m. The curve appears when both are present.
 - **Same catches** — `same` says how many other dives had the same answer in each round, or null for a miss.
 - **More answers** — `answers` has five items, one per round, each with all six tiers from the most common. Send the total `count` and up to 20 `names` per tier. The example above is shortened.
-- **Countdown** — `nextMs` is the time until new questions.
 
-`/start` includes `"replay": true` when this browser has already finished a dive today, so you can leave repeated dives out of the comparison.
+## Daily questions
+
+If everyone gets the same questions for a day, add `"nextMs": 51718000` to **every** snapshot. It is the time until the next set, in milliseconds, counted from the day the dive started. Use 0 if that day is already over.
+
+The browser then allows one dive per set. It shows a countdown and the saved result until new questions arrive. After a reload or an exit it asks for the current state of the unfinished dive with an outdated revision, so keep answering those with `status: "sync"`. The clock keeps running meanwhile. Without `nextMs`, players can dive as often as they like.
+
+This is a limit of one browser. To enforce it for a person, add accounts.
 
 See [game.mjs](../game.mjs) for the example engine, [the client checks](../public/backend.mjs) for the accepted snapshot shape and [integration tests](../tests/integration.test.mjs) for a full dive over HTTP.

@@ -56,7 +56,7 @@ Pięć pytań, po jednej odpowiedzi i 15 sekund na każde. Im rzadsza odpowiedź
 | :---: | :---: |
 | [![Czas minął. Przynęta pozostaje na głębokości 2 200 m.](docs/screenshots/timeout.jpg)](docs/screenshots/timeout.jpg) | [![Pięć odkrytych zwierząt i pięć sylwetek w atlasie.](docs/screenshots/guide.jpg)](docs/screenshots/guide.jpg) |
 
-Dotrzyj w quizie na głębokość danego zwierzęcia, aby odblokować je w atlasie. **Nurkowanie** i **Strefy morza** pozwalają zwiedzać ocean bez zmiany kolekcji. Przeglądarka pamięta rekord głębokości. Odświeżenie czyści dziennik i kończy grę. Flaga łodzi ustala kolor ramki pytania, przycisku wysyłania i znacznika głębokości. Ikona głośnika wycisza dźwięki, a opcja **Ogranicz ruch** pomija animację.
+Dotrzyj w quizie na głębokość danego zwierzęcia, aby odblokować je w atlasie. **Rejs w głąb** i **Strefy morza** pozwalają zwiedzać ocean bez zmiany kolekcji. Przeglądarka pamięta rekord głębokości. Odświeżenie czyści dziennik i kończy grę. Flaga łodzi ustala kolor ramki pytania, przycisku wysyłania i znacznika głębokości. Ikona głośnika wycisza dźwięki, a opcja **Ogranicz ruch** pomija animację.
 
 ## Własne pytania
 

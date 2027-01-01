@@ -21,7 +21,6 @@ function validRecap(recap) {
     Array.isArray(items) && items.length === length && items.every(valid);
   return recap !== null && typeof recap === 'object' &&
     (recap.deeper === undefined || count(recap.deeper) && recap.deeper <= 100) &&
-    (recap.nextMs === undefined || count(recap.nextMs)) &&
     list(recap.depths, 23, count) &&
     list(recap.same, 5, n => n === null || count(n)) &&
     list(recap.answers, 5, tiers => list(tiers ?? null, 6, tier => count(tier?.count) &&
@@ -46,7 +45,7 @@ export function checkSnapshot(s) {
       typeof s.waiting !== 'boolean' || !validAnswer(s.answer) ||
       !s.history.every(item => item && validAnswer(item.answer)) ||
       (s.finished || s.waiting ? s.answer !== null : typeof s.question !== 'string' || !s.question.trim()) ||
-      !validRecap(s.recap) ||
+      !validRecap(s.recap) || (s.nextMs !== undefined && !(Number.isInteger(s.nextMs) && s.nextMs >= 0)) ||
       (!s.finished && (!Number.isFinite(s.remainingMs) || s.remainingMs < 0 || s.remainingMs > 15000)) ||
       s.depth !== s.history.reduce((m,item) => m + (item.answer?.metres ?? 0), s.answer?.metres ?? 0)) {
     throw new Error('Invalid game state');

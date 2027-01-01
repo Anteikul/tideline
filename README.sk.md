@@ -56,7 +56,7 @@ Päť otázok, na každú jedna odpoveď a 15 sekúnd. Čím vzácnejšia odpove
 | :---: | :---: |
 | [![Čas na druhú otázku vypršal v hĺbke 2 200 m.](docs/screenshots/timeout.jpg)](docs/screenshots/timeout.jpg) | [![Päť objavených druhov a päť siluet v atlase.](docs/screenshots/guide.jpg)](docs/screenshots/guide.jpg) |
 
-Živočícha odomkneš dosiahnutím jeho hĺbky v kvíze. **Voľný ponor** a **Zóny oceánu** zbierku nemenia. Prehliadač si pamätá najväčšiu hĺbku. Obnovením stránky sa vymaže denník a aktuálna hra. Vlajka na lodi mení farbu rámčeka otázky, tlačidla odoslania aj značky pri hĺbkomere. Zvuk vypneš reproduktorom a animácie voľbou **Obmedziť pohyb**.
+Živočícha odomkneš dosiahnutím jeho hĺbky v kvíze. **Tour hlbín** a **Zóny oceánu** zbierku nemenia. Prehliadač si pamätá najväčšiu hĺbku. Obnovením stránky sa vymaže denník a aktuálna hra. Vlajka na lodi mení farbu rámčeka otázky, tlačidla odoslania aj značky pri hĺbkomere. Zvuk vypneš reproduktorom a animácie voľbou **Obmedziť pohyb**.
 
 ## Vlastné otázky
 

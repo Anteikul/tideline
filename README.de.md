@@ -56,7 +56,7 @@ Pro Tauchgang gibt es fünf Fragen. Du hast jeweils 15 Sekunden für eine Antwor
 | :---: | :---: |
 | [![Die Zeit läuft ab. Der Köder bleibt bei 2.200 m.](docs/screenshots/timeout.jpg)](docs/screenshots/timeout.jpg) | [![Fünf entdeckte Tiere und fünf Silhouetten im Artenatlas.](docs/screenshots/guide.jpg)](docs/screenshots/guide.jpg) |
 
-Erreiche im Quiz die Tiefe eines Tiers, um es freizuschalten. **Freitauchen** und **Meereszonen** ändern deine Sammlung nicht. Der Browser speichert den Tiefenrekord. Beim Neuladen werden Spiel und Logbuch gelöscht. Die Bootsflagge bestimmt die Farbe von Fragenrahmen, Sendetaste und Tiefenmarkierung. Über den Lautsprecher schaltest du den Ton aus. **Weniger Bewegung** überspringt die Animation.
+Erreiche im Quiz die Tiefe eines Tiers, um es freizuschalten. **Tiefseetour** und **Meereszonen** ändern deine Sammlung nicht. Der Browser speichert den Tiefenrekord. Beim Neuladen werden Spiel und Logbuch gelöscht. Die Bootsflagge bestimmt die Farbe von Fragenrahmen, Sendetaste und Tiefenmarkierung. Über den Lautsprecher schaltest du den Ton aus. **Weniger Bewegung** überspringt die Animation.
 
 ## Eigene Fragen
 

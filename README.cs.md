@@ -60,7 +60,7 @@ Chybnou odpověď můžeš přepsat, dokud běží čas. Ten se nezastaví ani v
 | :---: | :---: |
 | [![Čas u druhé otázky vypršel. Návnada zůstává v hloubce 2 200 m.](docs/screenshots/timeout.jpg)](docs/screenshots/timeout.jpg) | [![Pět objevených tvorů a pět siluet s hloubkou potřebnou k odemčení.](docs/screenshots/guide.jpg)](docs/screenshots/guide.jpg) |
 
-Tvora v atlasu odemkneš, když se díky odpovědím dostaneš do jeho hloubky. V režimech **Volný ponor** a **Zóny oceánu** si můžeš moře prohlédnout bez změny sbírky. Pokud máš povolené místní úložiště, prohlížeč si pamatuje nejhlubší ponor. Obnovením stránky se smaže rozehraná hra a deník.
+Tvora v atlasu odemkneš, když se díky odpovědím dostaneš do jeho hloubky. V částech **Tour hlubin** a **Zóny oceánu** si můžeš moře prohlédnout bez změny sbírky. Pokud máš povolené místní úložiště, prohlížeč si pamatuje nejhlubší ponor. Obnovením stránky se smaže rozehraná hra a deník.
 
 Barva vlajky určuje i barvu rámečku otázky, tlačítka pro odeslání a čárky u hloubkoměru. Ikonou reproduktoru vypneš všechny zvuky. V nastavení **Omezit pohyb** můžeš vypnout animaci sestupu.
 

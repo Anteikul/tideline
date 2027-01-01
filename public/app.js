@@ -1,6 +1,6 @@
 /*! Anteikul/tideline | urn:uuid:238fb66c-f7a3-481d-b08b-a994f2cd89b8 */
 import { locales } from './locales.mjs';
-import { requestMove } from './backend.mjs';
+import { requestMove, checkSnapshot } from './backend.mjs';
 
 (()=>{
 'use strict';
@@ -160,6 +160,31 @@ function logDive(m){
   const log={dives:old.dives+1,total:old.total+m,streak,day:today};
   try{localStorage.setItem(logKey,JSON.stringify(log))}catch{}
   return log
+}
+// A backend with daily questions sends nextMs. Until then this browser keeps one
+// dive, first its ID so a reload can't restart it and then its result.
+const fillIn=(s,value)=>s.replace('{0}',value);
+const todayKey='tideline.today.v1';
+function readToday(){
+  if(offline)return null;
+  try{
+    const t=JSON.parse(localStorage.getItem(todayKey));
+    if(!(t?.until>Date.now()))return null;
+    if(t.result)checkSnapshot(t.result);
+    if(t.result?.finished||typeof t.id==='string')return t;
+  }catch{}
+  return null
+}
+let today=readToday();
+function saveToday(value){
+  today=value;
+  try{value?localStorage.setItem(todayKey,JSON.stringify(value)):localStorage.removeItem(todayKey)}catch{}
+}
+const dailyDive=()=>today?.until>Date.now()?today:null;
+const startLabel=()=>dailyDive()?.result?ui.recap.today:dailyDive()?ui.resume:ui.start;
+function untilNext(){
+  const s=max(0,ceil((today.until-Date.now())/1000));
+  return fillIn(ui.recap.next,[s/3600,s/60%60,s%60].map(n=>String(floor(n)).padStart(2,'0')).join(':'))
 }
 // A whole dive is ranked halfway between five catches of one rarity and five of the next.
 const rankStarts=levels=>levels.map((l,i)=>i?r((levels[i-1].metres+l.metres)*2.5):0);
@@ -847,7 +872,7 @@ function scene(W,H,time,s,fill,g){
    text(ui.subtitle.toUpperCase(),mid,sub+2,subSize,subStep,theme?'#213a65':'#4782a0');
    text(ui.subtitle.toUpperCase(),mid,sub,subSize,subStep,theme?ice:'#58d5ec');
    const bodyCol=theme===2?'#f8efff':theme===1?'#402854':'#334f74';
-   text(ui.caption,mid,caption,mob?11:12,mob?8.3:10.2,bodyCol);
+   text(dailyDive()?.result?untilNext():ui.caption,mid,caption,mob?11:12,mob?8.3:10.2,bodyCol);
    const howY=secondary-(short&&!mob?39:62),privacyY=secondary-(short&&!mob?39:34);
    const left=short&&!mob?x+132:x,displayX=left+ui.privacy.length*6.6+20;
    text('▸ '+ui.help.toUpperCase(),x,howY,10,7.6,hover==='help'?ice:'#c0d5ed','left');
@@ -865,14 +890,14 @@ function scene(W,H,time,s,fill,g){
    text(thresholds.filter(d=>s.best>=d).length+'/10 '+ui.found,x+guide-9,ct,9,6.7,'#b2c7df','right');
    box(x+10,secondary-17,149,21,dark);box(x+13,secondary-14,143,15,ice);
    text(ui.atlas.toUpperCase(),x+84,secondary-6.5,8,7,'#0c2940');
-   big('start',ui.start,x,primary,width,ht);
-   const yy=primary+ht/2,label=ui.start.toUpperCase(),step=min((width-92)/label.length,15),col=hover==='start'?ice:white;
+   big('start',startLabel(),x,primary,width,ht);
+   const yy=primary+ht/2,label=startLabel().toUpperCase(),step=min((width-92)/label.length,15),col=hover==='start'?ice:white;
    text(label,mid,yy,mob?14:16,step,col);
    const drift=sin(t*3.1)*(2.1+heat('start')*1.8),offset=step*label.length/2+26;
    arrow(mid-offset,yy+drift,1,col);arrow(mid+offset,yy+drift,1,col);
    let sizes=mob?[.30,.35,.35].map(n=>floor((width-16)*n)):[99,117,112],u=mob?x:x+width-348;
    text(ui.dive.toUpperCase()+' #'+String(s.count+1).padStart(3,'0'),x,bottom-(mob?49:16),9,7.4,slate,'left');
-   [ui.log.toUpperCase()+' ⟲',ui.zones.toUpperCase(),ui.float.toUpperCase()+' ∞'].forEach((a,i)=>{tab(['log','zones','float'][i],a,u,bottom-32,sizes[i]);u+=sizes[i]+(mob?8:10)});
+   [ui.log.toUpperCase()+' ⟲',ui.zones.toUpperCase(),ui.float.toUpperCase()].forEach((a,i)=>{tab(['log','zones','float'][i],a,u,bottom-32,sizes[i]);u+=sizes[i]+(mob?8:10)});
  });
  interactive=zone>=0;
  const display=clip(r(depth)-1,0,4);
@@ -1045,7 +1070,7 @@ function effect(event,tier=0){
     }
   }catch{ /* Sound is optional on devices without Web Audio. */ }
 }
-const moveLabel=key=>ui[key]||key;
+const moveLabel=key=>key==='start'?startLabel():ui[key]||key;
 const languageButton=$('#language');
 function applyLanguage(code){
   language=code;ui=locales[code];
@@ -1237,10 +1262,24 @@ function paintQuiz(data){
     if(data.status==='unknown')field.select()
   }
 }
+function startDive(){
+  const result=dailyDive()?.result;
+  if(!result)return beginGame();
+  S.priorBest=today.best;recent={...result,at:performance.now()};
+  show('results')
+}
+// Pick up where the server is, without repeating the cast.
+function resumeDive(data){
+  const metres=data.depth-(data.answer?.metres??0);
+  S.metres=S.logs[0].metres=metres;S.zone=biomeAt(metres);
+  S.depth=S.target=oldDepth=seaCamera(metres);
+  S.casting=false;S.cast=1;begin=performance.now();travelTime=0;
+  if(!data.waiting&&!data.answer)revealQuiz()
+}
 function beginGame(){
   leaveQuiz();closeSheet(false);
   S.playing=true;S.auto=false;S.casting=true;S.cast=0;
-  S.round=1;S.marks=[];S.metres=0;S.priorBest=S.best;
+  S.round=1;S.marks=[];S.metres=0;S.priorBest=dailyDive()?.best??S.best;
   S.zone=0;oldDepth=0;S.depth=0;S.target=seaCamera(0);
   begin=performance.now();travelTime=S.still?0:1550;
   S.count++;S.logs.unshift({id:S.count,deep:0,metres:0});S.logs.length=min(S.logs.length,6);
@@ -1254,12 +1293,14 @@ async function send(action){
   if(action==='answer'&&(run?.answer||!deadline||Date.now()>=deadline)){tickClock();return}
   busy=true;
   const epoch=gameEpoch;
-  const payload=action==='start'?{first:nextTopic,locale:language,replay:readLog().day===dayName()}:{id:run.id,revision:run.revision,action,text:action==='answer'?field.value:undefined};
+  const unfinished=action==='start'&&dailyDive()?.id;
+  // An outdated revision makes the server return the current state.
+  const payload=unfinished?{id:unfinished,revision:-1,action:'ready'}:action==='start'?{first:nextTopic,locale:language}:{id:run.id,revision:run.revision,action,text:action==='answer'?field.value:undefined};
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);
   quiz.setAttribute('aria-busy','true');
   try{
     const sentAt=performance.now();
-    const data=await requestMove(action,payload,controller.signal);
+    const data=await requestMove(unfinished?'ready':action,payload,controller.signal);
     const latency=offline?0:(performance.now()-sentAt)/2;
     if(epoch!==gameEpoch)return;
     const prior=run,dismissed=S.result?.dismissed;
@@ -1267,8 +1308,10 @@ async function send(action){
     run=data;nextTopic=undefined;
     if(data.finished){
       recent={...data,at:performance.now()};S.log=logDive(data.depth);
+      saveToday(data.nextMs?{until:Date.now()+data.nextMs,best:S.priorBest,result:data}:null);
       leaveQuiz();move(-1);show('results');return;
     }
+    if(action==='start')unfinished?resumeDive(data):saveToday(data.nextMs?{until:Date.now()+data.nextMs,best:S.priorBest,id:data.id}:null);
     S.round=data.round;
     S.marks=data.history.map(item=>item.answer?tones[item.answer.tier]:miss);
     if(data.waiting){
@@ -1291,7 +1334,7 @@ async function send(action){
     syncClock(latency);requestDraw()
   }catch(err){
     if(epoch!==gameEpoch)return;
-    if(err.status===410)run=null;
+    if(err.status===410){run=null;saveToday(null)}
     if(!run||run.waiting||run.answer||action==='next'){
       clearClock();quiz.hidden=false;
       $('#question').textContent=ui.paused;
@@ -1346,7 +1389,7 @@ function move(z,auto=false){
  const prev=S.zone;S.hover='';
  focusTarget=S.playing?'':z<0?'start':'next';
   const now=performance.now();
-  oldDepth=S.depth;S.target=z+1;
+  oldDepth=S.depth;S.target=z+1;S.gliding=false;
   const distance=abs(z+1-oldDepth);
   S.auto=auto&&z>=0;begin=now;
   travelTime=S.still||distance<.001?0:clip((prev<0||z<0?1070:850)*sqrt(distance),310,1840);
@@ -1367,7 +1410,6 @@ function closeSheet(restore=true){
 }
 // Names and questions can come from an independent server.
 const escapeName=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-const fillIn=(s,value)=>s.replace('{0}',value);
 const heading=(label,detail='')=>'<h3>'+label+(detail?'<small>'+detail+'</small>':'')+'</h3>';
 // How many dives ended at each depth, blurred into one smooth hill.
 function depthCurve(depths,mine){
@@ -1387,13 +1429,13 @@ function divePath(history,levels,art){
     history.map((_,i)=>'<b style="--i:'+i+'">'+(i+1)+'</b>').join('')+'</div>'
 }
 function recapView({depth,history,levels,recap={}},art,row){
-  const t=ui.recap,rank=rankOf(depth,levels),starts=rankStarts(levels),log=S.log;
+  const t=ui.recap,rank=rankOf(depth,levels),starts=rankStarts(levels),log=S.log??readLog();
   let body='<div class="total"><canvas data-digits aria-hidden="true"></canvas><div><b>m</b><em style="--tone:'+tones[rank]+'">'+escapeName(depth>S.priorBest?t.record:levels[rank].name)+'</em></div>'+art(rank)+'</div>';
   if(recap.depths?.some(Boolean)&&recap.deeper!==undefined)body+=depthCurve(recap.depths,depth)+'<p class="deeper">'+fillIn(t.deeper,recap.deeper)+'</p>';
   body+=heading(t.path,t.pathNote)+divePath(history,levels,art);
   body+=heading(t.scale)+'<ol class="ranks">'+starts.map((start,i)=>
     '<li style="--tone:'+tones[i]+'"'+(i===rank?' aria-current="true"':'')+'>'+art(i)+'<b>'+start.toLocaleString(language)+(i<5?'–'+(starts[i+1]-1).toLocaleString(language):'+')+'</b><span>'+t.ranks[i]+'</span></li>').join('')+'</ol>';
-  body+='<button class="fill" data-action="copy">'+t.copy+'</button><button class="fill again" data-action="start">'+ui.again+'</button>';
+  body+='<button class="fill" data-action="copy">'+t.copy+'</button><button class="fill again" data-action="'+(dailyDive()?'float">'+ui.float:'start">'+ui.again)+'</button>';
   body+=heading(t.catches,recap.answers?t.catchesNote:'')+'<ol class="catches">'+history.map(({question,answer:a},i)=>{
     const same=a&&recap.same?.[i],tag=recap.answers?'button':'div';
     return '<li style="--tone:'+(a?tones[a.tier]:miss)+'"><'+tag+(recap.answers?' data-action="open'+i+'" aria-expanded="false"':'')+' class="catch"><i>'+(i+1)+'</i>'+(a?art(a.tier):'<u></u>')+
@@ -1402,8 +1444,8 @@ function recapView({depth,history,levels,recap={}},art,row){
       (recap.answers?'<dl hidden>'+recap.answers[i].map(({count,names},tier)=>count?'<dt style="--tone:'+tones[tier]+'">'+escapeName(levels[tier].name)+' <small>'+count.toLocaleString(language)+'</small></dt><dd>'+names.map(escapeName).join(' · ')+(count>names.length?' …':'')+'</dd>':'').join('')+'</dl>':'')+'</li>'
   }).join('')+'</ol>';
   const finds=thresholds.flatMap((m,i)=>m>S.priorBest&&m<=depth?[art(i)]:[]);
-  body+=heading(ui.log)+'<dl class="totals">'+[log.dives,log.streak,format(r(log.total/log.dives)),format(S.best)].map((value,i)=>'<div><dt>'+t.stats[i]+'</dt><dd>'+value.toLocaleString(language)+'</dd></div>').join('')+'</dl>';
-  if(recap.nextMs)body+='<p class="next" data-next></p>';
+  body+=heading(ui.log)+'<dl class="totals">'+[log.dives,log.streak,format(r(log.total/max(1,log.dives))),format(S.best)].map((value,i)=>'<div><dt>'+t.stats[i]+'</dt><dd>'+value.toLocaleString(language)+'</dd></div>').join('')+'</dl>';
+  if(dailyDive())body+='<p class="next" data-next></p>';
   if(finds.length)body+='<div class="unlock">'+finds.join('')+'</div>';
   return body+row('guide',ui.guide,thresholds.filter(m=>m<=S.best).length+'/10')+row('close',ui.close)
 }
@@ -1419,8 +1461,9 @@ function paintTotal(now){
 function paintNext(){
   const el=menu==='results'&&sheet.querySelector('[data-next]');
   if(!el)return;
-  const s=max(0,floor((recent.recap.nextMs-(performance.now()-recent.at))/1000));
-  el.textContent=fillIn(ui.recap.next,[s/3600,s/60%60,s%60].map(n=>String(floor(n)).padStart(2,'0')).join(':'));
+  // Offer the new questions as soon as they arrive.
+  if(!dailyDive())return show('results');
+  el.textContent=untilNext();
   setTimeout(paintNext,1000)
 }
 async function copyResult(button){
@@ -1451,7 +1494,7 @@ function show(key,focus=''){
    body=recapView(recent,art,row)
  }else if(key==='menu'){
    let labels=[S.zone===-1?'start':'exit','float','guide','zones','log','style','tune','help'];
-   body=grid(labels.map((a,i)=>tile(a,moveLabel(a),'<span aria-hidden="true">'+['↕','∞','▤','⠿','⟲','◒','⚙','?'][i]+'</span>')));
+   body=grid(labels.map((a,i)=>tile(a,moveLabel(a),'<span aria-hidden="true">'+['↕','≈','▤','⠿','⟲','◒','⚙','?'][i]+'</span>')));
    body+=row('privacy',ui.privacy)
  }else if(key==='language'){
    body='<div class="languages">'+Object.entries(locales).map(([code,item])=>
@@ -1467,7 +1510,7 @@ function show(key,focus=''){
    body='<p>'+ui.sky+'</p>'+ui.skies.map((a,i)=>row('sky'+i,a,'<i class="swatch" style="background:'+(i===2?'#80a8ef':palettes[i][0])+'"></i>',S.theme===i)).join('');
    body+='<p>'+ui.boatFlag+'</p>'+grid(colors.map((c,i)=>'<button data-action="flag'+i+'" aria-pressed="'+(i===S.flag)+'"><i class="swatch" style="background:'+c+'"></i>'+ui.flags[i]+'</button>'))
  }else if(key==='help'){
-   body=ui.how.map(p=>'<p>'+p+'</p>').join('')+row(S.playing?'close':'start',S.playing?ui.resume:ui.start)
+   body=ui.how.map(p=>'<p>'+p+'</p>').join('')+row(S.playing?'close':'start',S.playing?ui.resume:startLabel())
  }else if(key==='privacy'){
    body='<p>'+ui.saved+'</p><p>'+(offline?ui.local:ui.hosted)+'</p>'
  }else if(key==='zones'){
@@ -1478,7 +1521,7 @@ function show(key,focus=''){
       '<div class="locked" aria-label="'+ui.locked+' '+format(thresholds[i])+'">'+art(i)+format(thresholds[i])+'</div>'))
  }else if(key==='log'){
    body=S.logs.length?S.logs.map(a=>row('go'+a.deep,ui.dive+' #'+String(a.id).padStart(3,'0'),format(a.metres??biomes[a.deep][1]))).join(''):'<p>'+ui.noDives+'</p>';
-   body+=row('start',ui.newDive)
+   body+=row('start',dailyDive()?startLabel():ui.newDive)
  }else if(key.startsWith('fish')){
    const i=Number(key.slice(4)),z=floor(i/2);
    if(!animals[i]||S.best<thresholds[i])return show('guide');
@@ -1524,7 +1567,7 @@ function act(key){
  }
  else if(key==='close')closeSheet();
  else if(key==='exit')exitTo(-1);
- else if(key==='start')beginGame();
+ else if(key==='start')startDive();
  else if(key==='float')exitTo(0,true);
  else if(key==='auto'){S.auto=!S.auto;nextChange=performance.now()+8000;requestDraw()}
  else if(key==='next')move(S.zone===4?-1:S.zone+1);
@@ -1547,7 +1590,7 @@ document.addEventListener('keydown',e=>{
   if(e.repeat){e.preventDefault();return}
   if(e.target.closest?.('button,a,input:not(#guess),textarea,select,[contenteditable]'))return;
   if(!S.playing){
-    if(S.zone===-1){e.preventDefault();beginGame()}
+    if(S.zone===-1){e.preventDefault();startDive()}
     return;
   }
   if(!quiz.hidden){
@@ -1578,6 +1621,25 @@ root.addEventListener('keydown',e=>{
  }
  if(!menu&&!S.playing&&S.zone>=0&&['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();act(e.key==='ArrowDown'?'next':'prev')}
 });
+// Scroll through the tour like a tall page, from the sunlight zone to the trenches.
+root.addEventListener('wheel',e=>{
+  if(menu||S.playing||S.zone<0||e.ctrlKey||!e.deltaY)return;
+  const from=S.gliding?S.target:S.depth;
+  const pixels=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?h:1);
+  const to=clip(from+pixels/(h*.55),1,5);
+  // At either end the wheel scrolls the page, if it is taller than the window.
+  if(to===from)return;
+  e.preventDefault();
+  S.auto=false;S.gliding=true;S.target=to;travelTime=0;
+  const z=clip(r(to)-1,0,4);
+  if(z!==S.zone){
+    S.zone=z;S.logs[0].deep=max(S.logs[0].deep,z);
+    effect('cross',z);
+    screen.setAttribute('aria-label',biomes[z][0]+'. '+biomes[z][2]);
+  }
+  requestDraw()
+},{passive:false});
+window.addEventListener('storage',e=>{if(e.key===todayKey){today=readToday();requestDraw()}});
 function requestDraw(){if(active&&!frameId)frameId=requestAnimationFrame(update)}
 function update(now){
  frameId=0;
@@ -1607,6 +1669,9 @@ function update(now){
    }else if(delta>0&&clock-(drop.lastClick??0)>.114){
      effect('reel');drop.lastClick=clock;
    }
+ }else if(S.gliding){
+   S.depth=S.still?S.target:S.target+(S.depth-S.target)*Math.exp(-dt*9);
+   if(abs(S.depth-S.target)<.0005)S.gliding=false;
  }else{
    S.depth=camera(oldDepth,S.target,begin,S.still?0:travelTime,now)
  }
@@ -1636,6 +1701,7 @@ function update(now){
  if(menu==='results'&&recent)paintTotal(now);
  if(menu&&now-lastArt>50){for(const el of guideArt)paint(el,S.still?0:clock);lastArt=now}
  if(!S.still&&(!menu||guideArt.length||S.progress<1))requestDraw();
+ else if(!menu&&S.still&&S.zone<0&&!S.playing&&dailyDive()){clearTimeout(timer);timer=setTimeout(requestDraw,1000)}
  else if(!menu&&S.auto&&S.still){clearTimeout(timer);timer=setTimeout(requestDraw,max(50,nextChange-now+10))}
 }
 

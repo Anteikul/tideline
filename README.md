@@ -60,7 +60,7 @@ If a guess is rejected, type another one before the clock runs out. Opening a me
 | :---: | :---: |
 | [![The second question expires. The lure stays at 2,200 m.](docs/screenshots/timeout.jpg)](docs/screenshots/timeout.jpg) | [![Five unlocked creatures and five silhouettes with their required depths.](docs/screenshots/guide.jpg)](docs/screenshots/guide.jpg) |
 
-Reach a creature’s depth in a quiz to unlock it. **Free Dive** and **Ocean Zones** let you explore without changing the collection. Your browser remembers your deepest dive when local storage is available. Reloading clears the current game and logbook.
+Reach a creature’s depth in a quiz to unlock it. **Ocean Tour** and **Ocean Zones** let you explore without changing the collection. Your browser remembers your deepest dive when local storage is available. Reloading clears the current game and logbook.
 
 The boat flag sets the color of the question border, submit button and depth marker. The speaker mutes all locally generated sound effects. **Reduce motion** shows the result without the descent animation.
 

@@ -119,8 +119,10 @@ test('the optional recap is checked field by field',()=>{
   const miss={question:'?',answer:null,timedOut:true};
   const end={id:'a',revision:15,round:6,total:5,waiting:false,finished:true,remainingMs:null,depth:0,answer:null,levels,history:Array(5).fill(miss)};
   const sheet=Array(6).fill({count:1,names:['Mars']});
-  const recap={deeper:79,depths:Array(23).fill(1),same:[1,0,null,2,3],answers:Array(5).fill(sheet),nextMs:1000};
-  for(const good of [undefined,{},recap,{nextMs:0}])checkSnapshot({...end,recap:good});
-  for(const bad of [null,'x',{deeper:101},{depths:[1]},{same:[1,0,null,2,'<b>']},{nextMs:-1},{answers:Array(5).fill(null)},
+  const recap={deeper:79,depths:Array(23).fill(1),same:[1,0,null,2,3],answers:Array(5).fill(sheet)};
+  for(const good of [undefined,{},recap])checkSnapshot({...end,recap:good});
+  for(const bad of [null,'x',{deeper:101},{depths:[1]},{same:[1,0,null,2,'<b>']},{answers:Array(5).fill(null)},
     {answers:Array(5).fill([...sheet.slice(1),{count:1,names:[{}]}])}])assert.throws(()=>checkSnapshot({...end,recap:bad}));
+  checkSnapshot({...end,nextMs:0});
+  for(const nextMs of [-1,1.5,null,'1'])assert.throws(()=>checkSnapshot({...end,nextMs}));
 });
