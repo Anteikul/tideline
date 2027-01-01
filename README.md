@@ -75,7 +75,7 @@ Fork the repository and edit [bank.mjs](bank.mjs). Each topic has an ID, a promp
 | 5 | Legendary | Dušan Jurkovič | 1,600 m |
 | 6 | Mythic | Jan Letzel | 2,200 m |
 
-Use `|` between different answers and `/` between aliases. For example, `Leonardo da Vinci/da Vinci|Zaha Hadid/Hadid` defines two architects. The first spelling of each is displayed. The game ignores case, spacing, punctuation and accents. Keep at least five topics and at least one answer per line.
+Use `|` between different answers and `/` between aliases. For example, `Leonardo da Vinci/da Vinci|Zaha Hadid/Hadid` defines two architects. The first spelling of each is displayed. The game ignores case, spacing, punctuation and accents. It also forgives one typo in names of five or more letters and two from twelve letters up. Keep at least five topics and at least one answer per line.
 
 Edit the translated prompts and UI in [locales.mjs](public/locales.mjs). Add localized answers and aliases to [answers.mjs](answers.mjs), keyed by topic ID and canonical answer.
 

@@ -69,7 +69,7 @@ Bearbeite [bank.mjs](bank.mjs). Jedes Thema hat eine ID, eine Frage und sechs Ze
 | 5 | Legendär | Dušan Jurkovič | 1.600 m |
 | 6 | Mythisch | Jan Letzel | 2.200 m |
 
-Trenne Antworten mit `|` und Schreibweisen mit `/`, etwa `Leonardo da Vinci/da Vinci|Zaha Hadid/Hadid`. Großschreibung, Leerzeichen, Satzzeichen und Akzente spielen keine Rolle. Übersetzte Fragen stehen in [locales.mjs](public/locales.mjs), Antworten in [answers.mjs](answers.mjs). Erzeuge nach Änderungen mit Node.js 22 oder neuer die Offline-Datei erneut.
+Trenne Antworten mit `|` und Schreibweisen mit `/`, etwa `Leonardo da Vinci/da Vinci|Zaha Hadid/Hadid`. Großschreibung, Leerzeichen, Satzzeichen und Akzente spielen keine Rolle. Ab fünf Buchstaben ist ein Tippfehler erlaubt, ab zwölf sind es zwei. Übersetzte Fragen stehen in [locales.mjs](public/locales.mjs), Antworten in [answers.mjs](answers.mjs). Erzeuge nach Änderungen mit Node.js 22 oder neuer die Offline-Datei erneut.
 
 ```sh
 node build-offline.mjs

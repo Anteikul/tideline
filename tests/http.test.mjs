@@ -27,7 +27,7 @@ test('HTTP smoke test, private source files and malformed input',async t=>{
   for(const [action,code] of [['hint',400],['skip',400],['next',409]]){
     assert.equal((await post('/api/play',{...ready,action})).status,code);
   }
-  const wrong=await (await post('/api/play',{...ready,action:'answer',text:'Leonardo da Vinic'})).json();
+  const wrong=await (await post('/api/play',{...ready,action:'answer',text:'Leonardo DiCaprio'})).json();
   assert.equal(wrong.status,'unknown');
   assert.ok(!('suggestion' in wrong));
   const first=ready;

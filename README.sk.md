@@ -69,7 +69,7 @@ Uprav [bank.mjs](bank.mjs). Každá téma má ID, otázku a šesť riadkov odpov
 | 5 | Legendárna | Dušan Jurkovič | 1 600 m |
 | 6 | Mýtická | Jan Letzel | 2 200 m |
 
-Oddeľ odpovede znakom `|` a varianty lomkou `/`, napríklad `Leonardo da Vinci/da Vinci|Zaha Hadid/Hadid`. Hra ignoruje diakritiku, interpunkciu, medzery a veľkosť písmen. Preklady otázok uprav v [locales.mjs](public/locales.mjs) a názvy odpovedí v [answers.mjs](answers.mjs). Po zmenách vytvor novú offline verziu cez Node.js 22 alebo novší.
+Oddeľ odpovede znakom `|` a varianty lomkou `/`, napríklad `Leonardo da Vinci/da Vinci|Zaha Hadid/Hadid`. Hra ignoruje diakritiku, interpunkciu, medzery a veľkosť písmen. Od piatich písmen odpustí jeden preklep, od dvanástich dva. Preklady otázok uprav v [locales.mjs](public/locales.mjs) a názvy odpovedí v [answers.mjs](answers.mjs). Po zmenách vytvor novú offline verziu cez Node.js 22 alebo novší.
 
 ```sh
 node build-offline.mjs

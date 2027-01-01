@@ -69,7 +69,7 @@ Edytuj [bank.mjs](bank.mjs). Każdy temat ma identyfikator, pytanie i sześć wi
 | 5 | Legendarna | Dušan Jurkovič | 1 600 m |
 | 6 | Mityczna | Jan Letzel | 2 200 m |
 
-Oddzielaj odpowiedzi znakiem `|`, a warianty ukośnikiem `/`, np. `Leonardo da Vinci/da Vinci|Zaha Hadid/Hadid`. Gra ignoruje wielkość liter, spacje, interpunkcję i znaki diakrytyczne. Tłumaczenia pytań znajdziesz w [locales.mjs](public/locales.mjs), a odpowiedzi w [answers.mjs](answers.mjs). Po zmianach wygeneruj plik offline w Node.js 22 lub nowszym.
+Oddzielaj odpowiedzi znakiem `|`, a warianty ukośnikiem `/`, np. `Leonardo da Vinci/da Vinci|Zaha Hadid/Hadid`. Gra ignoruje wielkość liter, spacje, interpunkcję i znaki diakrytyczne. Od pięciu liter wybacza jedną literówkę, od dwunastu dwie. Tłumaczenia pytań znajdziesz w [locales.mjs](public/locales.mjs), a odpowiedzi w [answers.mjs](answers.mjs). Po zmianach wygeneruj plik offline w Node.js 22 lub nowszym.
 
 ```sh
 node build-offline.mjs

@@ -75,7 +75,7 @@ Udělej si fork repozitáře a otevři [bank.mjs](bank.mjs). Každé téma má v
 | 5 | Legendární | Dušan Jurkovič | 1 600 m |
 | 6 | Mýtická | Jan Letzel | 2 200 m |
 
-Různé odpovědi odděluj znakem `|`, varianty stejné odpovědi lomítkem. Zápis `Leonardo da Vinci/da Vinci|Zaha Hadid/Hadid` tak definuje dva architekty. Hra zobrazí první zápis každého jména. Při hledání ignoruje velikost písmen, mezery, interpunkci a diakritiku. Nech ve hře alespoň pět témat a v každém řádku aspoň jednu odpověď.
+Různé odpovědi odděluj znakem `|`, varianty stejné odpovědi lomítkem. Zápis `Leonardo da Vinci/da Vinci|Zaha Hadid/Hadid` tak definuje dva architekty. Hra zobrazí první zápis každého jména. Při hledání ignoruje velikost písmen, mezery, interpunkci a diakritiku. Od pěti písmen odpustí jeden překlep, od dvanácti dva. Nech ve hře alespoň pět témat a v každém řádku aspoň jednu odpověď.
 
 Překlady otázek a textů jsou v [locales.mjs](public/locales.mjs). Přeložené odpovědi a jejich další varianty patří do [answers.mjs](answers.mjs). Klíčem je ID tématu a původní název odpovědi.
 

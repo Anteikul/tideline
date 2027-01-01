@@ -17,7 +17,29 @@ test('all canonical names and aliases resolve within the correct category', asyn
   }
   assert.equal((await resolveAnswer(arch,'Jiricna')).answer.name,'Eva Jiřičná');
   assert.equal((await resolveAnswer(arch,'Jupiter')).status,'unknown');
-  assert.equal((await resolveAnswer(arch,'leonardo da vinic')).status,'unknown');
+});
+
+test('a small typo still counts, but only for one clear answer in the current language', async()=>{
+  const guess=async(id,text,locale)=>{
+    const {answer}=await resolveAnswer(catalog.find(t=>t.id===id),text,null,locale);
+    return answer?.name;
+  };
+  for(const text of ['leonardo da vinic','Leonadro da Vinci','Leonrado da Vinic'])assert.equal(await guess('architects',text),'Leonardo da Vinci');
+  for(const text of ['Koolhas','Koolhaass','Koolhaas','Koolhaes','Koohlaas'])assert.equal(await guess('architects',text),'Rem Koolhaas');
+  assert.equal(await guess('capitals','Varšva','cs'),'Warsaw');
+  assert.equal(await guess('capitals','Warszwa','pl'),'Warsaw');
+  // Too short, too far off, a different first letter, or a tie between Otava and Opava.
+  for(const text of ['Fosterix','Goster','Koolhs'])assert.equal(await guess('architects',text),undefined);
+  assert.equal(await guess('planets','Marz'),undefined);
+  assert.equal(await guess('rivers','Orava','cs'),undefined);
+  const planes={answers:[{name:'Boeing 737',names:['Boeing 737'],translations:{}}],aliases:new Map()};
+  assert.equal((await resolveAnswer(planes,'Boing 737')).status,'accepted');
+  assert.equal((await resolveAnswer(planes,'Boeing 757')).status,'unknown');
+  // Manet stays Manet and a valid answer from another topic is never read as a typo.
+  assert.equal(await guess('painters','Manet'),'Édouard Manet');
+  for(const topic of catalog)for(const other of catalog)for(const alias of other.aliases.keys()){
+    if(!topic.aliases.has(alias))assert.equal((await resolveAnswer(topic,alias)).status,'unknown',topic.id+' '+alias);
+  }
 });
 
 async function open(db,first='architects') {
@@ -52,7 +74,7 @@ test('no hints, answer suggestions or early next, even after a wrong guess',asyn
   assert.ok(!('hint' in first));
   for(const action of ['hint','skip'])await assert.rejects(play(db,first,action),{code:400});
   await assert.rejects(play(db,first,'next'),{code:409});
-  for(const text of ['NotInBank','leonardo da vinic']){
+  for(const text of ['NotInBank','leonardo da vigo']){
     const wrong=await play(db,first,'answer',text);
     assert.equal(wrong.status,'unknown');
     assert.equal(wrong.depth,0);
