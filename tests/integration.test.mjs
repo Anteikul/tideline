@@ -122,7 +122,8 @@ test('the optional recap is checked field by field',()=>{
   const recap={deeper:79,depths:Array(23).fill(1),same:[1,0,null,2,3],answers:Array(5).fill(sheet)};
   for(const good of [undefined,{},recap])checkSnapshot({...end,recap:good});
   for(const bad of [null,'x',{deeper:101},{depths:[1]},{same:[1,0,null,2,'<b>']},{answers:Array(5).fill(null)},
-    {answers:Array(5).fill([...sheet.slice(1),{count:1,names:[{}]}])}])assert.throws(()=>checkSnapshot({...end,recap:bad}));
+    {answers:Array(5).fill([...sheet.slice(1),{count:1,names:[{}]}])},
+    {answers:Array(5).fill([...sheet.slice(1),{count:1,names:['Mars','Venus']}])}])assert.throws(()=>checkSnapshot({...end,recap:bad}));
   checkSnapshot({...end,nextMs:0});
   for(const nextMs of [-1,1.5,null,'1'])assert.throws(()=>checkSnapshot({...end,nextMs}));
 });

@@ -9,7 +9,7 @@ Take the contents of [public/](../public/) for the frontend. The browser handles
 - **Your server behind Node.js** — put `TIDELINE_BACKEND_URL=http://quiz:8080/api` in the Compose `.env` and run `docker compose up --build --wait`. Replace the example with an address reachable from the container. For plain Node, set the variable in the process environment. The browser keeps using `/api`. Node forwards JSON only to the configured base plus `/start` or `/play`. Leave the setting empty to restore the demo. Check `GET /healthz` for `mode` equal to `local` or `proxy`. This checks the frontend server only.
 - **Static host** — serve `public/` at the site root with a JavaScript MIME type for `.mjs`. Route `/api` to your own service or set the `tideline-api` meta tag in [index.html](../public/index.html) to your API base. For a different origin, use HTTPS and allow that frontend origin, POST, OPTIONS and Content-Type in CORS. Keep secrets on the server. For other wire formats, adapt [requestMove](../public/backend.mjs). The standalone `Tideline.html` always runs offline.
 
-The Node proxy uses a 6.5 second timeout, 2 KiB request limit and 64 KiB response limit. Use a direct endpoint without redirects. Cookies, authorization headers and URL queries are not forwarded.
+The Node proxy uses a 6.5 second timeout, 2 KiB request limit and 256 KiB response limit. Use a direct endpoint without redirects. Cookies, authorization headers and URL queries are not forwarded.
 
 ## Messages
 
@@ -61,9 +61,9 @@ The final snapshot may carry a `recap` that fills in the screen after the dive. 
 }
 ```
 
-- **Comparison** — `deeper` is the percentage of today's dives that ended shallower. `depths` counts them in 23 steps of 500 m from 0 to 11,000 m. The curve appears when both are present.
+- **Comparison** — `deeper` is the percentage of today's dives that ended shallower. `depths` counts them in 23 steps of 500 m from 0 to 11,000 m. The curve appears when `depths` is present. Leave out `deeper` for the first dive of the day.
 - **Same catches** — `same` says how many other dives had the same answer in each round, or null for a miss.
-- **More answers** — `answers` has five items, one per round, each with all six tiers from the most common. Send the total `count` and up to 20 `names` per tier. The example above is shortened.
+- **More answers** — `answers` has five items, one per round, each with all six tiers from the most common. Send the total `count` and the `names`, ideally all of them. The browser lists them from the rarest, with a filter and search. The example above is shortened.
 
 ## Daily questions
 

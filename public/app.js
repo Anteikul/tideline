@@ -1389,7 +1389,7 @@ function move(z,auto=false){
  const prev=S.zone;S.hover='';
  focusTarget=S.playing?'':z<0?'start':'next';
   const now=performance.now();
-  oldDepth=S.depth;S.target=z+1;S.gliding=false;
+  oldDepth=S.depth;S.target=z+1;
   const distance=abs(z+1-oldDepth);
   S.auto=auto&&z>=0;begin=now;
   travelTime=S.still||distance<.001?0:clip((prev<0||z<0?1070:850)*sqrt(distance),310,1840);
@@ -1431,7 +1431,7 @@ function divePath(history,levels,art){
 function recapView({depth,history,levels,recap={}},art,row){
   const t=ui.recap,rank=rankOf(depth,levels),starts=rankStarts(levels),log=S.log??readLog();
   let body='<div class="total"><canvas data-digits aria-hidden="true"></canvas><div><b>m</b><em style="--tone:'+tones[rank]+'">'+escapeName(depth>S.priorBest?t.record:levels[rank].name)+'</em></div>'+art(rank)+'</div>';
-  if(recap.depths?.some(Boolean)&&recap.deeper!==undefined)body+=depthCurve(recap.depths,depth)+'<p class="deeper">'+fillIn(t.deeper,recap.deeper)+'</p>';
+  if(recap.depths?.some(Boolean))body+=depthCurve(recap.depths,depth)+'<p class="deeper">'+(recap.deeper===undefined?t.first:fillIn(t.deeper,recap.deeper))+'</p>';
   body+=heading(t.path,t.pathNote)+divePath(history,levels,art);
   body+=heading(t.scale)+'<ol class="ranks">'+starts.map((start,i)=>
     '<li style="--tone:'+tones[i]+'"'+(i===rank?' aria-current="true"':'')+'>'+art(i)+'<b>'+start.toLocaleString(language)+(i<5?'–'+(starts[i+1]-1).toLocaleString(language):'+')+'</b><span>'+t.ranks[i]+'</span></li>').join('')+'</ol>';
@@ -1441,13 +1441,53 @@ function recapView({depth,history,levels,recap={}},art,row){
     return '<li style="--tone:'+(a?tones[a.tier]:miss)+'"><'+tag+(recap.answers?' data-action="open'+i+'" aria-expanded="false"':'')+' class="catch"><i>'+(i+1)+'</i>'+(a?art(a.tier):'<u></u>')+
       '<span><small>'+escapeName(question)+'</small>'+(a?escapeName(a.name):ui.timeout)+
       (Number.isInteger(same)?'<small class="same">'+(same?fillIn(t.same,same.toLocaleString(language)):t.only)+'</small>':'')+'</span><b>'+(a?'+'+format(a.metres):'—')+'</b></'+tag+'>'+
-      (recap.answers?'<dl hidden>'+recap.answers[i].map(({count,names},tier)=>count?'<dt style="--tone:'+tones[tier]+'">'+escapeName(levels[tier].name)+' <small>'+count.toLocaleString(language)+'</small></dt><dd>'+names.map(escapeName).join(' · ')+(count>names.length?' …':'')+'</dd>':'').join('')+'</dl>':'')+'</li>'
+      (recap.answers?'<div class="answers" hidden></div>':'')+'</li>'
   }).join('')+'</ol>';
   const finds=thresholds.flatMap((m,i)=>m>S.priorBest&&m<=depth?[art(i)]:[]);
   body+=heading(ui.log)+'<dl class="totals">'+[log.dives,log.streak,format(r(log.total/max(1,log.dives))),format(S.best)].map((value,i)=>'<div><dt>'+t.stats[i]+'</dt><dd>'+value.toLocaleString(language)+'</dd></div>').join('')+'</dl>';
   if(dailyDive())body+='<p class="next" data-next></p>';
   if(finds.length)body+='<div class="unlock">'+finds.join('')+'</div>';
   return body+row('guide',ui.guide,thresholds.filter(m=>m<=S.best).length+'/10')+row('close',ui.close)
+}
+const plain=text=>text.normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replaceAll('ł','l');
+// Every answer to one question, from the rarest tier to the most common.
+function listAnswers(box,i){
+  const t=ui.recap,{levels,history,recap}=recent,own=history[i].answer?.name,number=n=>n.toLocaleString(language);
+  const tiers=recap.answers[i],total=tiers.reduce((sum,{count})=>sum+count,0);
+  const all=tiers.map(({names},tier)=>names.map(name=>({name,tier,key:plain(name)}))).reverse().flat();
+  const icons=levels.map((_,tier)=>{const el=document.createElement('canvas');el.dataset.art=tier;paint(el);return el});
+  const chip=(tier,label,count)=>'<button data-tier="'+tier+'" aria-pressed="'+(tier<0)+'" style="--tone:'+(tones[tier]??'#eef6ff')+'">'+label+' <small>'+number(count)+'</small></button>';
+  box.innerHTML='<div class="chips">'+chip(-1,t.all,total)+levels.map(({name},tier)=>tiers[tier].count?chip(tier,escapeName(name),tiers[tier].count):'').reverse().join('')+'</div>'+
+    '<input type="search" maxlength="90" autocomplete="off" spellcheck="false" placeholder="'+t.search+'" aria-label="'+t.search+'"><ol tabindex="0"></ol><p aria-live="polite"><span></span><span></span></p>';
+  const list=box.querySelector('ol'),search=box.querySelector('input'),[shown,hint]=box.querySelectorAll('p span');
+  let tier=-1,found=all;
+  const more=()=>{
+    const from=list.children.length;
+    list.insertAdjacentHTML('beforeend',found.slice(from,from+100).map(a=>'<li style="--tone:'+tones[a.tier]+'"'+(a.name===own?' class="own"':'')+'><canvas aria-hidden="true"></canvas><span>'+escapeName(a.name)+(a.name===own?' <small>'+t.you+'</small>':'')+'</span><b>+'+format(levels[a.tier].metres)+'</b></li>').join(''));
+    // One pixel of the sprite per canvas pixel keeps a thousand rows light.
+    for(let k=from;k<list.children.length;k++){
+      const icon=icons[found[k].tier],el=list.children[k].firstChild,g=(el.width=icon.width/3,el.height=icon.height/3,el.getContext('2d'));
+      g.imageSmoothingEnabled=false;g.drawImage(icon,0,0,el.width,el.height)
+    }
+    const n=list.children.length,of=tier<0&&!search.value.trim()?total:search.value.trim()?found.length:tiers[tier].count;
+    shown.textContent=t.shown.replace('{0}',number(n)).replace('{1}',number(of));
+    hint.textContent=n<found.length?t.more:''
+  };
+  const filter=()=>{
+    const key=plain(search.value.trim());
+    found=all.filter(a=>(tier<0||a.tier===tier)&&a.key.includes(key));
+    list.textContent='';list.scrollTop=0;more()
+  };
+  search.oninput=filter;
+  list.onscroll=()=>{if(list.children.length<found.length&&list.scrollTop+list.clientHeight>list.scrollHeight-160)more()};
+  box.querySelector('.chips').onclick=e=>{
+    const button=e.target.closest('button');
+    if(!button)return;
+    tier=+button.dataset.tier;effect('tap');
+    for(const b of box.querySelectorAll('.chips button'))b.setAttribute('aria-pressed',b===button);
+    filter()
+  };
+  more()
 }
 // Counts up like a depth gauge, drawn with the same pixel digits as the ocean.
 function paintTotal(now){
@@ -1558,7 +1598,9 @@ function act(key){
  if(key==='copy'){copyResult(sheet.querySelector('[data-action=copy]'));return}
  if(key.startsWith('open')){
    const btn=sheet.querySelector('[data-action='+key+']'),open=btn.getAttribute('aria-expanded')!=='true';
-   btn.setAttribute('aria-expanded',open);btn.nextElementSibling.hidden=!open;return
+   const box=btn.nextElementSibling;
+   if(!box.firstChild)listAnswers(box,+key.slice(4));
+   btn.setAttribute('aria-expanded',open);box.hidden=!open;return
  }
  if(key.startsWith('lang-')&&menu==='language'&&Object.hasOwn(locales,key.slice(5))){
    applyLanguage(key.slice(5));
@@ -1580,7 +1622,7 @@ function act(key){
 root.addEventListener('click',e=>{
  if(e.target===veil){closeSheet();return}
  const btn=e.target.closest('button');
- if(btn)act(btn.dataset.action)
+ if(btn?.dataset.action)act(btn.dataset.action)
 });
 // The form loses focus when it disappears. Listen on the document for the
 // next deliberate Enter, while keeping normal form and dialog controls intact.
@@ -1621,23 +1663,22 @@ root.addEventListener('keydown',e=>{
  }
  if(!menu&&!S.playing&&S.zone>=0&&['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();act(e.key==='ArrowDown'?'next':'prev')}
 });
-// Scroll through the tour like a tall page, from the sunlight zone to the trenches.
+// One turn of the wheel sinks or rises by one zone. Above the first one waits the boat.
+let wheelSum=0,wheelAt=0,wheelFree=0,wheelDone=false;
 root.addEventListener('wheel',e=>{
   if(menu||S.playing||S.zone<0||e.ctrlKey||!e.deltaY)return;
-  const from=S.gliding?S.target:S.depth;
-  const pixels=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?h:1);
-  const to=clip(from+pixels/(h*.55),1,5);
-  // At either end the wheel scrolls the page, if it is taller than the window.
-  if(to===from)return;
+  // At the bottom the wheel scrolls the page, if it is taller than the window.
+  if(e.deltaY>0&&S.zone===4)return;
   e.preventDefault();
-  S.auto=false;S.gliding=true;S.target=to;travelTime=0;
-  const z=clip(r(to)-1,0,4);
-  if(z!==S.zone){
-    S.zone=z;S.logs[0].deep=max(S.logs[0].deep,z);
-    effect('cross',z);
-    screen.setAttribute('aria-label',biomes[z][0]+'. '+biomes[z][2]);
-  }
-  requestDraw()
+  const now=performance.now();
+  const pixels=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?h:1);
+  // A touchpad sends many small steps and keeps rolling after the fingers lift.
+  // They all count as one turn until they pause or change direction.
+  if(now-wheelAt>200||wheelSum*pixels<0){wheelSum=0;wheelDone=false}
+  wheelAt=now;wheelSum+=pixels;
+  if(now<wheelFree||abs(wheelSum)<60||wheelDone&&abs(pixels)<60)return;
+  wheelDone=true;act(e.deltaY>0?'next':'prev');
+  wheelFree=now+max(300,travelTime)
 },{passive:false});
 window.addEventListener('storage',e=>{if(e.key===todayKey){today=readToday();requestDraw()}});
 function requestDraw(){if(active&&!frameId)frameId=requestAnimationFrame(update)}
@@ -1669,9 +1710,6 @@ function update(now){
    }else if(delta>0&&clock-(drop.lastClick??0)>.114){
      effect('reel');drop.lastClick=clock;
    }
- }else if(S.gliding){
-   S.depth=S.still?S.target:S.target+(S.depth-S.target)*Math.exp(-dt*9);
-   if(abs(S.depth-S.target)<.0005)S.gliding=false;
  }else{
    S.depth=camera(oldDepth,S.target,begin,S.still?0:travelTime,now)
  }

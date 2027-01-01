@@ -24,7 +24,7 @@ function validRecap(recap) {
     list(recap.depths, 23, count) &&
     list(recap.same, 5, n => n === null || count(n)) &&
     list(recap.answers, 5, tiers => list(tiers ?? null, 6, tier => count(tier?.count) &&
-      Array.isArray(tier.names) && tier.names.length <= 20 &&
+      Array.isArray(tier.names) && tier.names.length <= tier.count &&
       tier.names.every(name => typeof name === 'string' && name.length <= 90)));
 }
 

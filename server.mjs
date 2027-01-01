@@ -27,7 +27,7 @@ function createUpstream(address) {
     for await (const chunk of response.body) {
       parts.push(chunk);
       size+=chunk.byteLength;
-      if(size>65536)throw Error('Oversized game state');
+      if(size>262144)throw Error('Oversized game state');
     }
     const body=JSON.parse(Buffer.concat(parts).toString('utf8'));
     if(!body || typeof body!=='object' || Array.isArray(body))throw Error('Invalid response');

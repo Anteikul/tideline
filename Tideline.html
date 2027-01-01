@@ -144,10 +144,22 @@ body{min-width:300px}
 #tideline-atlas .catch b{white-space:nowrap;font-size:14px;color:var(--tone)}
 #tideline-atlas button.catch::after{content:'+';width:12px;text-align:center;color:#7890b0}
 #tideline-atlas button.catch[aria-expanded=true]::after{content:'−'}
-#tideline-atlas .deep .catches dl{padding:2px 0 16px 20px}
-#tideline-atlas .catches dt{margin-top:9px;font:700 12px/1.4 'Courier New',monospace;letter-spacing:1px;text-transform:uppercase;color:var(--tone)}
+#tideline-atlas .answers{padding:2px 0 18px 20px}
+#tideline-atlas .answers .chips{display:flex;flex-wrap:wrap;gap:7px}
+#tideline-atlas .answers .chips button{padding:6px 9px;border:1px solid #2b4261;border-radius:4px;font:700 13px/1.3 'Courier New',monospace;color:var(--tone)}
+#tideline-atlas .answers .chips button[aria-pressed=true]{border-color:#eef6ff;background:#1b2c47}
+#tideline-atlas .answers .chips small{color:inherit;opacity:.75}
+#tideline-atlas .answers input{display:block;box-sizing:border-box;width:100%;margin:10px 0 4px;padding:10px 11px;border:1px solid #2b4261;border-radius:0;background:#070e20b3;color:#fff;font:16px/1.3 'Courier New',monospace}
+#tideline-atlas .answers input::placeholder{color:#8199ba}
+#tideline-atlas .deep .answers ol{max-height:324px;overflow:auto;overscroll-behavior:contain;scrollbar-color:#445e81 #0d162a}
+#tideline-atlas .answers li{display:flex;align-items:center;gap:10px;min-height:36px;padding:3px 8px 3px 0;border:0;font-size:15px;line-height:1.3;color:#eef6ff}
+#tideline-atlas .deep .answers canvas{width:26px;height:19px;flex:none}
+#tideline-atlas .answers li span{flex:1;min-width:0}
+#tideline-atlas .answers li b{flex:none;font-size:12px;color:var(--tone)}
+#tideline-atlas .answers .own{background:#1b2c47;box-shadow:inset 2px 0 var(--tone)}
+#tideline-atlas .answers .own small{color:var(--tone)}
+#tideline-atlas .deep .answers p{display:flex;justify-content:space-between;gap:10px;margin:8px 0 0;font-size:12px;color:#8199ba}
 #tideline-atlas .deep dd{margin:0}
-#tideline-atlas .catches dd{font-size:14px;line-height:1.5;color:#c3d5ec}
 #tideline-atlas .deep .totals{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:12px}
 #tideline-atlas .totals dt{font-size:11px;line-height:1.4;color:#8199ba}
 #tideline-atlas .totals dd{font-weight:700;font-size:16px;color:#eef6ff}
@@ -348,6 +360,7 @@ const locales = {
       record: "New record",
       you: "You",
       deeper: "Deeper than {0}% of today’s dives",
+      first: "The first dive today",
       path: "Dive log",
       pathNote: "deeper = rarer",
       scale: "How deep is that",
@@ -355,7 +368,11 @@ const locales = {
       copy: "Copy result",
       copied: "Copied",
       catches: "The catch",
-      catchesNote: "tap for more answers",
+      catchesNote: "tap a question for every answer",
+      all: "All",
+      search: "Search all answers…",
+      shown: "{0} of {1} answers",
+      more: "Scroll for more",
       same: "Also caught today: {0}×",
       only: "Nobody else caught it today",
       stats: ["Dives", "Days in a row", "Average", "Record"],
@@ -466,6 +483,7 @@ const locales = {
       record: "Nový rekord",
       you: "Ty",
       deeper: "Hlouběji než {0} % dnešních ponorů",
+      first: "První dnešní ponor",
       path: "Průběh ponoru",
       pathNote: "hlouběji = vzácnější",
       scale: "Jak hluboko to je",
@@ -473,7 +491,11 @@ const locales = {
       copy: "Kopírovat výsledek",
       copied: "Zkopírováno",
       catches: "Úlovky",
-      catchesNote: "ťukni pro další odpovědi",
+      catchesNote: "ťukni na otázku pro všechny odpovědi",
+      all: "Vše",
+      search: "Hledat v odpovědích…",
+      shown: "{0} z {1} odpovědí",
+      more: "Scrolluj pro další",
       same: "Dnes uloveno ještě {0}×",
       only: "Dnes to nikdo jiný neulovil",
       stats: ["Ponory", "Dny v řadě", "Průměr", "Rekord"],
@@ -584,6 +606,7 @@ const locales = {
       record: "Nový rekord",
       you: "Ty",
       deeper: "Hlbšie ako {0} % dnešných ponorov",
+      first: "Dnes je to prvý ponor",
       path: "Priebeh ponoru",
       pathNote: "hlbšie = vzácnejšie",
       scale: "Ako hlboko to je",
@@ -591,7 +614,11 @@ const locales = {
       copy: "Kopírovať výsledok",
       copied: "Skopírované",
       catches: "Úlovky",
-      catchesNote: "ťukni pre ďalšie odpovede",
+      catchesNote: "ťukni na otázku pre všetky odpovede",
+      all: "Všetko",
+      search: "Hľadať v odpovediach…",
+      shown: "{0} z {1} odpovedí",
+      more: "Scrolluj pre ďalšie",
       same: "Dnes ulovené ešte {0}×",
       only: "Dnes to nikto iný neulovil",
       stats: ["Ponory", "Dni v rade", "Priemer", "Rekord"],
@@ -702,6 +729,7 @@ const locales = {
       record: "Neuer Rekord",
       you: "Du",
       deeper: "Tiefer als {0} % der heutigen Tauchgänge",
+      first: "Der erste Tauchgang heute",
       path: "Tauchverlauf",
       pathNote: "tiefer = seltener",
       scale: "Wie tief ist das",
@@ -709,7 +737,11 @@ const locales = {
       copy: "Ergebnis kopieren",
       copied: "Kopiert",
       catches: "Der Fang",
-      catchesNote: "antippen für mehr Antworten",
+      catchesNote: "Frage antippen für alle Antworten",
+      all: "Alle",
+      search: "Antworten durchsuchen…",
+      shown: "{0} von {1} Antworten",
+      more: "Für mehr scrollen",
       same: "Heute noch {0}× gefangen",
       only: "Heute hat das sonst niemand gefangen",
       stats: ["Tauchgänge", "Tage in Folge", "Schnitt", "Rekord"],
@@ -820,6 +852,7 @@ const locales = {
       record: "Nowy rekord",
       you: "Ty",
       deeper: "Głębiej niż {0}% dzisiejszych zanurzeń",
+      first: "To pierwsze zanurzenie dzisiaj",
       path: "Przebieg zanurzenia",
       pathNote: "głębiej = rzadziej",
       scale: "Jak to głęboko",
@@ -827,7 +860,11 @@ const locales = {
       copy: "Kopiuj wynik",
       copied: "Skopiowano",
       catches: "Połów",
-      catchesNote: "dotknij, by zobaczyć więcej",
+      catchesNote: "dotknij pytania, by zobaczyć wszystkie",
+      all: "Wszystkie",
+      search: "Szukaj odpowiedzi…",
+      shown: "{0} z {1} odpowiedzi",
+      more: "Przewiń po więcej",
       same: "Dziś złowiono jeszcze {0}×",
       only: "Dziś nikt inny tego nie złowił",
       stats: ["Zanurzenia", "Dni z rzędu", "Średnia", "Rekord"],
@@ -2746,7 +2783,7 @@ function move(z,auto=false){
  const prev=S.zone;S.hover='';
  focusTarget=S.playing?'':z<0?'start':'next';
   const now=performance.now();
-  oldDepth=S.depth;S.target=z+1;S.gliding=false;
+  oldDepth=S.depth;S.target=z+1;
   const distance=abs(z+1-oldDepth);
   S.auto=auto&&z>=0;begin=now;
   travelTime=S.still||distance<.001?0:clip((prev<0||z<0?1070:850)*sqrt(distance),310,1840);
@@ -2788,7 +2825,7 @@ function divePath(history,levels,art){
 function recapView({depth,history,levels,recap={}},art,row){
   const t=ui.recap,rank=rankOf(depth,levels),starts=rankStarts(levels),log=S.log??readLog();
   let body='<div class="total"><canvas data-digits aria-hidden="true"></canvas><div><b>m</b><em style="--tone:'+tones[rank]+'">'+escapeName(depth>S.priorBest?t.record:levels[rank].name)+'</em></div>'+art(rank)+'</div>';
-  if(recap.depths?.some(Boolean)&&recap.deeper!==undefined)body+=depthCurve(recap.depths,depth)+'<p class="deeper">'+fillIn(t.deeper,recap.deeper)+'</p>';
+  if(recap.depths?.some(Boolean))body+=depthCurve(recap.depths,depth)+'<p class="deeper">'+(recap.deeper===undefined?t.first:fillIn(t.deeper,recap.deeper))+'</p>';
   body+=heading(t.path,t.pathNote)+divePath(history,levels,art);
   body+=heading(t.scale)+'<ol class="ranks">'+starts.map((start,i)=>
     '<li style="--tone:'+tones[i]+'"'+(i===rank?' aria-current="true"':'')+'>'+art(i)+'<b>'+start.toLocaleString(language)+(i<5?'–'+(starts[i+1]-1).toLocaleString(language):'+')+'</b><span>'+t.ranks[i]+'</span></li>').join('')+'</ol>';
@@ -2798,13 +2835,53 @@ function recapView({depth,history,levels,recap={}},art,row){
     return '<li style="--tone:'+(a?tones[a.tier]:miss)+'"><'+tag+(recap.answers?' data-action="open'+i+'" aria-expanded="false"':'')+' class="catch"><i>'+(i+1)+'</i>'+(a?art(a.tier):'<u></u>')+
       '<span><small>'+escapeName(question)+'</small>'+(a?escapeName(a.name):ui.timeout)+
       (Number.isInteger(same)?'<small class="same">'+(same?fillIn(t.same,same.toLocaleString(language)):t.only)+'</small>':'')+'</span><b>'+(a?'+'+format(a.metres):'—')+'</b></'+tag+'>'+
-      (recap.answers?'<dl hidden>'+recap.answers[i].map(({count,names},tier)=>count?'<dt style="--tone:'+tones[tier]+'">'+escapeName(levels[tier].name)+' <small>'+count.toLocaleString(language)+'</small></dt><dd>'+names.map(escapeName).join(' · ')+(count>names.length?' …':'')+'</dd>':'').join('')+'</dl>':'')+'</li>'
+      (recap.answers?'<div class="answers" hidden></div>':'')+'</li>'
   }).join('')+'</ol>';
   const finds=thresholds.flatMap((m,i)=>m>S.priorBest&&m<=depth?[art(i)]:[]);
   body+=heading(ui.log)+'<dl class="totals">'+[log.dives,log.streak,format(r(log.total/max(1,log.dives))),format(S.best)].map((value,i)=>'<div><dt>'+t.stats[i]+'</dt><dd>'+value.toLocaleString(language)+'</dd></div>').join('')+'</dl>';
   if(dailyDive())body+='<p class="next" data-next></p>';
   if(finds.length)body+='<div class="unlock">'+finds.join('')+'</div>';
   return body+row('guide',ui.guide,thresholds.filter(m=>m<=S.best).length+'/10')+row('close',ui.close)
+}
+const plain=text=>text.normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replaceAll('ł','l');
+// Every answer to one question, from the rarest tier to the most common.
+function listAnswers(box,i){
+  const t=ui.recap,{levels,history,recap}=recent,own=history[i].answer?.name,number=n=>n.toLocaleString(language);
+  const tiers=recap.answers[i],total=tiers.reduce((sum,{count})=>sum+count,0);
+  const all=tiers.map(({names},tier)=>names.map(name=>({name,tier,key:plain(name)}))).reverse().flat();
+  const icons=levels.map((_,tier)=>{const el=document.createElement('canvas');el.dataset.art=tier;paint(el);return el});
+  const chip=(tier,label,count)=>'<button data-tier="'+tier+'" aria-pressed="'+(tier<0)+'" style="--tone:'+(tones[tier]??'#eef6ff')+'">'+label+' <small>'+number(count)+'</small></button>';
+  box.innerHTML='<div class="chips">'+chip(-1,t.all,total)+levels.map(({name},tier)=>tiers[tier].count?chip(tier,escapeName(name),tiers[tier].count):'').reverse().join('')+'</div>'+
+    '<input type="search" maxlength="90" autocomplete="off" spellcheck="false" placeholder="'+t.search+'" aria-label="'+t.search+'"><ol tabindex="0"></ol><p aria-live="polite"><span></span><span></span></p>';
+  const list=box.querySelector('ol'),search=box.querySelector('input'),[shown,hint]=box.querySelectorAll('p span');
+  let tier=-1,found=all;
+  const more=()=>{
+    const from=list.children.length;
+    list.insertAdjacentHTML('beforeend',found.slice(from,from+100).map(a=>'<li style="--tone:'+tones[a.tier]+'"'+(a.name===own?' class="own"':'')+'><canvas aria-hidden="true"></canvas><span>'+escapeName(a.name)+(a.name===own?' <small>'+t.you+'</small>':'')+'</span><b>+'+format(levels[a.tier].metres)+'</b></li>').join(''));
+    // One pixel of the sprite per canvas pixel keeps a thousand rows light.
+    for(let k=from;k<list.children.length;k++){
+      const icon=icons[found[k].tier],el=list.children[k].firstChild,g=(el.width=icon.width/3,el.height=icon.height/3,el.getContext('2d'));
+      g.imageSmoothingEnabled=false;g.drawImage(icon,0,0,el.width,el.height)
+    }
+    const n=list.children.length,of=tier<0&&!search.value.trim()?total:search.value.trim()?found.length:tiers[tier].count;
+    shown.textContent=t.shown.replace('{0}',number(n)).replace('{1}',number(of));
+    hint.textContent=n<found.length?t.more:''
+  };
+  const filter=()=>{
+    const key=plain(search.value.trim());
+    found=all.filter(a=>(tier<0||a.tier===tier)&&a.key.includes(key));
+    list.textContent='';list.scrollTop=0;more()
+  };
+  search.oninput=filter;
+  list.onscroll=()=>{if(list.children.length<found.length&&list.scrollTop+list.clientHeight>list.scrollHeight-160)more()};
+  box.querySelector('.chips').onclick=e=>{
+    const button=e.target.closest('button');
+    if(!button)return;
+    tier=+button.dataset.tier;effect('tap');
+    for(const b of box.querySelectorAll('.chips button'))b.setAttribute('aria-pressed',b===button);
+    filter()
+  };
+  more()
 }
 // Counts up like a depth gauge, drawn with the same pixel digits as the ocean.
 function paintTotal(now){
@@ -2915,7 +2992,9 @@ function act(key){
  if(key==='copy'){copyResult(sheet.querySelector('[data-action=copy]'));return}
  if(key.startsWith('open')){
    const btn=sheet.querySelector('[data-action='+key+']'),open=btn.getAttribute('aria-expanded')!=='true';
-   btn.setAttribute('aria-expanded',open);btn.nextElementSibling.hidden=!open;return
+   const box=btn.nextElementSibling;
+   if(!box.firstChild)listAnswers(box,+key.slice(4));
+   btn.setAttribute('aria-expanded',open);box.hidden=!open;return
  }
  if(key.startsWith('lang-')&&menu==='language'&&Object.hasOwn(locales,key.slice(5))){
    applyLanguage(key.slice(5));
@@ -2937,7 +3016,7 @@ function act(key){
 root.addEventListener('click',e=>{
  if(e.target===veil){closeSheet();return}
  const btn=e.target.closest('button');
- if(btn)act(btn.dataset.action)
+ if(btn?.dataset.action)act(btn.dataset.action)
 });
 // The form loses focus when it disappears. Listen on the document for the
 // next deliberate Enter, while keeping normal form and dialog controls intact.
@@ -2978,23 +3057,22 @@ root.addEventListener('keydown',e=>{
  }
  if(!menu&&!S.playing&&S.zone>=0&&['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();act(e.key==='ArrowDown'?'next':'prev')}
 });
-// Scroll through the tour like a tall page, from the sunlight zone to the trenches.
+// One turn of the wheel sinks or rises by one zone. Above the first one waits the boat.
+let wheelSum=0,wheelAt=0,wheelFree=0,wheelDone=false;
 root.addEventListener('wheel',e=>{
   if(menu||S.playing||S.zone<0||e.ctrlKey||!e.deltaY)return;
-  const from=S.gliding?S.target:S.depth;
-  const pixels=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?h:1);
-  const to=clip(from+pixels/(h*.55),1,5);
-  // At either end the wheel scrolls the page, if it is taller than the window.
-  if(to===from)return;
+  // At the bottom the wheel scrolls the page, if it is taller than the window.
+  if(e.deltaY>0&&S.zone===4)return;
   e.preventDefault();
-  S.auto=false;S.gliding=true;S.target=to;travelTime=0;
-  const z=clip(r(to)-1,0,4);
-  if(z!==S.zone){
-    S.zone=z;S.logs[0].deep=max(S.logs[0].deep,z);
-    effect('cross',z);
-    screen.setAttribute('aria-label',biomes[z][0]+'. '+biomes[z][2]);
-  }
-  requestDraw()
+  const now=performance.now();
+  const pixels=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?h:1);
+  // A touchpad sends many small steps and keeps rolling after the fingers lift.
+  // They all count as one turn until they pause or change direction.
+  if(now-wheelAt>200||wheelSum*pixels<0){wheelSum=0;wheelDone=false}
+  wheelAt=now;wheelSum+=pixels;
+  if(now<wheelFree||abs(wheelSum)<60||wheelDone&&abs(pixels)<60)return;
+  wheelDone=true;act(e.deltaY>0?'next':'prev');
+  wheelFree=now+max(300,travelTime)
 },{passive:false});
 window.addEventListener('storage',e=>{if(e.key===todayKey){today=readToday();requestDraw()}});
 function requestDraw(){if(active&&!frameId)frameId=requestAnimationFrame(update)}
@@ -3026,9 +3104,6 @@ function update(now){
    }else if(delta>0&&clock-(drop.lastClick??0)>.114){
      effect('reel');drop.lastClick=clock;
    }
- }else if(S.gliding){
-   S.depth=S.still?S.target:S.target+(S.depth-S.target)*Math.exp(-dt*9);
-   if(abs(S.depth-S.target)<.0005)S.gliding=false;
  }else{
    S.depth=camera(oldDepth,S.target,begin,S.still?0:travelTime,now)
  }
