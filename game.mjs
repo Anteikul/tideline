@@ -7,7 +7,7 @@ export const normalize = value => value.normalize('NFKD').toLowerCase()
   .replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/ß/g, 'ss')
   .replace(/[^\p{L}\p{N}]/gu, '');
 
-export const questionMs = 15000;
+export const questionMs = 30000; // Roughly five seconds to read the question and 25 to answer.
 export const levels = [
   {name:'Common', metres:200}, {name:'Uncommon', metres:400},
   {name:'Rare', metres:700}, {name:'Epic', metres:1100},

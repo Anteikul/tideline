@@ -81,7 +81,7 @@ test('no hints, answer suggestions or early next, even after a wrong guess',asyn
     assert.ok(!('suggestion' in wrong));
     assert.equal(wrong.revision,first.revision);
   }
-  now=14999;
+  now=29999;
   await assert.rejects(db.play({...first,action:'next',answer:true,remainingMs:0}),{code:409});
   const accepted=await play(db,first,'answer','Wright');
   assert.equal(accepted.depth,200);
@@ -132,24 +132,24 @@ test('optional reviewer only resolves unknown input to a catalog entry',async()=
   assert.equal((await resolveAnswer(arch,'other',()=>{throw Error('offline')})).status,'unknown');
 });
 
-test('the 15 second deadline starts at arrival, cannot restart or be overridden',async()=>{
+test('the 30 second deadline starts at arrival, cannot restart or be overridden',async()=>{
   let now=0;
   const db=createGameStore({clock:()=>now});
   const pending=db.start('architects');
   assert.equal(pending.question,undefined);
   await assert.rejects(play(db,pending,'answer','davinci'),{code:409});
   await assert.rejects(play(db,pending,'next'),{code:409});
-  now=32000;
+  now=47000;
   const first=await play(db,pending,'ready');
   assert.match(first.question,/architect/);
-  assert.equal(first.remainingMs,15000);
+  assert.equal(first.remainingMs,30000);
   now+=4200;
   const stale=await play(db,pending,'ready');
   assert.equal(stale.status,'sync');
-  assert.equal(stale.remainingMs,10800);
+  assert.equal(stale.remainingMs,25800);
   await assert.rejects(play(db,first,'ready'),{code:409});
   await assert.rejects(play(db,first,'next'),{code:409});
-  now+=10800;
+  now+=25800;
   const late=await db.play({...first,action:'answer',text:'davinci',remainingMs:123456,seconds:0,deadline:999999});
   assert.equal(late.remainingMs,0);
   assert.equal(late.status,'timeout');
@@ -161,16 +161,16 @@ test('a last-millisecond answer freezes the clock, subsequent timeouts keep dept
   let now=0;
   const db=createGameStore({clock:()=>now});
   const first=await open(db);
-  now=14999;
+  now=29999;
   let s=await play(db,first,'answer','Gaudí');
   assert.equal(s.remainingMs,1);
-  now=16000;
+  now=31000;
   s=await play(db,s,'next');
   assert.equal(s.history[0].timedOut,false);
   for(let i=1;i<5;i++){
     s=await play(db,s,'ready');
-    assert.equal(s.remainingMs,15000);
-    now+=15001;
+    assert.equal(s.remainingMs,30000);
+    now+=30001;
     s=await play(db,s,'next');
     assert.equal(s.depth,200);
     assert.ok(s.history[i].timedOut);
@@ -183,7 +183,7 @@ test('a blank first question still allows a catch on the next one',async()=>{
   let now=0;
   const db=createGameStore({clock:()=>now});
   const first=await open(db);
-  now=15000;
+  now=30000;
   const waiting=await play(db,first,'next');
   assert.equal(waiting.depth,0);
   assert.equal(waiting.history[0].timedOut,true);
@@ -191,7 +191,7 @@ test('a blank first question still allows a catch on the next one',async()=>{
   now+=20000;
   const second=await play(db,waiting,'ready');
   assert.equal(second.round,2);
-  assert.equal(second.remainingMs,15000);
+  assert.equal(second.remainingMs,30000);
   const topic=catalog.find(t=>t.question===second.question);
   const caught=await play(db,second,'answer',topic.answers[0].name);
   assert.equal(caught.depth,200);
@@ -204,8 +204,8 @@ test('five unanswered questions finish a dive at zero metres',async()=>{
   for(let i=1;i<=5;i++){
     s=await play(db,s,'ready');
     assert.equal(s.round,i);
-    assert.equal(s.remainingMs,15000);
-    now+=15000;
+    assert.equal(s.remainingMs,30000);
+    now+=30000;
     s=await play(db,s,'next');
     assert.equal(s.history.length,i);
     assert.equal(s.finished,i===5);

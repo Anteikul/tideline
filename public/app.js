@@ -1158,7 +1158,7 @@ function displayTime(ms){
   }
   const phase=sec<=5?'urgent':sec<=10?'low':'normal';
   if(quiz.dataset.clock!==phase)quiz.dataset.clock=phase;
-  gauge.style.transform='scaleX('+clip((S.still?sec*1000:ms)/15000,0,1)+')';
+  gauge.style.transform='scaleX('+clip((S.still?sec*1000:ms)/30000,0,1)+')';
 }
 function setAdvance(label){
   advance.hidden=false;

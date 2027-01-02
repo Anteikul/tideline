@@ -49,13 +49,13 @@ The file includes the game, artwork and answer bank. Guesses stay on your device
 
 Each dive draws five different topics. One accepted answer sends the lure down past the colored lines. The arrow on the right tracks your depth across five ocean zones. The five squares at the top record your results.
 
-| One answer in 15 seconds | Passing the rarity lines |
+| One answer in 30 seconds | Passing the rarity lines |
 | :---: | :---: |
 | [![The opening question with Leonardo da Vinci in the answer field.](docs/screenshots/architects.jpg)](docs/screenshots/architects.jpg) | [![The lure descending through colored depth markers.](docs/screenshots/descent.jpg)](docs/screenshots/descent.jpg) |
 
 **Enter** submits your guess. During a cast or descent it finishes the animation. On the result screen it moves on. An empty field never skips a live question.
 
-If a guess is rejected, type another one before the clock runs out. Opening a menu keeps the clock running too. Each result stays on screen for two seconds. **Time’s up** gives you **+0 m** and keeps your depth. The next question gets a fresh 15 seconds. After the fifth result you see the full dive.
+If a guess is rejected, type another one before the clock runs out. Opening a menu keeps the clock running too. Each result stays on screen for two seconds. **Time’s up** gives you **+0 m** and keeps your depth. The next question gets a fresh 30 seconds. After the fifth result you see the full dive.
 
 | Time’s up · still at 2,200 m | Field Guide · 5 of 10 discovered |
 | :---: | :---: |

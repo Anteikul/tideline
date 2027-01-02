@@ -110,7 +110,7 @@ test('only game JSON goes upstream, bad responses and redirects never fall back 
   assert.equal((await post(base,'play',{})).status,502);
   assert.deepEqual(seen,[['/quiz/start',undefined],['/quiz/play',undefined]]);
   const s=createGameStore().start();
-  for(const patch of [{levels:[]},{total:8},{remainingMs:16000},{depth:5000},{answer:{tier:6}},{history:[{}]}])
+  for(const patch of [{levels:[]},{total:8},{remainingMs:31000},{depth:5000},{answer:{tier:6}},{history:[{}]}])
     assert.throws(()=>checkSnapshot({...s,...patch}));
 });
 

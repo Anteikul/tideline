@@ -46,7 +46,7 @@ if(process.argv.includes('--check')){
   assert.ok(state.waiting);
   assert.equal(state.question,undefined);
   await move('ready');
-  assert.ok(state.remainingMs>14000 && state.remainingMs<=15000);
+  assert.ok(state.remainingMs>29000 && state.remainingMs<=30000);
   await assert.rejects(move('hint'),{code:400});
   await assert.rejects(move('skip'),{code:400});
   await assert.rejects(move('next'),{code:409});
@@ -58,7 +58,7 @@ if(process.argv.includes('--check')){
   assert.equal(state.round,2);
   assert.ok(state.waiting);
   assert.equal(state.depth,200);
-  assert.equal(state.remainingMs,15000);
+  assert.equal(state.remainingMs,30000);
   assert.equal(state.history[0].answer.name,'Leonardo da Vinci');
   state = await request('start',{first:'capitals',locale:'pl'});
   await move('ready');

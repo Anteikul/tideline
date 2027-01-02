@@ -45,9 +45,9 @@ Przeglądarka zapamiętuje język. W trybie offline odpowiedzi pozostają na urz
 
 ## Jak grać
 
-Pięć pytań, po jednej odpowiedzi i 15 sekund na każde. Im rzadsza odpowiedź, tym głębiej opada przynęta. Strzałka po prawej pokazuje strefę, a kolorowe kwadraty u góry pokazują wyniki.
+Pięć pytań, po jednej odpowiedzi i 30 sekund na każde. Im rzadsza odpowiedź, tym głębiej opada przynęta. Strzałka po prawej pokazuje strefę, a kolorowe kwadraty u góry pokazują wyniki.
 
-| Jedna odpowiedź w 15 sekund | Linie rzadkości |
+| Jedna odpowiedź w 30 sekund | Linie rzadkości |
 | :---: | :---: |
 | [![Pierwsze pytanie z odpowiedzią Leonardo da Vinci.](docs/screenshots/architects.jpg)](docs/screenshots/architects.jpg) | [![Przynęta opada obok kolorowych linii rzadkości.](docs/screenshots/descent.jpg)](docs/screenshots/descent.jpg) |
 

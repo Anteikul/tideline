@@ -49,13 +49,13 @@ Ukázka funguje bez internetu a odpovědi zůstávají na tvém zařízení. Ob�
 
 Při každém ponoru dostaneš pět různých témat. Na každou otázku stačí jedna správná odpověď. Návnada při sestupu míjí barevné čáry. Šipka vpravo ukazuje, ve které z pěti zón se nacházíš. Políčka nahoře se zbarví podle vzácnosti odpovědí.
 
-| Jedna odpověď za 15 sekund | Návnada míjí hranice vzácnosti |
+| Jedna odpověď za 30 sekund | Návnada míjí hranice vzácnosti |
 | :---: | :---: |
 | [![Otázka na architekta s vyplněnou odpovědí Leonardo da Vinci.](docs/screenshots/architects.jpg)](docs/screenshots/architects.jpg) | [![Sestup návnady kolem barevných čar a ukazatele zón.](docs/screenshots/descent.jpg)](docs/screenshots/descent.jpg) |
 
 **Enter** odešle odpověď. Při nahození nebo sestupu dokončí animaci, na vyhodnocení tě posune dál. Prázdnou otázku jím nepřeskočíš.
 
-Chybnou odpověď můžeš přepsat, dokud běží čas. Ten se nezastaví ani v menu. Po každé otázce na dvě sekundy uvidíš výsledek. Když nestihneš odpovědět, ukáže se **Čas vypršel** a **+0 m**. Návnada zůstane na místě. Na další otázku máš opět celých 15 sekund. Po páté uvidíš přehled ponoru.
+Chybnou odpověď můžeš přepsat, dokud běží čas. Ten se nezastaví ani v menu. Po každé otázce na dvě sekundy uvidíš výsledek. Když nestihneš odpovědět, ukáže se **Čas vypršel** a **+0 m**. Návnada zůstane na místě. Na další otázku máš opět celých 30 sekund. Po páté uvidíš přehled ponoru.
 
 | Čas vypršel · pořád 2 200 m | Atlas · 5 z 10 objevených tvorů |
 | :---: | :---: |

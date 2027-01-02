@@ -45,9 +45,9 @@ Der Browser merkt sich die Sprache. Offline bleiben deine Antworten auf deinem G
 
 ## Spielregeln
 
-Pro Tauchgang gibt es fünf Fragen. Du hast jeweils 15 Sekunden für eine Antwort. Je seltener die Antwort, desto tiefer sinkt der Köder. Rechts zeigt ein Pfeil deine Zone an. Die farbigen Quadrate oben zeigen die Ergebnisse.
+Pro Tauchgang gibt es fünf Fragen. Du hast jeweils 30 Sekunden für eine Antwort. Je seltener die Antwort, desto tiefer sinkt der Köder. Rechts zeigt ein Pfeil deine Zone an. Die farbigen Quadrate oben zeigen die Ergebnisse.
 
-| Eine Antwort in 15 Sekunden | Markierungen für die Seltenheit |
+| Eine Antwort in 30 Sekunden | Markierungen für die Seltenheit |
 | :---: | :---: |
 | [![Die erste Frage mit Leonardo da Vinci im Antwortfeld.](docs/screenshots/architects.jpg)](docs/screenshots/architects.jpg) | [![Der Köder sinkt an farbigen Markierungen vorbei.](docs/screenshots/descent.jpg)](docs/screenshots/descent.jpg) |
 

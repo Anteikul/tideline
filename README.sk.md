@@ -45,9 +45,9 @@ Hra si zapamätá tvoj jazyk. Odpovede v offline verzii zostávajú v zariadení
 
 ## Ako sa hrá
 
-Päť otázok, na každú jedna odpoveď a 15 sekúnd. Čím vzácnejšia odpoveď, tým hlbšie návnada klesne. Šípka vpravo ukazuje zónu, farebné štvorčeky hore výsledky.
+Päť otázok, na každú jedna odpoveď a 30 sekúnd. Čím vzácnejšia odpoveď, tým hlbšie návnada klesne. Šípka vpravo ukazuje zónu, farebné štvorčeky hore výsledky.
 
-| Jedna odpoveď za 15 sekúnd | Hranice vzácnosti |
+| Jedna odpoveď za 30 sekúnd | Hranice vzácnosti |
 | :---: | :---: |
 | [![Otázka na architekta s odpoveďou Leonardo da Vinci.](docs/screenshots/architects.jpg)](docs/screenshots/architects.jpg) | [![Návnada klesá popri farebných čiarach vzácnosti.](docs/screenshots/descent.jpg)](docs/screenshots/descent.jpg) |
 

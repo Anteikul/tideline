@@ -21,7 +21,7 @@ test('HTTP smoke test, private source files and malformed input',async t=>{
   assert.ok(pending.waiting);
   assert.equal(pending.question,undefined);
   const ready=await (await post('/api/play',{...pending,action:'ready'})).json();
-  assert.ok(ready.remainingMs>0 && ready.remainingMs<=15000 && ready.remainingMs>14000);
+  assert.ok(ready.remainingMs>0 && ready.remainingMs<=30000 && ready.remainingMs>29000);
   assert.match(ready.question,/architect/);
   assert.ok(!('hint' in ready));
   for(const [action,code] of [['hint',400],['skip',400],['next',409]]){

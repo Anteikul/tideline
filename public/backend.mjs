@@ -46,7 +46,7 @@ export function checkSnapshot(s) {
       !s.history.every(item => item && validAnswer(item.answer)) ||
       (s.finished || s.waiting ? s.answer !== null : typeof s.question !== 'string' || !s.question.trim()) ||
       !validRecap(s.recap) || (s.nextMs !== undefined && !(Number.isInteger(s.nextMs) && s.nextMs >= 0)) ||
-      (!s.finished && (!Number.isFinite(s.remainingMs) || s.remainingMs < 0 || s.remainingMs > 15000)) ||
+      (!s.finished && (!Number.isFinite(s.remainingMs) || s.remainingMs < 0 || s.remainingMs > 30000)) ||
       s.depth !== s.history.reduce((m,item) => m + (item.answer?.metres ?? 0), s.answer?.metres ?? 0)) {
     throw new Error('Invalid game state');
   }

@@ -1,6 +1,6 @@
 # Connect a game backend
 
-Take the contents of [public/](../public/) for the frontend. The browser handles drawing, controls and sound. Your service owns game state, questions, time limits, answer validation, rarity and depth. The frontend expects **five rounds, 15 seconds per round and six rarity tiers**.
+Take the contents of [public/](../public/) for the frontend. The browser handles drawing, controls and sound. Your service owns game state, questions, time limits, answer validation, rarity and depth. The frontend expects **five rounds, 30 seconds per round and six rarity tiers**.
 
 ## Choose a connection
 
@@ -33,7 +33,7 @@ Return HTTP 200 and a full snapshot on each successful call. This example follow
   "id": "demo", "revision": 1, "locale": "cs", "status": "ready",
   "round": 1, "total": 5, "waiting": false, "finished": false,
   "question": "Jmenuj známého architekta nebo architektku.",
-  "remainingMs": 15000, "depth": 0, "answer": null, "history": [],
+  "remainingMs": 30000, "depth": 0, "answer": null, "history": [],
   "levels": [
     {"name":"Běžná","metres":200}, {"name":"Neobvyklá","metres":400},
     {"name":"Vzácná","metres":700}, {"name":"Epická","metres":1100},
@@ -42,7 +42,7 @@ Return HTTP 200 and a full snapshot on each successful call. This example follow
 }
 ```
 
-- **Waiting** — start at revision 0 with `waiting: true`, `remainingMs: 15000` and no question. After each non-final `next`, wait again. An open question has `waiting: false`.
+- **Waiting** — start at revision 0 with `waiting: true`, `remainingMs: 30000` and no question. After each non-final `next`, wait again. An open question has `waiting: false`.
 - **Accepted** — set `status` to `accepted` and return e.g. `"answer":{"name":"Leonardo da Vinci","tier":0,"metres":200,"remainingMs":12600}`. Freeze the remaining time. Tiers are zero-based. Use six increasing integer distances from 1 to 2200 m. The current depth includes all previous catches and the current catch.
 - **Unknown** — return `status: "unknown"`, the current question and remaining time, with an unchanged revision and null answer. An expired guess gets `status: "timeout"` and zero remaining time. No extra timeout request is required before `next`.
 - **Advance** — push `{"question":"…","answer":null,"timedOut":true}` for a miss, or the accepted answer object with `timedOut: false`. Reset the current answer to null. The round is always history length plus one. After the fifth result, return round 6, five history items, `finished: true`, `waiting: false` and `remainingMs: null`.
